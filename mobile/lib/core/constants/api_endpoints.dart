@@ -11,9 +11,9 @@ class ApiEndpoints {
 
   // Autentikasi
   static const String authLogin = '/auth/login';
-  static const String authRegister = '/auth/register';
   static const String authMe = '/auth/me';
   static const String authLogout = '/auth/logout';
+  static const String authPassword = '/auth/me/password';
 
   // Kegiatan Workshop (dengan token peserta: menyertakan `myRegistration`)
   static const String workshops = '/workshops';
@@ -39,7 +39,6 @@ class ApiEndpoints {
       '/certificates/verify/${Uri.encodeComponent(serialNumber)}';
   static String downloadCertificate(String code) =>
       '/certificates/issued/${Uri.encodeComponent(code)}/pdf';
-  static const String certificateCorrections = '/certificates/corrections';
 
   // Notifikasi
   static const String notifications = '/notifications';

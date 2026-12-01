@@ -24,28 +24,6 @@ class AuthApiService {
     );
   }
 
-  /// Registrasi akun peserta baru. Backend langsung mengembalikan token sesi.
-  /// [jenis]: `Mahasiswa` atau `Umum`.
-  Future<AuthSession> register({
-    required String nama,
-    required String email,
-    required String password,
-    String? telepon,
-    String jenis = 'Umum',
-    String? nim,
-  }) =>
-      apiCall(
-        () => _dio.post(ApiEndpoints.authRegister, data: {
-          'nama': nama,
-          'email': email,
-          'password': password,
-          if (telepon != null && telepon.isNotEmpty) 'telepon': telepon,
-          'jenis': jenis,
-          if (nim != null && nim.isNotEmpty) 'nim': nim,
-        }),
-        _session,
-      );
-
   /// Login dengan email & kata sandi
   Future<AuthSession> login({
     required String email,
@@ -71,6 +49,14 @@ class AuthApiService {
             data: {'nama': nama, 'telepon': telepon}),
         (data) => ParticipantProfile.fromJson(jsonMap(data)),
       );
+
+  /// Mengganti kata sandi (PUT /auth/me/password)
+  Future<void> changePassword(
+          {required String oldPassword, required String newPassword}) =>
+      apiCall(
+          () => _dio.put(ApiEndpoints.authPassword,
+              data: {'oldPassword': oldPassword, 'newPassword': newPassword}),
+          (_) {});
 
   /// Logout sesi (dicatat di audit log server)
   Future<void> logout() =>

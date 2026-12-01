@@ -1,4 +1,8 @@
 import 'dart:async';
+import 'dart:convert';
+
+import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -14,6 +18,7 @@ import '../../modules/registrations/data/registration_api_service.dart';
 import '../../modules/registrations/providers/registration_provider.dart';
 import '../../modules/workshops/data/workshop_api_service.dart';
 import '../../modules/workshops/providers/workshop_provider.dart';
+import '../network/api_call.dart';
 import '../network/api_exceptions.dart';
 import '../network/network_providers.dart';
 import 'participant_models.dart';
@@ -28,7 +33,6 @@ class ParticipantState {
     this.registrations = const {},
     this.notifications = const [],
     this.certificates = const [],
-    this.corrections = const [],
     this.loading = false,
     this.loaded = false,
     this.error,
@@ -41,7 +45,6 @@ class ParticipantState {
   final Map<String, Registration> registrations;
   final List<AppNotification> notifications;
   final List<Certificate> certificates;
-  final List<CertificateCorrection> corrections;
   final bool loading, loaded;
   final String? error;
 
@@ -63,22 +66,12 @@ class ParticipantState {
     return null;
   }
 
-  /// Pengajuan perbaikan terbaru untuk satu sertifikat (aktif diutamakan)
-  CertificateCorrection? correctionFor(String certificateCode) {
-    final mine = corrections.where((c) => c.certificateId == certificateCode);
-    for (final correction in mine) {
-      if (correction.isActive) return correction;
-    }
-    return mine.isEmpty ? null : mine.first;
-  }
-
   ParticipantState copyWith({
     ParticipantProfile? profile,
     List<Workshop>? workshops,
     Map<String, Registration>? registrations,
     List<AppNotification>? notifications,
     List<Certificate>? certificates,
-    List<CertificateCorrection>? corrections,
     bool? loading,
     bool? loaded,
     String? error,
@@ -90,12 +83,23 @@ class ParticipantState {
         registrations: registrations ?? this.registrations,
         notifications: notifications ?? this.notifications,
         certificates: certificates ?? this.certificates,
-        corrections: corrections ?? this.corrections,
         loading: loading ?? this.loading,
         loaded: loaded ?? this.loaded,
         error: clearError ? null : error ?? this.error,
       );
 }
+
+/// Notifikasi real-time terakhir (ditampilkan sebagai banner + suara oleh shell)
+class RealtimeAlert {
+  const RealtimeAlert(this.title, this.message, this.at);
+  final String title, message;
+  final DateTime at;
+}
+
+final realtimeAlertProvider = StateProvider<RealtimeAlert?>((_) => null);
+
+/// Real-time dapat dimatikan (mis. di widget test tanpa server)
+final realtimeEnabledProvider = Provider<bool>((_) => true);
 
 /// Pengelola data peserta: autentikasi, katalog, pendaftaran, presensi,
 /// sertifikat, dan notifikasi — semuanya melalui backend REST API.
@@ -119,12 +123,95 @@ class ParticipantStore extends StateNotifier<ParticipantState> {
 
   @override
   void dispose() {
+    _stopRealtime();
     signedIn.removeListener(_onSignedInChanged);
     super.dispose();
   }
 
+  // ───────────────────────── Real-time (SSE) ─────────────────────────
+
+  StreamSubscription<String>? _rtSub;
+  Timer? _rtRetry, _rtPoll, _rtDebounce;
+  bool _rtActive = false;
+
+  void _startRealtime() {
+    if (_rtActive || !_ref.read(realtimeEnabledProvider)) return;
+    _rtActive = true;
+    // Di browser, Dio tidak dapat membaca aliran SSE → periksa berkala
+    if (kIsWeb) {
+      _rtPoll = Timer.periodic(const Duration(seconds: 30), (_) => refresh());
+      return;
+    }
+    _connectRealtime();
+  }
+
+  Future<void> _connectRealtime() async {
+    if (!_rtActive || !mounted) return;
+    try {
+      final dio = _ref.read(dioClientProvider).dio;
+      final res = await dio.get<ResponseBody>('/notifications/stream',
+          options: Options(
+              responseType: ResponseType.stream,
+              receiveTimeout: const Duration(minutes: 2),
+              headers: {'Accept': 'text/event-stream'}));
+      var event = 'message';
+      _rtSub = res.data!.stream
+          .cast<List<int>>()
+          .transform(utf8.decoder)
+          .transform(const LineSplitter())
+          .listen((line) {
+        if (line.startsWith('event:')) {
+          event = line.substring(6).trim();
+        } else if (line.startsWith('data:')) {
+          _onRealtime(event, line.substring(5).trim());
+        } else if (line.isEmpty) {
+          event = 'message';
+        }
+      }, onDone: _reconnectRealtime, onError: (_) => _reconnectRealtime(), cancelOnError: true);
+    } catch (_) {
+      _reconnectRealtime();
+    }
+  }
+
+  void _reconnectRealtime() {
+    _rtSub = null;
+    if (!_rtActive) return;
+    _rtRetry?.cancel();
+    _rtRetry = Timer(const Duration(seconds: 5), _connectRealtime);
+  }
+
+  void _stopRealtime() {
+    _rtActive = false;
+    _rtSub?.cancel();
+    _rtSub = null;
+    _rtRetry?.cancel();
+    _rtPoll?.cancel();
+    _rtDebounce?.cancel();
+  }
+
+  void _onRealtime(String event, String data) {
+    if (event == 'notification') {
+      Map<String, dynamic> payload = const {};
+      try {
+        payload = jsonMap(jsonDecode(data));
+      } catch (_) {}
+      if (mounted) {
+        _ref.read(realtimeAlertProvider.notifier).state = RealtimeAlert(
+            jsonString(payload['judul'], 'Notifikasi baru'),
+            jsonString(payload['deskripsi']),
+            DateTime.now());
+      }
+    }
+    if (event == 'notification' || event == 'change') {
+      // Banyak perubahan beruntun digabung menjadi satu muat ulang
+      _rtDebounce?.cancel();
+      _rtDebounce = Timer(const Duration(milliseconds: 400), () => refresh());
+    }
+  }
+
   /// Token ditolak server (401) → kosongkan data; router kembali ke login.
   void _onSignedInChanged() {
+    if (!signedIn.value) _stopRealtime();
     if (!signedIn.value && mounted && state.profile != null) {
       state = const ParticipantState();
     }
@@ -142,6 +229,7 @@ class ParticipantStore extends StateNotifier<ParticipantState> {
   void _startSession(ParticipantProfile profile) {
     _update(ParticipantState(profile: profile));
     signedIn.value = true;
+    _startRealtime();
   }
 
   // ───────────────────────── Autentikasi ─────────────────────────
@@ -161,26 +249,8 @@ class ParticipantStore extends StateNotifier<ParticipantState> {
     await refresh();
   }
 
-  Future<void> registerAccount({
-    required String nama,
-    required String email,
-    required String password,
-    String? telepon,
-    bool mahasiswa = false,
-    String? nim,
-  }) async {
-    final profile = await _auth.register(
-        nama: nama,
-        email: email,
-        password: password,
-        telepon: telepon,
-        mahasiswa: mahasiswa,
-        nim: nim);
-    _startSession(profile);
-    await refresh();
-  }
-
   Future<void> signOut() async {
+    _stopRealtime();
     await _auth.logout();
     _update(const ParticipantState());
     signedIn.value = false;
@@ -194,6 +264,15 @@ class ParticipantStore extends StateNotifier<ParticipantState> {
 
   // ───────────────────────── Data ─────────────────────────
 
+  /// Ganti kata sandi; tanda "wajib ganti sandi" dihapus setelah berhasil.
+  Future<void> changePassword(String oldPassword, String newPassword) async {
+    await _auth.changePassword(oldPassword, newPassword);
+    final profile = state.profile;
+    if (profile != null) {
+      _patch((s) => s.copyWith(profile: profile.withPasswordChanged()));
+    }
+  }
+
   /// Memuat ulang seluruh data peserta dari server.
   Future<void> refresh() async {
     if (!mounted || state.profile == null) return;
@@ -203,7 +282,6 @@ class ParticipantStore extends StateNotifier<ParticipantState> {
         _workshops.getWorkshops(),
         _notifications.getNotifications(),
         _certificates.getMyCertificates(),
-        _certificates.getMyCorrections(),
       ]);
       if (!mounted || state.profile == null) return;
       final items = results[0] as List<WorkshopWithRegistration>;
@@ -216,7 +294,6 @@ class ParticipantStore extends StateNotifier<ParticipantState> {
         },
         notifications: results[1] as List<AppNotification>,
         certificates: results[2] as List<Certificate>,
-        corrections: results[3] as List<CertificateCorrection>,
         loading: false,
         loaded: true,
       ));
@@ -317,17 +394,6 @@ class ParticipantStore extends StateNotifier<ParticipantState> {
     final bytes = await _certificates.downloadCertificatePdf(certificate.code);
     final safe = certificate.number.replaceAll(RegExp(r'[^\w.-]+'), '-');
     return _ref.read(certificateFileSaverProvider)('Sertifikat-$safe.pdf', bytes);
-  }
-
-  Future<CertificateCorrection> requestCorrection(
-    Certificate certificate, {
-    required Map<String, String> changes,
-    required String reason,
-  }) async {
-    final correction = await _certificates.requestCorrection(
-        certificateCode: certificate.code, changes: changes, reason: reason);
-    _patch((s) => s.copyWith(corrections: [correction, ...s.corrections]));
-    return correction;
   }
 
   Future<CertificateVerification> verifyCertificate(String number) =>

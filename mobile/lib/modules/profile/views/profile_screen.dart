@@ -79,6 +79,11 @@ class ProfileScreen extends ConsumerWidget {
                   icon: Icons.edit_outlined,
                   onPressed: () => context.push('/profile/edit')),
               const SizedBox(height: 10),
+              AppButton('Ubah Kata Sandi',
+                  secondary: true,
+                  icon: Icons.lock_reset_outlined,
+                  onPressed: () => context.push('/profile/password')),
+              const SizedBox(height: 10),
               SizedBox(
                   width: double.infinity,
                   child: OutlinedButton.icon(

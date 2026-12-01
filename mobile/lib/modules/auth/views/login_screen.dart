@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/data/participant_store.dart';
@@ -68,32 +69,31 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           Container(
             width: double.infinity,
             padding: EdgeInsets.fromLTRB(
-                24, MediaQuery.paddingOf(context).top + 30, 24, 42),
-            // Panel kiri halaman login web (.login-left, --green-900)
-            color: const Color(0xFF1B4332),
+                24, MediaQuery.paddingOf(context).top + 26, 24, 46),
+            // Sama dengan panel kiri login web: foto + gradasi hijau
+            decoration: const BoxDecoration(
+              color: Color(0xFF14532D),
+              image: DecorationImage(
+                  image: AssetImage('assets/images/rektorat-unand.jpg'),
+                  fit: BoxFit.cover,
+                  colorFilter:
+                      ColorFilter.mode(Color(0xB30A2E1A), BlendMode.srcOver)),
+            ),
             child: const Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   UnandBrand(onDark: true),
-                  SizedBox(height: 40),
-                  StatusBadge('Workshop UNAND', onDark: true),
-                  SizedBox(height: 13),
+                  SizedBox(height: 34),
                   Text('Selamat Datang',
                       style: TextStyle(
                           fontSize: 30,
-                          height: 1.3,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: -.5,
+                          height: 1.2,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: -.6,
                           color: Colors.white)),
-                  SizedBox(height: 8),
-                  SizedBox(
-                      width: 310,
-                      child: Text(
-                          'Masuk untuk menemukan dan mengikuti kegiatan Universitas Andalas.',
-                          style: TextStyle(
-                              fontSize: 14,
-                              height: 1.55,
-                              color: Color(0xFFD1FAE5)))),
+                  SizedBox(height: 6),
+                  Text('Belajar, berkembang, bersertifikat.',
+                      style: TextStyle(fontSize: 15, color: Color(0xFFDCF1E3))),
                 ]),
           ),
           Transform.translate(
@@ -103,7 +103,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 padding: const EdgeInsets.fromLTRB(18, 22, 18, 26),
                 decoration: BoxDecoration(
                     color: Colors.white,
-                    borderRadius: BorderRadius.circular(8),
+                    borderRadius: BorderRadius.circular(16),
                     border: Border.all(color: const Color(0xFFEEF0F2)),
                     boxShadow: const [
                       BoxShadow(
@@ -112,23 +112,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                           blurRadius: 30)
                     ]),
                 child: Column(children: [
-                  const Row(children: [
-                    _MethodIcon(),
-                    SizedBox(width: 12),
-                    Expanded(
-                        child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                          Text('Masuk Peserta',
-                              style: TextStyle(
-                                  fontSize: 14, fontWeight: FontWeight.w700)),
-                          SizedBox(height: 3),
-                          Text(
-                              'Mahasiswa UNAND dan peserta umum memakai email & kata sandi akun Workshop UNAND.',
-                              style: TextStyle(
-                                  fontSize: 11, color: AppColors.muted)),
-                        ])),
-                  ]),
+                  const Align(
+                      alignment: Alignment.centerLeft,
+                      child: Text('Masuk ke akun',
+                          style: TextStyle(
+                              fontSize: 22,
+                              fontWeight: FontWeight.w800,
+                              color: AppColors.heading))),
                   const SizedBox(height: 20),
                   if (_restoring)
                     const Padding(
@@ -168,49 +158,82 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                         ? Icons.visibility_off_outlined
                                         : Icons.visibility_outlined,
                                     size: 18))),
-                        const SizedBox(height: 16),
+                        Align(
+                            alignment: Alignment.centerRight,
+                            child: TextButton(
+                                onPressed: () => _forgotPassword(context),
+                                child: const Text('Lupa kata sandi?'))),
+                        const SizedBox(height: 4),
                         AppButton(_busy ? 'Memproses...' : 'Masuk',
                             onPressed: _busy || _restoring ? null : _signIn),
                       ])),
-                  const SizedBox(height: 22),
-                  Wrap(
-                      alignment: WrapAlignment.center,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      children: [
-                        const Text('Belum punya akun?',
-                            style: TextStyle(
-                                color: AppColors.muted, fontSize: 12)),
-                        TextButton(
-                            style: TextButton.styleFrom(
-                                minimumSize: Size.zero,
-                                padding:
-                                    const EdgeInsets.symmetric(horizontal: 4),
-                                tapTargetSize:
-                                    MaterialTapTargetSize.shrinkWrap),
-                            onPressed: () => context.go('/register'),
-                            child: const Text('Daftar sekarang')),
-                      ]),
                 ]),
               )),
           const SafeArea(
               top: false,
               child: Padding(
                   padding: EdgeInsets.only(bottom: 20),
-                  child: Text('Terhubung ke layanan Workshop UNAND',
+                  child: Text('© Universitas Andalas',
                       style:
                           TextStyle(color: Color(0xFF94A3B8), fontSize: 11)))),
         ])),
       );
 }
 
-class _MethodIcon extends StatelessWidget {
-  const _MethodIcon();
+/// Kontak Humas untuk reset kata sandi
+const _humasEmail = 'humas@unand.ac.id';
+const _humasPhone = '0751 71181';
+
+Future<void> _forgotPassword(BuildContext context) => showDialog<void>(
+    context: context,
+    builder: (ctx) => AlertDialog(
+          icon: const Icon(Icons.support_agent_outlined,
+              color: AppColors.primary, size: 30),
+          title: const Text('Lupa kata sandi?',
+              style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
+          content: const Column(mainAxisSize: MainAxisSize.min, children: [
+            Text(
+                'Hubungi Humas UNAND untuk mereset kata sandi. Setelah direset, masuk dengan kata sandi bawaan dari Humas lalu buat kata sandi baru.',
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: 13, height: 1.5)),
+            SizedBox(height: 16),
+            _ContactRow(icon: Icons.mail_outline_rounded, value: _humasEmail),
+            SizedBox(height: 8),
+            _ContactRow(icon: Icons.phone_outlined, value: _humasPhone),
+          ]),
+          actions: [
+            TextButton(
+                onPressed: () => Navigator.pop(ctx), child: const Text('Tutup')),
+          ],
+        ));
+
+class _ContactRow extends StatelessWidget {
+  const _ContactRow({required this.icon, required this.value});
+  final IconData icon;
+  final String value;
   @override
   Widget build(BuildContext context) => Container(
-      width: 42,
-      height: 42,
+      padding: const EdgeInsets.fromLTRB(12, 4, 4, 4),
       decoration: BoxDecoration(
-          color: AppColors.paleGreen, borderRadius: BorderRadius.circular(8)),
-      child: const Icon(Icons.verified_user_outlined,
-          size: 21, color: AppColors.primary));
+          color: AppColors.paleGreen,
+          borderRadius: BorderRadius.circular(AppTheme.radius)),
+      child: Row(children: [
+        Icon(icon, size: 18, color: AppColors.primary),
+        const SizedBox(width: 10),
+        Expanded(
+            child: Text(value,
+                style: const TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.primary))),
+        IconButton(
+            tooltip: 'Salin',
+            icon: const Icon(Icons.copy_rounded, size: 17),
+            color: AppColors.primary,
+            onPressed: () {
+              Clipboard.setData(ClipboardData(text: value));
+              ScaffoldMessenger.of(context)
+                  .showSnackBar(SnackBar(content: Text('$value disalin')));
+            }),
+      ]));
 }

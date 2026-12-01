@@ -24,6 +24,38 @@ class _OnlineAttendanceScreenState
   String? _error;
   bool _picking = false;
   bool _sending = false;
+  final _code = TextEditingController();
+  String? _codeError;
+  bool _codeSending = false;
+
+  @override
+  void dispose() {
+    _code.dispose();
+    super.dispose();
+  }
+
+  /// Presensi dengan kode yang ditampilkan panitia di ruang pertemuan (langsung hadir)
+  Future<void> _submitCode() async {
+    final code = _code.text.trim().toUpperCase();
+    if (code.length < 4 || _codeSending) {
+      setState(() => _codeError = 'Masukkan kode presensi dari panitia.');
+      return;
+    }
+    setState(() {
+      _codeSending = true;
+      _codeError = null;
+    });
+    try {
+      await ref
+          .read(participantStoreProvider.notifier)
+          .checkIn(widget.workshop.id, code: code);
+      if (mounted) _code.clear();
+    } catch (e) {
+      if (mounted) setState(() => _codeError = errorMessage(e));
+    } finally {
+      if (mounted) setState(() => _codeSending = false);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -47,7 +79,7 @@ class _OnlineAttendanceScreenState
           padding: const EdgeInsets.all(20),
           child:
               Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            const StatusBadge('Online • Unggah Screenshot'),
+            const StatusBadge('Online • Kode Panitia / Screenshot'),
             const SizedBox(height: 14),
             Text(w.title,
                 style:
@@ -90,10 +122,43 @@ class _OnlineAttendanceScreenState
                 const SizedBox(height: 10),
               ],
               const InfoNote(
-                  'Unggah screenshot keikutsertaan Anda pada pertemuan online sesuai hari yang dipilih. Pastikan nama dan kegiatan terlihat jelas.'),
+                  'Masukkan kode presensi yang ditampilkan panitia di ruang pertemuan (Zoom). Bila tidak bisa, unggah screenshot sebagai bukti.'),
+              const SizedBox(height: 18),
+              const SectionHeading('Kode dari Panitia'),
+              SurfaceCard(
+                  child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                    TextField(
+                        controller: _code,
+                        textCapitalization: TextCapitalization.characters,
+                        textAlign: TextAlign.center,
+                        maxLength: 12,
+                        onSubmitted: (_) => _submitCode(),
+                        style: const TextStyle(
+                            fontSize: 22,
+                            letterSpacing: 6,
+                            fontWeight: FontWeight.w800,
+                            color: AppColors.primary),
+                        decoration: const InputDecoration(
+                            counterText: '',
+                            hintText: 'KODE',
+                            hintStyle: TextStyle(
+                                fontSize: 20,
+                                letterSpacing: 6,
+                                color: Color(0xFFB7C2BC)))),
+                    if (_codeError != null) ...[
+                      const SizedBox(height: 10),
+                      InfoNote(_codeError!, warning: true),
+                    ],
+                    const SizedBox(height: 12),
+                    AppButton(_codeSending ? 'Memeriksa...' : 'Kirim Kode',
+                        icon: Icons.verified_outlined,
+                        onPressed: _codeSending ? null : _submitCode),
+                  ])),
             ],
             const SizedBox(height: 22),
-            const SectionHeading('Bukti Kehadiran'),
+            SectionHeading(canSubmit ? 'Atau Unggah Screenshot' : 'Bukti Kehadiran'),
             if (serverEvidence != null)
               SurfaceCard(
                   child: Column(

@@ -57,26 +57,17 @@ class UnandBrand extends StatelessWidget {
       ]);
 }
 
-/// Judul halaman gaya topbar web: eyebrow "WORKSHOP UNAND" + judul
+/// Judul halaman (sekali saja, tanpa teks merek berulang seperti di web)
 class PageTitle extends StatelessWidget {
   const PageTitle(this.title, {super.key});
   final String title;
   @override
-  Widget build(BuildContext context) =>
-      Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        const Text('WORKSHOP UNAND',
-            style: TextStyle(
-                color: AppColors.green,
-                fontSize: 9,
-                letterSpacing: .4,
-                fontWeight: FontWeight.w700)),
-        const SizedBox(height: 2),
-        Text(title,
-            style: const TextStyle(
-                color: AppColors.heading,
-                fontSize: 17,
-                fontWeight: FontWeight.w700)),
-      ]);
+  Widget build(BuildContext context) => Text(title,
+      style: const TextStyle(
+          color: AppColors.heading,
+          fontSize: 19,
+          letterSpacing: -.3,
+          fontWeight: FontWeight.w800));
 }
 
 enum BadgeTone { green, amber, red, gray, blue }

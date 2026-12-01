@@ -157,7 +157,7 @@ class Workshop {
       };
 
   static const onlineLinkNotice =
-      'Tautan kegiatan akan dibagikan H-1 melalui Kegiatan Saya.';
+      'Tautan pertemuan muncul di sini setelah panitia membagikannya.';
 
   factory Workshop.fromJson(Map<String, dynamic> json) {
     final start = IdDate.parse(jsonStringOrNull(json['tanggalMulai'])) ??
@@ -387,10 +387,17 @@ class ParticipantProfile {
       required this.phone,
       required this.type,
       this.role = 'peserta',
-      this.nim});
+      this.nim,
+      this.mustChangePassword = false});
   final int? id;
   final String name, email, phone, type, role;
   final String? nim;
+
+  /// Akun baru direset Humas ke kata sandi bawaan → wajib membuat sandi baru
+  final bool mustChangePassword;
+
+  ParticipantProfile withPasswordChanged() => ParticipantProfile(
+      id: id, name: name, email: email, phone: phone, type: type, role: role, nim: nim);
 
   bool get isStudent => type == 'Mahasiswa UNAND';
 
@@ -410,6 +417,7 @@ class ParticipantProfile {
       },
       role: jsonString(json['role'], 'peserta'),
       nim: jsonStringOrNull(json['nim']),
+      mustChangePassword: json['wajibGantiSandi'] == true,
     );
   }
 }
@@ -478,37 +486,6 @@ class Certificate {
         issuer: jsonString(json['issuer']),
         kind: jsonString(json['kind']),
         degree: jsonString(json['degree']),
-      );
-}
-
-class CertificateCorrection {
-  const CertificateCorrection(
-      {required this.id,
-      required this.certificateId,
-      required this.status,
-      this.issuerNote,
-      this.replacementNumber});
-  final String id, certificateId, status;
-  final String? issuerNote, replacementNumber;
-
-  bool get isActive => status == 'menunggu' || status == 'diproses';
-
-  String get statusLabel => switch (status) {
-        'menunggu' => 'Menunggu Pemeriksaan',
-        'diproses' => 'Sedang Diproses',
-        'selesai' => 'Perbaikan Selesai',
-        'ditolak' => 'Perbaikan Ditolak',
-        'dibatalkan' => 'Dibatalkan',
-        _ => status,
-      };
-
-  factory CertificateCorrection.fromJson(Map<String, dynamic> json) =>
-      CertificateCorrection(
-        id: jsonString(json['id']),
-        certificateId: jsonString(json['certificateId']),
-        status: jsonString(json['status']),
-        issuerNote: jsonStringOrNull(json['issuerNote']),
-        replacementNumber: jsonStringOrNull(json['replacementNumber']),
       );
 }
 

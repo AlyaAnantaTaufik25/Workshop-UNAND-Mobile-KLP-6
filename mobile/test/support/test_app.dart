@@ -41,6 +41,7 @@ Future<TestApp> startApp(WidgetTester tester,
   final backend = FakeBackend();
   final saved = <String, Uint8List>{};
   final container = ProviderContainer(overrides: [
+    realtimeEnabledProvider.overrideWithValue(false),
     dioClientProvider.overrideWith((ref) => DioClient(
           sessionStorage: ref.watch(sessionStorageProvider),
           customDio: Dio()..httpClientAdapter = backend,

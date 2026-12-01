@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/data/participant_store.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/utils/id_date.dart';
 import '../../../core/widgets/workshop_widgets.dart';
 import '../widgets/workshop_card.dart';
 
@@ -82,6 +83,16 @@ class _WorkshopListScreenState extends ConsumerState<WorkshopListScreen> {
         .where((r) => !r.isWaiting && r.workshop.phase != WorkshopPhase.finished)
         .length;
     final waiting = registrations.where((r) => r.isWaiting).length;
+    // Kegiatan saya yang sedang berlangsung, atau yang akan datang paling dekat
+    final mine = registrations
+        .where((r) => !r.isWaiting && r.workshop.phase != WorkshopPhase.finished)
+        .toList()
+      ..sort((a, b) => a.workshop.phase == b.workshop.phase
+          ? 0
+          : a.workshop.phase == WorkshopPhase.ongoing
+              ? -1
+              : 1);
+    final nextMine = mine.isEmpty ? null : mine.first;
     final finished = registrations
         .where((r) => !r.isWaiting && r.workshop.phase == WorkshopPhase.finished)
         .length;
@@ -136,18 +147,14 @@ class _WorkshopListScreenState extends ConsumerState<WorkshopListScreen> {
                   child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        Text('Halo, ${name.split(' ').first}',
-                            style: const TextStyle(
-                                fontSize: 22,
-                                fontWeight: FontWeight.w700,
-                                letterSpacing: -.3,
-                                color: AppColors.heading)),
-                        const SizedBox(height: 4),
-                        const Text(
-                            'Ringkasan kegiatan, presensi, dan sertifikat Anda di Workshop UNAND.',
-                            style: TextStyle(
-                                fontSize: 13, color: AppColors.muted)),
-                        const SizedBox(height: 18),
+                        _GreetingCard(
+                            name: name.split(' ').first,
+                            next: nextMine,
+                            onOpenNext: nextMine == null
+                                ? null
+                                : () => context.push(
+                                    '/workshops/${nextMine.workshop.id}')),
+                        const SizedBox(height: 16),
                         // Kartu statistik 2x2 (.dash-grid-4); tinggi mengikuti isi
                         _statGrid([
 
@@ -279,5 +286,90 @@ class _WorkshopListScreenState extends ConsumerState<WorkshopListScreen> {
                                     context.push('/workshops/${w.id}')))),
                       ])))),
     ]));
+  }
+}
+
+/// Kartu sapaan hijau: nama, tanggal hari ini, dan kegiatan saya berikutnya
+class _GreetingCard extends StatelessWidget {
+  const _GreetingCard({required this.name, this.next, this.onOpenNext});
+  final String name;
+  final Registration? next;
+  final VoidCallback? onOpenNext;
+
+  @override
+  Widget build(BuildContext context) {
+    final ongoing = next?.workshop.phase == WorkshopPhase.ongoing;
+    return Container(
+      padding: const EdgeInsets.fromLTRB(18, 18, 18, 16),
+      decoration: BoxDecoration(
+          gradient: const LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [Color(0xFF14532D), Color(0xFF1F7A43)]),
+          borderRadius: BorderRadius.circular(14),
+          boxShadow: const [
+            BoxShadow(
+                color: Color(0x2914532D), offset: Offset(0, 8), blurRadius: 20)
+          ]),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(IdDate.long(DateTime.now()),
+            style: const TextStyle(
+                fontSize: 11.5,
+                fontWeight: FontWeight.w600,
+                color: Color(0xFFBFE6CC))),
+        const SizedBox(height: 6),
+        Text('Halo, $name',
+            style: const TextStyle(
+                fontSize: 22,
+                fontWeight: FontWeight.w800,
+                letterSpacing: -.3,
+                color: Colors.white)),
+        const SizedBox(height: 4),
+        const Text('Temukan kegiatan, isi presensi, dan unduh sertifikat Anda.',
+            style: TextStyle(fontSize: 12.5, height: 1.45, color: Color(0xFFDCF1E3))),
+        if (next != null) ...[
+          const SizedBox(height: 14),
+          Material(
+            color: Colors.white.withAlpha(30),
+            borderRadius: BorderRadius.circular(10),
+            child: InkWell(
+              borderRadius: BorderRadius.circular(10),
+              onTap: onOpenNext,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(12, 10, 8, 10),
+                child: Row(children: [
+                  Icon(ongoing ? Icons.play_circle_outline : Icons.event_outlined,
+                      color: Colors.white, size: 22),
+                  const SizedBox(width: 10),
+                  Expanded(
+                      child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                        Text(ongoing ? 'SEDANG BERLANGSUNG' : 'KEGIATAN BERIKUTNYA',
+                            style: const TextStyle(
+                                fontSize: 9.5,
+                                letterSpacing: .5,
+                                fontWeight: FontWeight.w800,
+                                color: Color(0xFFBFE6CC))),
+                        const SizedBox(height: 2),
+                        Text(next!.workshop.title,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                                fontSize: 13.5,
+                                fontWeight: FontWeight.w700,
+                                color: Colors.white)),
+                        Text(next!.workshop.shortDate,
+                            style: const TextStyle(
+                                fontSize: 11, color: Color(0xFFDCF1E3))),
+                      ])),
+                  const Icon(Icons.chevron_right_rounded, color: Colors.white),
+                ]),
+              ),
+            ),
+          ),
+        ],
+      ]),
+    );
   }
 }

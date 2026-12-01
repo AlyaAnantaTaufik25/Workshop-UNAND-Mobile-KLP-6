@@ -62,32 +62,4 @@ class CertificateApiService {
       throw toApiException(e);
     }
   }
-
-  /// GET /certificates/corrections — riwayat pengajuan perbaikan saya
-  Future<List<CertificateCorrection>> getMyCorrections() => apiCall(
-        () => _dio.get(ApiEndpoints.certificateCorrections),
-        (data) => jsonList(data)
-            .map((e) => CertificateCorrection.fromJson(jsonMap(e)))
-            .toList(),
-      );
-
-  /// POST /certificates/corrections — mengajukan perbaikan data sertifikat.
-  /// [changes]: field (`recipient`, `degree`, `activity`, `other`) → nilai baru.
-  Future<CertificateCorrection> requestCorrection({
-    required String certificateCode,
-    required Map<String, String> changes,
-    required String reason,
-  }) =>
-      apiCall(
-        () => _dio.post(ApiEndpoints.certificateCorrections, data: {
-          'certificateId': certificateCode,
-          'changes': [
-            for (final entry in changes.entries)
-              {'field': entry.key, 'newValue': entry.value}
-          ],
-          'reason': reason,
-          'agreed': true,
-        }),
-        (data) => CertificateCorrection.fromJson(jsonMap(data)),
-      );
 }

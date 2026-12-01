@@ -45,26 +45,6 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('registrasi peserta umum membuat akun dan langsung masuk',
-      (tester) async {
-    final app = await startApp(tester);
-    await press(tester, 'Daftar sekarang');
-    await press(tester, 'Peserta Umum');
-    final fields = find.byType(TextFormField);
-    await tester.enterText(fields.at(0), 'Dinda Maharani');
-    await tester.enterText(fields.at(1), 'dinda@example.com');
-    await tester.enterText(fields.at(2), '0813 7788 9900');
-    await tester.enterText(fields.at(3), 'rahasia123');
-    await tester.enterText(fields.at(4), 'rahasia123');
-    await press(tester, 'Daftar Akun');
-    expect(find.text('Registrasi Berhasil!'), findsOneWidget);
-    expect(app.state.profile!.email, 'dinda@example.com');
-    expect(app.state.profile!.type, 'Peserta Umum');
-    await press(tester, 'Mulai Jelajahi Kegiatan');
-    expect(find.text('Halo, Dinda'), findsOneWidget);
-    expect(tester.takeException(), isNull);
-  });
-
   testWidgets('katalog dari server: filter, cari, lalu daftar kegiatan',
       (tester) async {
     final app = await startApp(tester, signIn: true);
@@ -180,7 +160,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('sertifikat: unduh PDF resmi dan ajukan perbaikan',
+  testWidgets('sertifikat: unduh PDF resmi',
       (tester) async {
     final app = await startApp(tester, signIn: true);
     appRouter.go('/certificates');
@@ -193,21 +173,6 @@ void main() {
     expect(app.savedFiles.keys, contains('Sertifikat-UNAND-SERT-1004-2026.pdf'));
     expect(find.text('Sertifikat berhasil diunduh.'), findsOneWidget);
 
-    await press(tester, 'Ajukan Perbaikan Sertifikat');
-    final fields = find.byType(TextFormField);
-    await tester.enterText(fields.at(0), 'Aulia Rahman Putra');
-    await tester.enterText(fields.at(2), 'Nama belakang belum tercantum.');
-    await press(tester, 'Kirim Pengajuan');
-    expect(find.text('Setujui pernyataan kebenaran data sebelum mengirim.'),
-        findsOneWidget);
-    await tester.tap(find.byType(Checkbox));
-    await tester.pump();
-    await press(tester, 'Kirim Pengajuan');
-    expect(app.backend.corrections, hasLength(1));
-    expect(app.backend.corrections.first['changes'], [
-      {'field': 'recipient', 'newValue': 'Aulia Rahman Putra'}
-    ]);
-    expect(find.text('Perbaikan Sedang Diperiksa'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

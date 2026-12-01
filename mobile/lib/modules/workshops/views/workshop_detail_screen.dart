@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/data/participant_store.dart';
@@ -108,8 +109,21 @@ class WorkshopDetailScreen extends ConsumerWidget {
                         w.meetingUrl != null) ...[
                       DetailRow(
                           icon: Icons.link_outlined,
-                          label: 'Tautan Kegiatan',
+                          label: 'Tautan Pertemuan',
                           value: w.meetingUrl!),
+                      const SizedBox(height: 10),
+                      AppButton('Salin Tautan Pertemuan',
+                          secondary: true,
+                          compact: true,
+                          icon: Icons.copy_rounded,
+                          onPressed: () {
+                            Clipboard.setData(
+                                ClipboardData(text: w.meetingUrl!));
+                            ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                    content: Text(
+                                        'Tautan disalin. Tempel di aplikasi Zoom atau browser.')));
+                          }),
                     ] else if (w.delivery == WorkshopDelivery.online)
                       const InfoNote(Workshop.onlineLinkNotice,
                           icon: Icons.link_outlined)

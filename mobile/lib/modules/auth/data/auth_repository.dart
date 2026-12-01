@@ -19,26 +19,6 @@ class AuthRepository {
     return _accept(session);
   }
 
-  /// Registrasi peserta baru lalu langsung masuk.
-  Future<ParticipantProfile> register({
-    required String nama,
-    required String email,
-    required String password,
-    String? telepon,
-    bool mahasiswa = false,
-    String? nim,
-  }) async {
-    final session = await _apiService.register(
-      nama: nama.trim(),
-      email: email.trim().toLowerCase(),
-      password: password,
-      telepon: telepon?.trim(),
-      jenis: mahasiswa ? 'Mahasiswa' : 'Umum',
-      nim: nim?.trim(),
-    );
-    return _accept(session);
-  }
-
   Future<ParticipantProfile> _accept(AuthSession session) async {
     if (session.profile.role.toLowerCase() != AppRoles.peserta) {
       await _sessionStorage.clearSession();
@@ -80,6 +60,10 @@ class AuthRepository {
   Future<ParticipantProfile> updateProfile(
           {required String nama, required String telepon}) =>
       _apiService.updateProfile(nama: nama.trim(), telepon: telepon.trim());
+
+  Future<void> changePassword(String oldPassword, String newPassword) =>
+      _apiService.changePassword(
+          oldPassword: oldPassword, newPassword: newPassword);
 
   /// Logout: beri tahu server (best effort) lalu bersihkan secure storage
   Future<void> logout() async {

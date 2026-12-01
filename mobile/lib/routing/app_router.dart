@@ -2,11 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import '../modules/attendance/views/attendance_screen.dart';
 import '../modules/auth/views/login_screen.dart';
-import '../modules/auth/views/register_screen.dart';
 import '../modules/certificates/views/certificate_list_screen.dart';
 import '../modules/certificates/views/certificate_verify_screen.dart';
 import '../modules/health/views/health_screen.dart';
 import '../modules/notifications/views/notifications_screen.dart';
+import '../modules/profile/views/change_password_screen.dart';
 import '../modules/profile/views/profile_screen.dart';
 import '../modules/registrations/views/my_registrations_screen.dart';
 import '../modules/workshops/views/workshop_detail_screen.dart';
@@ -18,7 +18,7 @@ import 'scaffold_with_nav_bar.dart';
 final _rootNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'root');
 
 /// Halaman yang boleh dibuka tanpa login
-const _publicPaths = {'/login', '/register', '/health', '/certificates/verify'};
+const _publicPaths = {'/login', '/health', '/certificates/verify'};
 
 final appRouter = GoRouter(
   navigatorKey: _rootNavigatorKey,
@@ -40,7 +40,6 @@ final appRouter = GoRouter(
               onPressed: () => context.go('/workshops')))),
   routes: [
     GoRoute(path: '/login', builder: (_, __) => const LoginScreen()),
-    GoRoute(path: '/register', builder: (_, __) => const RegisterScreen()),
     GoRoute(path: '/health', builder: (_, __) => const HealthScreen()),
     GoRoute(
         path: '/notifications',
@@ -88,14 +87,7 @@ final appRouter = GoRouter(
                     path: ':id',
                     parentNavigatorKey: _rootNavigatorKey,
                     builder: (_, state) => CertificateDetailScreen(
-                        workshopId: state.pathParameters['id']!),
-                    routes: [
-                      GoRoute(
-                          path: 'correction',
-                          parentNavigatorKey: _rootNavigatorKey,
-                          builder: (_, state) => CertificateCorrectionScreen(
-                              workshopId: state.pathParameters['id']!)),
-                    ]),
+                        workshopId: state.pathParameters['id']!)),
               ])
         ]),
         StatefulShellBranch(routes: [
@@ -107,6 +99,10 @@ final appRouter = GoRouter(
                     path: 'edit',
                     parentNavigatorKey: _rootNavigatorKey,
                     builder: (_, __) => const EditProfileScreen()),
+                GoRoute(
+                    path: 'password',
+                    parentNavigatorKey: _rootNavigatorKey,
+                    builder: (_, __) => const ChangePasswordScreen()),
               ])
         ]),
       ],
