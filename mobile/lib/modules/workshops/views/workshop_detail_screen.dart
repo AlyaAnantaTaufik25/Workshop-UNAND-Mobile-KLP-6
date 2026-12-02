@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/data/participant_store.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/theme/glass.dart';
 import '../../../core/widgets/workshop_widgets.dart';
 import '../widgets/workshop_card.dart';
 
@@ -17,7 +18,8 @@ class WorkshopDetailScreen extends ConsumerWidget {
     if (w == null && state.loading) {
       return Scaffold(
           appBar: AppBar(title: const Text('Detail Kegiatan')),
-          body: const Center(child: CircularProgressIndicator()));
+          body: const SingleChildScrollView(
+              padding: EdgeInsets.all(20), child: GlassSkeleton(count: 2, withImage: false)));
     }
     if (w == null) {
       return Scaffold(
@@ -34,8 +36,8 @@ class WorkshopDetailScreen extends ConsumerWidget {
       bottomNavigationBar: Container(
           padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
           decoration: const BoxDecoration(
-              color: Colors.white,
-              border: Border(top: BorderSide(color: AppColors.border))),
+              color: Color(0xB8FFFFFF),
+              border: Border(top: BorderSide(color: Color(0xB3FFFFFF)))),
           child: SafeArea(
               top: false,
               child: AppButton(
@@ -51,7 +53,10 @@ class WorkshopDetailScreen extends ConsumerWidget {
                       : w.canRegister
                           ? () => _register(context, ref, w)
                           : null))),
-      body: SingleChildScrollView(
+      body: RefreshIndicator(
+          onRefresh: ref.read(participantStoreProvider.notifier).refresh,
+          child: SingleChildScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
           child: Column(children: [
         Stack(children: [
           WorkshopImage(w, height: 245, width: double.infinity),
@@ -125,7 +130,7 @@ class WorkshopDetailScreen extends ConsumerWidget {
                                         'Tautan disalin. Tempel di aplikasi Zoom atau browser.')));
                           }),
                     ] else if (w.delivery == WorkshopDelivery.online)
-                      const InfoNote(Workshop.onlineLinkNotice,
+                      InfoNote(w.meetingNotice,
                           icon: Icons.link_outlined)
                     else
                       DetailRow(
@@ -278,7 +283,7 @@ class WorkshopDetailScreen extends ConsumerWidget {
                             ],
                           ]))),
             ])),
-      ])),
+      ]))),
     );
   }
 
@@ -306,7 +311,7 @@ class WorkshopDetailScreen extends ConsumerWidget {
     final confirm = await showModalBottomSheet<bool>(
         context: context,
         isScrollControlled: true,
-        backgroundColor: Colors.white,
+        backgroundColor: const Color(0xF2FFFFFF),
         shape: const RoundedRectangleBorder(
             borderRadius: BorderRadius.vertical(top: Radius.circular(8))),
         builder: (sheetContext) => SafeArea(
@@ -371,7 +376,7 @@ class WorkshopDetailScreen extends ConsumerWidget {
     final waiting = registration?.isWaiting ?? false;
     await showModalBottomSheet<void>(
         context: context,
-        backgroundColor: Colors.white,
+        backgroundColor: const Color(0xF2FFFFFF),
         builder: (sheetContext) => SafeArea(
             child: Padding(
                 padding: const EdgeInsets.all(24),

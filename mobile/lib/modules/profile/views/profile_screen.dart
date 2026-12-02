@@ -1,9 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../../core/data/participant_models.dart';
 import '../../../core/data/participant_store.dart';
+import '../../../core/widgets/profile_avatar.dart';
+import '../providers/profile_photo_provider.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/theme/glass.dart';
 import '../../../core/widgets/workshop_widgets.dart';
+import '../../../core/storage/notification_sound.dart';
 
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
@@ -11,45 +16,49 @@ class ProfileScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final p = ref.watch(participantStoreProvider).profile;
     if (p == null) {
-      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+      return const Scaffold(
+          body: SafeArea(
+              child: SingleChildScrollView(
+                  padding: EdgeInsets.all(20), child: GlassSkeleton(count: 2, withImage: false))));
     }
     return Scaffold(
         appBar: AppBar(title: const PageTitle('Profil')),
         body: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(20, 30, 20, 28),
+            padding: const EdgeInsets.fromLTRB(20, 24, 20, 28),
             child: Column(children: [
-              // .peserta-avatar--large: lingkaran tint, inisial hijau
-              CircleAvatar(
-                  radius: 34,
-                  backgroundColor: AppColors.paleGreen,
-                  child: Text(
-                      p.name
-                          .split(' ')
-                          .where((s) => s.isNotEmpty)
-                          .take(2)
-                          .map((s) => s[0].toUpperCase())
-                          .join(),
-                      style: const TextStyle(
-                          fontSize: 20,
-                          fontWeight: FontWeight.w700,
-                          color: AppColors.primary))),
-              const SizedBox(height: 12),
-              Text(p.name,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                      fontSize: 18,
-                      color: AppColors.heading,
-                      fontWeight: FontWeight.w700)),
-              const SizedBox(height: 8),
-              StatusBadge(p.type),
-              const SizedBox(height: 28),
+              _PhotoHeader(profile: p),
+              const SizedBox(height: 22),
               SurfaceCard(
                   child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                    const Text('Informasi Pribadi',
-                        style: TextStyle(
-                            fontSize: 15, fontWeight: FontWeight.w800)),
+                    Row(children: [
+                      const Expanded(
+                          child: Text('Data Peserta',
+                              style: TextStyle(
+                                  fontSize: 15, fontWeight: FontWeight.w800))),
+                      Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 9, vertical: 4),
+                          decoration: BoxDecoration(
+                              color: AppColors.amberBg,
+                              borderRadius: BorderRadius.circular(99)),
+                          child: const Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(Icons.lock_outline,
+                                    size: 12, color: AppColors.amber),
+                                SizedBox(width: 4),
+                                Text('Terkunci',
+                                    style: TextStyle(
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.w700,
+                                        color: AppColors.amber)),
+                              ])),
+                    ]),
+                    const SizedBox(height: 3),
+                    const Text('Data resmi yang tercetak pada sertifikat Anda.',
+                        style: TextStyle(fontSize: 11.5, color: AppColors.muted)),
                     const SizedBox(height: 16),
                     DetailRow(
                         icon: Icons.person_outline,
@@ -72,24 +81,26 @@ class ProfileScreen extends ConsumerWidget {
                         icon: Icons.phone_outlined,
                         label: 'Nomor Telepon',
                         value: p.phone),
+                    const SizedBox(height: 16),
+                    const InfoNote(
+                        'Ada data yang keliru? Hubungi Humas UNAND untuk memperbaikinya agar sertifikat Anda tetap sah.',
+                        icon: Icons.support_agent_outlined),
                   ])),
-              const SizedBox(height: 16),
-              AppButton('Edit Profil',
-                  secondary: true,
-                  icon: Icons.edit_outlined,
-                  onPressed: () => context.push('/profile/edit')),
               const SizedBox(height: 10),
               AppButton('Ubah Kata Sandi',
                   secondary: true,
                   icon: Icons.lock_reset_outlined,
                   onPressed: () => context.push('/profile/password')),
               const SizedBox(height: 10),
+              const _NotificationSoundTile(),
+              const SizedBox(height: 10),
               SizedBox(
                   width: double.infinity,
                   child: OutlinedButton.icon(
                       style: OutlinedButton.styleFrom(
                           foregroundColor: AppColors.red,
-                          side: const BorderSide(color: Color(0xFFFECACA))),
+                          backgroundColor: const Color(0x8CFFFFFF),
+                          side: const BorderSide(color: Color(0x99F3A5A5))),
                       onPressed: () async {
                         final confirmed = await showDialog<bool>(
                             context: context,
@@ -123,7 +134,7 @@ class ProfileScreen extends ConsumerWidget {
                       label: const Text('Keluar'))),
               const SizedBox(height: 26),
               const Text('Workshop UNAND · Versi 1.0',
-                  style: TextStyle(fontSize: 11, color: Color(0xFF94A3B8))),
+                  style: TextStyle(fontSize: 11, color: AppColors.muted)),
               TextButton(
                   onPressed: () => context.push('/health'),
                   child: const Text('Cek koneksi server',
@@ -132,100 +143,162 @@ class ProfileScreen extends ConsumerWidget {
   }
 }
 
-class EditProfileScreen extends ConsumerStatefulWidget {
-  const EditProfileScreen({super.key});
+/// Kepala profil: foto (ketuk untuk ganti/hapus), nama, dan jenis peserta
+class _PhotoHeader extends ConsumerStatefulWidget {
+  const _PhotoHeader({required this.profile});
+  final ParticipantProfile profile;
   @override
-  ConsumerState<EditProfileScreen> createState() => _EditProfileScreenState();
+  ConsumerState<_PhotoHeader> createState() => _PhotoHeaderState();
 }
 
-class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
-  final _form = GlobalKey<FormState>();
-  late final TextEditingController _name, _email, _phone;
+class _PhotoHeaderState extends ConsumerState<_PhotoHeader> {
   bool _busy = false;
-  String? _error;
-  @override
-  void initState() {
-    super.initState();
-    final profile = ref.read(participantStoreProvider).profile;
-    _name = TextEditingController(text: profile?.name ?? '');
-    _email = TextEditingController(text: profile?.email ?? '');
-    _phone = TextEditingController(
-        text: profile == null || profile.phone == '-' ? '' : profile.phone);
-  }
 
-  Future<void> _save() async {
-    if (_busy || !_form.currentState!.validate()) return;
-    setState(() {
-      _busy = true;
-      _error = null;
-    });
+  Future<void> _run(Future<void> Function() task, String done) async {
+    setState(() => _busy = true);
     try {
-      await ref
-          .read(participantStoreProvider.notifier)
-          .updateProfile(nama: _name.text, telepon: _phone.text);
-      if (!mounted) return;
-      context.pop();
-      showMessage(context, 'Profil berhasil diperbarui.');
+      await task();
+      if (mounted) showMessage(context, done);
     } catch (e) {
-      if (mounted) setState(() => _error = errorMessage(e));
+      if (mounted) showMessage(context, errorMessage(e), error: true);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
   }
 
-  @override
-  void dispose() {
-    _name.dispose();
-    _email.dispose();
-    _phone.dispose();
-    super.dispose();
+  Future<void> _change() async {
+    String? dataUrl;
+    try {
+      dataUrl = await ref.read(profilePhotoPickerProvider)();
+    } on FormatException catch (e) {
+      if (mounted) showMessage(context, e.message, error: true);
+      return;
+    }
+    if (dataUrl == null) return;
+    final photo = dataUrl;
+    await _run(
+        () => ref.read(participantStoreProvider.notifier).updatePhoto(photo),
+        'Foto profil berhasil diperbarui.');
+  }
+
+  Future<void> _options() async {
+    if (_busy) return;
+    if (widget.profile.photoUrl == null) return _change();
+    ScaffoldMessenger.of(context).hideCurrentSnackBar();
+    final choice = await showModalBottomSheet<String>(
+        context: context,
+        backgroundColor: const Color(0xF2FFFFFF),
+        shape: const RoundedRectangleBorder(
+            borderRadius: BorderRadius.vertical(top: Radius.circular(18))),
+        builder: (sheet) => SafeArea(
+            child: Padding(
+                padding: const EdgeInsets.fromLTRB(8, 14, 8, 8),
+                child: Column(mainAxisSize: MainAxisSize.min, children: [
+                  const Text('Foto profil',
+                      style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800)),
+                  const SizedBox(height: 6),
+                  ListTile(
+                      leading: const Icon(Icons.photo_library_outlined,
+                          color: AppColors.primary),
+                      title: const Text('Ganti foto'),
+                      onTap: () => Navigator.pop(sheet, 'ganti')),
+                  ListTile(
+                      leading: const Icon(Icons.delete_outline, color: AppColors.red),
+                      title: const Text('Hapus foto',
+                          style: TextStyle(color: AppColors.red)),
+                      onTap: () => Navigator.pop(sheet, 'hapus')),
+                ]))));
+    if (!mounted) return;
+    if (choice == 'ganti') await _change();
+    if (choice == 'hapus') {
+      await _run(() => ref.read(participantStoreProvider.notifier).removePhoto(),
+          'Foto profil dihapus.');
+    }
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-      appBar: AppBar(title: const Text('Edit Profil')),
-      body: SingleChildScrollView(
-          padding: const EdgeInsets.all(20),
-          child: Form(
-              key: _form,
-              child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const StatusBadge('Informasi Pribadi'),
-                    const SizedBox(height: 12),
-                    const Text('Perbarui data diri',
-                        style: TextStyle(
-                            fontSize: 23, fontWeight: FontWeight.w800)),
-                    const SizedBox(height: 7),
-                    const Text('Pastikan informasi kontak Anda selalu sesuai.',
-                        style: TextStyle(color: AppColors.muted, fontSize: 13)),
-                    const SizedBox(height: 26),
-                    LabeledField(
-                        label: 'Nama Lengkap',
-                        controller: _name,
-                        validator: requiredValue),
-                    const SizedBox(height: 16),
-                    LabeledField(
-                        label: 'Email', controller: _email, enabled: false),
-                    const SizedBox(height: 16),
-                    LabeledField(
-                        label: 'Nomor Telepon',
-                        controller: _phone,
-                        keyboardType: TextInputType.phone,
-                        validator: (v) =>
-                            (v?.replaceAll(RegExp(r'\D'), '').length ?? 0) < 10
-                                ? 'Nomor telepon minimal 10 digit.'
-                                : null),
-                    const SizedBox(height: 22),
-                    if (_error != null) ...[
-                      InfoNote(_error!, warning: true),
-                      const SizedBox(height: 16),
-                    ],
-                    AppButton(_busy ? 'Menyimpan...' : 'Simpan Perubahan',
-                        onPressed: _busy ? null : _save),
-                    const SizedBox(height: 18),
-                    const InfoNote(
-                        'Perubahan tersimpan di server dan juga terlihat di portal web.',
-                        icon: Icons.shield_outlined),
-                  ]))));
+  Widget build(BuildContext context) {
+    final p = widget.profile;
+    return Column(children: [
+      Semantics(
+          button: true,
+          label: p.photoUrl == null ? 'Unggah foto profil' : 'Ubah foto profil',
+          excludeSemantics: true,
+          child: GestureDetector(
+              onTap: _options,
+              child: Stack(clipBehavior: Clip.none, children: [
+                Container(
+                    padding: const EdgeInsets.all(4),
+                    decoration: const BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: Colors.white,
+                        boxShadow: [
+                          BoxShadow(
+                              color: Color(0x4010291B),
+                              blurRadius: 22,
+                              offset: Offset(0, 10),
+                              spreadRadius: -8)
+                        ]),
+                    child: ProfileAvatar(profile: p, size: 104, fontSize: 32)),
+                Positioned(
+                    right: 2,
+                    bottom: 2,
+                    child: Container(
+                        width: 34,
+                        height: 34,
+                        decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: AppColors.primary,
+                            border: Border.all(color: Colors.white, width: 2.5)),
+                        child: _busy
+                            ? const Padding(
+                                padding: EdgeInsets.all(8),
+                                child: CircularProgressIndicator(
+                                    strokeWidth: 2, color: Colors.white))
+                            : const Icon(Icons.photo_camera_outlined,
+                                size: 17, color: Colors.white))),
+              ]))),
+      const SizedBox(height: 8),
+      TextButton.icon(
+          onPressed: _busy ? null : _options,
+          icon: const Icon(Icons.add_a_photo_outlined, size: 16),
+          label: Text(p.photoUrl == null ? 'Unggah foto' : 'Ganti foto')),
+      Text(p.name,
+          textAlign: TextAlign.center,
+          style: const TextStyle(
+              fontSize: 18, color: AppColors.heading, fontWeight: FontWeight.w700)),
+      const SizedBox(height: 8),
+      StatusBadge(p.type),
+    ]);
+  }
+}
+
+/// Pengaturan bunyi & getar saat notifikasi baru masuk
+class _NotificationSoundTile extends ConsumerWidget {
+  const _NotificationSoundTile();
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final enabled = ref.watch(notificationSoundProvider);
+    return Material(
+      color: const Color(0x9EFFFFFF),
+      shape: RoundedRectangleBorder(
+          side: const BorderSide(color: Color(0xC7FFFFFF)),
+          borderRadius: BorderRadius.circular(AppTheme.radius)),
+      clipBehavior: Clip.antiAlias,
+      child: SwitchListTile(
+        value: enabled,
+        onChanged: (v) => ref.read(notificationSoundProvider.notifier).set(v),
+        activeThumbColor: AppColors.primary,
+        secondary: Icon(
+            enabled
+                ? Icons.notifications_active_outlined
+                : Icons.notifications_off_outlined,
+            color: AppColors.primary),
+        title: const Text('Bunyi notifikasi',
+            style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
+        subtitle: Text(enabled ? 'Bunyi & getar saat notifikasi masuk' : 'Notifikasi masuk tanpa bunyi',
+            style: const TextStyle(fontSize: 11.5, color: AppColors.muted)),
+      ),
+    );
+  }
 }

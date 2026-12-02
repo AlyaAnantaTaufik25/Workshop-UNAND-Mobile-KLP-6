@@ -57,9 +57,10 @@ class AuthRepository {
     }
   }
 
-  Future<ParticipantProfile> updateProfile(
-          {required String nama, required String telepon}) =>
-      _apiService.updateProfile(nama: nama.trim(), telepon: telepon.trim());
+  Future<ParticipantProfile> updatePhoto(String dataUrl) =>
+      _apiService.updatePhoto(dataUrl);
+
+  Future<ParticipantProfile> removePhoto() => _apiService.removePhoto();
 
   Future<void> changePassword(String oldPassword, String newPassword) =>
       _apiService.changePassword(

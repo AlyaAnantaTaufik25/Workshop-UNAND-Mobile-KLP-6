@@ -89,6 +89,25 @@ void main() {
     expect(find.text('Pendaftaran dibatalkan.'), findsOneWidget);
   });
 
+  testWidgets('ulasan opsional untuk kegiatan selesai yang dihadiri', (tester) async {
+    final app = await startApp(tester, signIn: true);
+    appRouter.go('/registrations');
+    await tester.pumpAndSettle();
+    await press(tester, 'Selesai');
+    await press(tester, 'Beri Ulasan');
+    // Tanpa bintang → ditolak di aplikasi
+    await press(tester, 'Kirim Ulasan');
+    expect(find.text('Pilih penilaian bintang untuk kegiatan ini.'), findsOneWidget);
+    await tester.tap(find.bySemanticsLabel('4 bintang untuk kegiatan'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).last, 'Materinya jelas');
+    await press(tester, 'Kirim Ulasan');
+    expect(app.backend.requests, contains('PUT /feedback/reviews/karya-ilmiah'));
+    expect(app.backend.reviews['karya-ilmiah']?['rating'], 4);
+    expect(find.text('Ulasan Anda · 4★'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('presensi offline memakai kode panitia dan menolak kode salah',
       (tester) async {
     final app = await startApp(tester, signIn: true);
@@ -190,7 +209,7 @@ void main() {
     expect(find.text('Aulia Rahman'), findsOneWidget);
   });
 
-  testWidgets('notifikasi, edit profil, dan logout tersimpan di server',
+  testWidgets('notifikasi, foto profil, dan logout tersimpan di server',
       (tester) async {
     final app = await startApp(tester, signIn: true);
     expect(app.state.unread, 1);
@@ -205,11 +224,19 @@ void main() {
     appRouter.go('/profile');
     await tester.pumpAndSettle();
     expect(find.text('2211521007'), findsOneWidget);
-    await press(tester, 'Edit Profil');
-    await tester.enterText(find.byType(TextFormField).at(0), 'Aulia Putri');
-    await press(tester, 'Simpan Perubahan');
-    expect(app.backend.user['nama'], 'Aulia Putri');
-    expect(app.state.profile!.name, 'Aulia Putri');
+    // Data peserta dikunci: tidak ada lagi tombol edit profil
+    expect(find.text('Edit Profil'), findsNothing);
+    expect(find.text('Terkunci'), findsOneWidget);
+    // Ganti foto profil → tersimpan di server
+    await press(tester, 'Unggah foto');
+    expect(app.backend.requests, contains('PUT /auth/me/photo'));
+    expect(app.state.profile!.photoUrl, contains('/uploads/avatars/'));
+    expect(find.text('Foto profil berhasil diperbarui.'), findsOneWidget);
+    // Hapus foto → kembali ke inisial
+    await press(tester, 'Ganti foto');
+    await press(tester, 'Hapus foto');
+    expect(app.backend.requests, contains('DELETE /auth/me/photo'));
+    expect(app.state.profile!.photoUrl, isNull);
 
     await press(tester, 'Keluar');
     await press(tester, 'Ya, Keluar');

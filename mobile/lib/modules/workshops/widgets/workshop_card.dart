@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../../core/data/participant_models.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/theme/glass.dart';
 import '../../../core/widgets/workshop_widgets.dart';
 
 class WorkshopVenueBadge extends StatelessWidget {
@@ -153,13 +154,7 @@ class WorkshopCard extends StatelessWidget {
               const SizedBox(height: 14),
               AppButton('Lihat Detail', onPressed: onOpen, compact: true),
             ]));
-    return Container(
-        decoration: BoxDecoration(
-            color: Colors.white,
-            border: Border.all(color: AppColors.border),
-            borderRadius: BorderRadius.circular(AppTheme.radius),
-            boxShadow: AppTheme.cardShadow),
-        clipBehavior: Clip.antiAlias,
+    return Glass(
         child: compact
             ? IntrinsicHeight(
                 child: Row(

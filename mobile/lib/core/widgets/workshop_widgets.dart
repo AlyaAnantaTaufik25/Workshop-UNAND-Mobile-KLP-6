@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
+import '../theme/glass.dart';
 import '../network/api_exceptions.dart';
 
 /// Komponen UI peserta yang disamakan dengan portal web
@@ -234,7 +235,7 @@ class LabeledField extends StatelessWidget {
       ]);
 }
 
-/// Kartu putih bergaris tipis dengan bayangan lembut (`.peserta-workshop-card`)
+/// Kartu kaca (liquid glass) — sama dengan `.dash-card` di web
 class SurfaceCard extends StatelessWidget {
   const SurfaceCard(
       {super.key,
@@ -243,14 +244,7 @@ class SurfaceCard extends StatelessWidget {
   final Widget child;
   final EdgeInsetsGeometry padding;
   @override
-  Widget build(BuildContext context) => Container(
-      padding: padding,
-      decoration: BoxDecoration(
-          color: Colors.white,
-          border: Border.all(color: AppColors.border),
-          borderRadius: BorderRadius.circular(AppTheme.radius),
-          boxShadow: AppTheme.cardShadow),
-      child: child);
+  Widget build(BuildContext context) => Glass(padding: padding, child: child);
 }
 
 /// `.peserta-section-line`: judul bagian + keterangan redup
@@ -395,17 +389,11 @@ class StatTile extends StatelessWidget {
   final int value;
   final VoidCallback? onTap;
   @override
-  Widget build(BuildContext context) => Material(
-      color: Colors.white,
-      borderRadius: BorderRadius.circular(10),
-      child: InkWell(
-          borderRadius: BorderRadius.circular(10),
-          onTap: onTap,
-          child: Container(
+  Widget build(BuildContext context) => Glass(
+      radius: 16,
+      onTap: onTap,
+      child: Padding(
               padding: const EdgeInsets.all(13),
-              decoration: BoxDecoration(
-                  border: Border.all(color: AppColors.border),
-                  borderRadius: BorderRadius.circular(10)),
               child: Row(children: [
                 Container(
                     width: 38,
@@ -432,7 +420,7 @@ class StatTile extends StatelessWidget {
                           style: const TextStyle(
                               fontSize: 11, color: AppColors.muted)),
                     ])),
-              ]))));
+              ])));
 }
 
 /// `.peserta-datebox`: kotak tanggal (angka tanggal + bulan singkat)

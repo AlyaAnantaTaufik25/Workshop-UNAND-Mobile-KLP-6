@@ -28,6 +28,7 @@ class FakeBackend implements HttpClientAdapter {
   late List<Map<String, dynamic>> notifications;
   late List<Map<String, dynamic>> certificates;
   late List<Map<String, dynamic>> corrections;
+  late Map<String, Map<String, dynamic>> reviews;
   int _nextId = 100;
 
   void reset() {
@@ -120,6 +121,7 @@ class FakeBackend implements HttpClientAdapter {
           {'id': 1, 'date': '2026-05-12', 'status': 'present', 'method': 'qr-location'}
         ],
     };
+    reviews = {};
     notifications = [
       {
         'id': 1,
@@ -288,8 +290,23 @@ class FakeBackend implements HttpClientAdapter {
     switch ((method, path)) {
       case ('GET', '/auth/me'):
         return ok(user);
+      // Ulasan: hanya kegiatan selesai yang dihadiri (karya-ilmiah) yang boleh diulas
+      case ('GET', '/feedback/reviews/my'):
+        return ok({'reviews': reviews.values.toList(), 'eligible': ['karya-ilmiah']});
+      case ('PUT', '/feedback/reviews/karya-ilmiah'):
+        final rating = body['rating'];
+        if (rating is! int || rating < 1 || rating > 5) return fail(400, 'Beri penilaian bintang 1 sampai 5');
+        reviews['karya-ilmiah'] = {'workshopId': 'karya-ilmiah', 'rating': rating, 'ratingPemateri': body['ratingPemateri'], 'komentar': body['komentar'] ?? ''};
+        return ok(reviews['karya-ilmiah']);
       case ('PUT', '/auth/me'):
-        user = {...user, 'nama': body['nama'], 'telepon': body['telepon']};
+        return fail(403, 'Data peserta tidak dapat diubah. Hubungi Humas bila ada kesalahan data.');
+      case ('PUT', '/auth/me/photo'):
+        final foto = '${body['foto'] ?? ''}';
+        if (!foto.startsWith('data:image/')) return fail(400, 'Foto tidak valid.');
+        user = {...user, 'fotoProfil': 'https://cdn.test/uploads/avatars/foto-${requests.length}.png'};
+        return ok(user);
+      case ('DELETE', '/auth/me/photo'):
+        user = {...user, 'fotoProfil': null};
         return ok(user);
       case ('POST', '/auth/logout'):
         return ok(null);

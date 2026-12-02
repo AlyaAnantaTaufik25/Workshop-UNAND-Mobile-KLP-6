@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'core/theme/app_theme.dart';
+import 'core/theme/glass.dart';
 import 'routing/app_router.dart';
 
 void main() {
@@ -22,8 +23,7 @@ class WorkshopPesertaApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       theme: AppTheme.lightTheme,
       routerConfig: appRouter,
-      builder: (context, child) => ColoredBox(
-        color: const Color(0xFFEEF1F2),
+      builder: (context, child) => GlassBackground(
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 430),

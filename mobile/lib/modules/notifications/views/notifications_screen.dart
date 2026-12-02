@@ -107,7 +107,7 @@ class NotificationsScreen extends ConsumerWidget {
                                         Text(n.time,
                                             style: const TextStyle(
                                                 fontSize: 10,
-                                                color: Color(0xFF94A3B8)))
+                                                color: AppColors.muted))
                                       ])),
                                   const SizedBox(width: 10),
                                   const Icon(Icons.chevron_right,

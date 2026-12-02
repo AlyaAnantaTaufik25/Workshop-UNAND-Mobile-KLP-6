@@ -3,7 +3,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../core/data/participant_store.dart';
+import '../core/storage/notification_sound.dart';
 import '../core/theme/app_theme.dart';
+import '../core/theme/glass.dart';
 import '../modules/profile/views/change_password_screen.dart';
 
 class ScaffoldWithNavBar extends ConsumerWidget {
@@ -15,9 +17,11 @@ class ScaffoldWithNavBar extends ConsumerWidget {
         .select((s) => s.profile?.mustChangePassword ?? false));
     ref.listen<RealtimeAlert?>(realtimeAlertProvider, (_, alert) {
       if (alert == null) return;
-      SystemSound.play(SystemSoundType.alert);
-      SystemSound.play(SystemSoundType.click);
-      HapticFeedback.mediumImpact();
+      if (ref.read(notificationSoundProvider)) {
+        SystemSound.play(SystemSoundType.alert);
+        SystemSound.play(SystemSoundType.click);
+        HapticFeedback.mediumImpact();
+      }
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
         ..showSnackBar(SnackBar(
@@ -51,16 +55,13 @@ class ScaffoldWithNavBar extends ConsumerWidget {
 
   Widget _shell() => Scaffold(
         body: navigationShell,
-        bottomNavigationBar: DecoratedBox(
-          decoration: const BoxDecoration(
-              color: Colors.white,
-              border: Border(top: BorderSide(color: AppColors.border)),
-              boxShadow: [
-                BoxShadow(
-                    color: Color(0x0D0F172A),
-                    blurRadius: 18,
-                    offset: Offset(0, -5))
-              ]),
+        // Bilah navigasi kaca mengambang (liquid glass)
+        bottomNavigationBar: SafeArea(
+          top: false,
+          minimum: const EdgeInsets.fromLTRB(12, 0, 12, 10),
+          child: Glass(
+          radius: 22,
+          strong: true,
           child: SafeArea(
               top: false,
               child: Padding(
@@ -74,6 +75,7 @@ class ScaffoldWithNavBar extends ConsumerWidget {
                     _destination(3, 'Profil', Icons.person_outline_rounded),
                   ]))),
         ),
+        ),
       );
 
   Widget _destination(int index, String label, IconData icon) {
@@ -85,10 +87,10 @@ class ScaffoldWithNavBar extends ConsumerWidget {
             label: label,
             excludeSemantics: true,
             child: Material(
-                color: selected ? AppColors.primary : Colors.white,
-                borderRadius: BorderRadius.circular(AppTheme.radius),
+                color: selected ? AppColors.primary : Colors.transparent,
+                borderRadius: BorderRadius.circular(16),
                 child: InkWell(
-                    borderRadius: BorderRadius.circular(AppTheme.radius),
+                    borderRadius: BorderRadius.circular(16),
                     onTap: () => navigationShell.goBranch(index,
                         initialLocation: index == navigationShell.currentIndex),
                     child: Padding(

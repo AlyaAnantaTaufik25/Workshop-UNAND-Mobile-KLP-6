@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/data/participant_store.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/workshop_widgets.dart';
+import '../../../routing/app_router.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
@@ -53,7 +54,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       await ref
           .read(participantStoreProvider.notifier)
           .signIn(_email.text, _password.text);
-      if (mounted) context.go('/workshops');
+      if (mounted) {
+        final from = GoRouterState.of(context).uri.queryParameters['from'];
+        context.go(safeReturnPath(from) ?? '/workshops');
+      }
     } catch (e) {
       if (mounted) setState(() => _error = errorMessage(e));
     } finally {
@@ -63,7 +67,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        backgroundColor: Colors.white,
+        backgroundColor: Colors.transparent,
         body: SingleChildScrollView(
             child: Column(children: [
           Container(
@@ -102,9 +106,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 margin: const EdgeInsets.symmetric(horizontal: 16),
                 padding: const EdgeInsets.fromLTRB(18, 22, 18, 26),
                 decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: const Color(0xD9FFFFFF),
                     borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: const Color(0xFFEEF0F2)),
+                    border: Border.all(color: const Color(0xC7FFFFFF)),
                     boxShadow: const [
                       BoxShadow(
                           color: Color(0x140F172A),
@@ -175,7 +179,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   padding: EdgeInsets.only(bottom: 20),
                   child: Text('© Universitas Andalas',
                       style:
-                          TextStyle(color: Color(0xFF94A3B8), fontSize: 11)))),
+                          TextStyle(color: AppColors.muted, fontSize: 11)))),
         ])),
       );
 }

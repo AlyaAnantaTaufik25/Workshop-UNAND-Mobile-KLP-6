@@ -14,6 +14,7 @@ class ApiEndpoints {
   static const String authMe = '/auth/me';
   static const String authLogout = '/auth/logout';
   static const String authPassword = '/auth/me/password';
+  static const String authPhoto = '/auth/me/photo';
 
   // Kegiatan Workshop (dengan token peserta: menyertakan `myRegistration`)
   static const String workshops = '/workshops';

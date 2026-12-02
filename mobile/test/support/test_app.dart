@@ -12,6 +12,7 @@ import 'package:workshop_peserta/main.dart';
 import 'package:workshop_peserta/modules/attendance/providers/attendance_provider.dart';
 import 'package:workshop_peserta/modules/attendance/providers/screenshot_provider.dart';
 import 'package:workshop_peserta/modules/certificates/providers/certificate_provider.dart';
+import 'package:workshop_peserta/modules/profile/providers/profile_photo_provider.dart';
 import 'package:workshop_peserta/routing/app_router.dart';
 
 import 'fake_backend.dart';
@@ -54,6 +55,9 @@ Future<TestApp> startApp(WidgetTester tester,
       return '/dokumen/$name';
     }),
     if (picker != null) screenshotPickerProvider.overrideWithValue(picker),
+    // Pemilih foto profil palsu: langsung mengembalikan gambar siap unggah
+    profilePhotoPickerProvider
+        .overrideWithValue(() async => 'data:image/png;base64,iVBORw0KGgo='),
   ]);
   addTearDown(container.dispose);
   appRouter.go('/login');

@@ -256,9 +256,15 @@ class ParticipantStore extends StateNotifier<ParticipantState> {
     signedIn.value = false;
   }
 
-  Future<void> updateProfile(
-      {required String nama, required String telepon}) async {
-    final profile = await _auth.updateProfile(nama: nama, telepon: telepon);
+  /// Data peserta dikunci (hanya Humas yang dapat mengubah);
+  /// peserta hanya dapat mengganti foto profil & kata sandi.
+  Future<void> updatePhoto(String dataUrl) async {
+    final profile = await _auth.updatePhoto(dataUrl);
+    _patch((s) => s.copyWith(profile: profile));
+  }
+
+  Future<void> removePhoto() async {
+    final profile = await _auth.removePhoto();
     _patch((s) => s.copyWith(profile: profile));
   }
 

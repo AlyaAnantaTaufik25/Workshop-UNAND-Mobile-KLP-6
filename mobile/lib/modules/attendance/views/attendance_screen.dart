@@ -338,7 +338,7 @@ class _AttendanceScreenState extends ConsumerState<AttendanceScreen> {
     final success = _result == 'success';
     final (title, message) = _scanResults[_result] ?? _scanResults['error']!;
     return Scaffold(
-        backgroundColor: Colors.white,
+        backgroundColor: Colors.transparent,
         appBar: AppBar(title: const Text('Hasil Presensi')),
         body: SingleChildScrollView(
             padding: const EdgeInsets.fromLTRB(24, 55, 24, 30),
@@ -461,7 +461,7 @@ class AttendanceStatusScreen extends ConsumerWidget {
                               value: w.date),
                           const SizedBox(height: 14),
                           if (w.delivery == WorkshopDelivery.online)
-                            const InfoNote(Workshop.onlineLinkNotice,
+                            InfoNote(w.meetingNotice,
                                 icon: Icons.link_outlined)
                           else
                             DetailRow(

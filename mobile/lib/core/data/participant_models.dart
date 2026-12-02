@@ -109,6 +109,7 @@ class Workshop {
       this.phase = WorkshopPhase.upcoming,
       this.cancelled = false,
       this.meetingUrl,
+      this.meetingAvailableFrom,
       this.latitude,
       this.longitude,
       required this.days});
@@ -138,6 +139,9 @@ class Workshop {
   final WorkshopDelivery delivery;
   final bool cancelled;
   final String? meetingUrl;
+
+  /// Tanggal (H-1) tautan rapat mulai dibagikan ke peserta terdaftar
+  final DateTime? meetingAvailableFrom;
   final double? latitude, longitude;
   final List<WorkshopDay> days;
 
@@ -157,7 +161,12 @@ class Workshop {
       };
 
   static const onlineLinkNotice =
-      'Tautan pertemuan muncul di sini setelah panitia membagikannya.';
+      'Tautan pertemuan dibagikan kepada peserta terdaftar mulai H-1 kegiatan.';
+
+  /// Keterangan kapan tautan rapat tersedia (dipakai sebelum H-1)
+  String get meetingNotice => meetingAvailableFrom == null
+      ? onlineLinkNotice
+      : 'Tautan pertemuan tersedia untuk peserta terdaftar mulai ${IdDate.long(meetingAvailableFrom!)}.';
 
   factory Workshop.fromJson(Map<String, dynamic> json) {
     final start = IdDate.parse(jsonStringOrNull(json['tanggalMulai'])) ??
@@ -264,6 +273,8 @@ class Workshop {
       phase: phase,
       cancelled: cancelled,
       meetingUrl: jsonStringOrNull(json['meetingUrl']),
+      meetingAvailableFrom:
+          IdDate.parse(jsonStringOrNull(json['meetingUrlTersediaMulai'])),
       latitude: jsonDouble(json['latitude']),
       longitude: jsonDouble(json['longitude']),
       days: days,
@@ -388,16 +399,20 @@ class ParticipantProfile {
       required this.type,
       this.role = 'peserta',
       this.nim,
+      this.photoUrl,
       this.mustChangePassword = false});
   final int? id;
   final String name, email, phone, type, role;
   final String? nim;
 
+  /// URL foto profil (null = tampilkan inisial)
+  final String? photoUrl;
+
   /// Akun baru direset Humas ke kata sandi bawaan → wajib membuat sandi baru
   final bool mustChangePassword;
 
   ParticipantProfile withPasswordChanged() => ParticipantProfile(
-      id: id, name: name, email: email, phone: phone, type: type, role: role, nim: nim);
+      id: id, name: name, email: email, phone: phone, type: type, role: role, nim: nim, photoUrl: photoUrl);
 
   bool get isStudent => type == 'Mahasiswa UNAND';
 
@@ -417,6 +432,7 @@ class ParticipantProfile {
       },
       role: jsonString(json['role'], 'peserta'),
       nim: jsonStringOrNull(json['nim']),
+      photoUrl: Env.resolveMediaUrl(jsonStringOrNull(json['fotoProfil'])),
       mustChangePassword: json['wajibGantiSandi'] == true,
     );
   }
@@ -445,6 +461,9 @@ class AppNotification {
     final value = link ?? '';
     if (value.contains('sertifikat')) return '/certificates';
     if (value.contains('workshop-saya')) return '/registrations';
+    // Pengumuman panitia: buka detail kegiatan terkait
+    final m = RegExp(r'/peserta/workshop/([^/?#]+)').firstMatch(value);
+    if (m != null) return '/workshops/${m.group(1)}';
     return '/workshops';
   }
 

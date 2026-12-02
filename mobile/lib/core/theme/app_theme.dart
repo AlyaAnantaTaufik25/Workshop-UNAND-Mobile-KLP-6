@@ -15,7 +15,7 @@ class AppColors {
   static const text = Color(0xFF263238);
   static const heading = Color(0xFF14271C);
   // --peserta-muted / --peserta-line
-  static const muted = Color(0xFF66736C);
+  static const muted = Color(0xFF55625B);
   static const border = Color(0xFFDFE6E1);
   static const inputBorder = Color(0xFFD5DDD8);
   static const secondaryBorder = Color(0xFFB9CEC0);
@@ -26,7 +26,7 @@ class AppColors {
   static const redBg = Color(0xFFFFF0EF);
   static const blue = Color(0xFF246580);
   static const blueBg = Color(0xFFEAF4FA);
-  static const gray = Color(0xFF66736C);
+  static const gray = Color(0xFF55625B);
   static const grayBg = Color(0xFFF0F2F1);
   // .peserta-info
   static const info = Color(0xFF236483);
@@ -40,8 +40,8 @@ class AppTheme {
   static const unandGreenLight = AppColors.green;
   static const unandGold = Color(0xFFF4B400);
 
-  /// Sudut membulat seragam seperti web (border-radius: 8px)
-  static const radius = 8.0;
+  /// Sudut membulat seragam, lebih lembut mengikuti gaya kaca
+  static const radius = 12.0;
 
   /// Bayangan kartu web: 0 4px 16px #1a36230d
   static const cardShadow = [
@@ -60,8 +60,16 @@ class AppTheme {
 
   static ThemeData get lightTheme => ThemeData(
         useMaterial3: true,
+        // Transisi antarhalaman halus: memudar sambil bergeser
+        pageTransitionsTheme: const PageTransitionsTheme(builders: {
+          TargetPlatform.android: FadeForwardsPageTransitionsBuilder(),
+          TargetPlatform.iOS: FadeForwardsPageTransitionsBuilder(),
+          TargetPlatform.windows: FadeForwardsPageTransitionsBuilder(),
+          TargetPlatform.linux: FadeForwardsPageTransitionsBuilder(),
+          TargetPlatform.macOS: FadeForwardsPageTransitionsBuilder(),
+        }),
         fontFamily: fontFamily,
-        scaffoldBackgroundColor: AppColors.background,
+        scaffoldBackgroundColor: Colors.transparent,
         colorScheme: ColorScheme.fromSeed(
             seedColor: AppColors.primary,
             primary: AppColors.primary,
@@ -94,7 +102,7 @@ class AppTheme {
         appBarTheme: const AppBarTheme(
             centerTitle: false,
             toolbarHeight: 64,
-            backgroundColor: Colors.white,
+            backgroundColor: Color(0x9EFFFFFF),
             foregroundColor: AppColors.text,
             surfaceTintColor: Colors.transparent,
             elevation: 0,
@@ -104,7 +112,7 @@ class AppTheme {
                 fontSize: 17,
                 fontWeight: FontWeight.w700,
                 color: AppColors.heading),
-            shape: Border(bottom: BorderSide(color: AppColors.border))),
+            shape: Border(bottom: BorderSide(color: Color(0xB3FFFFFF)))),
         filledButtonTheme: FilledButtonThemeData(
             style: FilledButton.styleFrom(
                 backgroundColor: AppColors.primary,
@@ -123,9 +131,10 @@ class AppTheme {
         outlinedButtonTheme: OutlinedButtonThemeData(
             style: OutlinedButton.styleFrom(
                 foregroundColor: AppColors.primary,
-                backgroundColor: Colors.white,
+                // Tombol kaca: putih transparan + garis hijau lembut
+                backgroundColor: const Color(0x8CFFFFFF),
                 minimumSize: const Size(0, 46),
-                side: const BorderSide(color: AppColors.secondaryBorder),
+                side: const BorderSide(color: Color(0xB3B9CEC0)),
                 textStyle: const TextStyle(
                     fontFamily: fontFamily,
                     fontSize: 13,
@@ -140,6 +149,8 @@ class AppTheme {
                     fontSize: 12,
                     fontWeight: FontWeight.w600))),
         chipTheme: ChipThemeData(
+            backgroundColor: const Color(0x8CFFFFFF),
+            side: const BorderSide(color: Color(0xC7FFFFFF)),
             shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(radius))),
         checkboxTheme: CheckboxThemeData(
@@ -151,12 +162,12 @@ class AppTheme {
                 borderRadius: BorderRadius.circular(4))),
         inputDecorationTheme: InputDecorationTheme(
             filled: true,
-            fillColor: Colors.white,
+            fillColor: const Color(0xD9FFFFFF),
             isDense: true,
             contentPadding:
                 const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
-            hintStyle: const TextStyle(fontSize: 13, color: Color(0xFF87918C)),
-            prefixIconColor: const Color(0xFF87918C),
+            hintStyle: const TextStyle(fontSize: 13, color: Color(0xFF6F7A74)),
+            prefixIconColor: const Color(0xFF6F7A74),
             suffixIconColor: AppColors.muted,
             border: _input(AppColors.inputBorder),
             enabledBorder: _input(AppColors.inputBorder),
@@ -170,12 +181,12 @@ class AppTheme {
         progressIndicatorTheme: const ProgressIndicatorThemeData(
             color: AppColors.green, linearTrackColor: Color(0xFFE6EDE8)),
         dialogTheme: DialogThemeData(
-            backgroundColor: Colors.white,
+            backgroundColor: const Color(0xF2FFFFFF),
             surfaceTintColor: Colors.transparent,
             shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(radius))),
         bottomSheetTheme: const BottomSheetThemeData(
-            backgroundColor: Colors.white,
+            backgroundColor: Color(0xF2FFFFFF),
             surfaceTintColor: Colors.transparent),
         // Toast web: latar #f2fcf4, garis #b9cec0, teks hijau
         snackBarTheme: SnackBarThemeData(

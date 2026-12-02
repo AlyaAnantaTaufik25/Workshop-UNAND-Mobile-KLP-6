@@ -41,12 +41,15 @@ class AuthApiService {
         (data) => ParticipantProfile.fromJson(jsonMap(data)),
       );
 
-  /// Memperbarui profil (nama, telepon)
-  Future<ParticipantProfile> updateProfile(
-          {required String nama, required String telepon}) =>
-      apiCall(
-        () => _dio.put(ApiEndpoints.authMe,
-            data: {'nama': nama, 'telepon': telepon}),
+  /// Mengganti foto profil (PUT /auth/me/photo) — data URL gambar
+  Future<ParticipantProfile> updatePhoto(String dataUrl) => apiCall(
+        () => _dio.put(ApiEndpoints.authPhoto, data: {'foto': dataUrl}),
+        (data) => ParticipantProfile.fromJson(jsonMap(data)),
+      );
+
+  /// Menghapus foto profil (DELETE /auth/me/photo)
+  Future<ParticipantProfile> removePhoto() => apiCall(
+        () => _dio.delete(ApiEndpoints.authPhoto),
         (data) => ParticipantProfile.fromJson(jsonMap(data)),
       );
 

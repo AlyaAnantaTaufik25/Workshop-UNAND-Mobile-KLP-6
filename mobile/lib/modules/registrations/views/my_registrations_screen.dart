@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/data/participant_store.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../reviews/review_feature.dart';
+import '../../../core/theme/glass.dart';
 import '../../../core/utils/id_date.dart';
 import '../../../core/widgets/workshop_widgets.dart';
 import '../../workshops/widgets/workshop_card.dart';
@@ -38,7 +40,8 @@ class MyRegistrationsScreen extends ConsumerWidget {
                 .where((r) => r.workshop.phase == phase)
                 .toList();
             if (state.loading && !state.loaded) {
-              return const Center(child: CircularProgressIndicator());
+              return const SingleChildScrollView(
+                  padding: EdgeInsets.all(20), child: GlassSkeleton(count: 3));
             }
             if (registrations.isEmpty) {
               return RefreshIndicator(
@@ -180,6 +183,7 @@ class MyRegistrationsScreen extends ConsumerWidget {
                                     ? 'Lihat Presensi Harian'
                                     : 'Lihat Status Kehadiran',
                                 style: const TextStyle(fontSize: 11))),
+                        ReviewButton(workshopId: w.id, title: w.title, speaker: w.speaker),
                         if (r.canCancel)
                           TextButton(
                               onPressed: () => _cancel(context, ref, r),

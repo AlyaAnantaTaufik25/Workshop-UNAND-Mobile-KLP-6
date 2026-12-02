@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/data/participant_store.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/theme/glass.dart';
 import '../../../core/widgets/workshop_widgets.dart';
 
 class CertificateListScreen extends ConsumerWidget {
@@ -40,8 +41,8 @@ class CertificateListScreen extends ConsumerWidget {
                       icon: Icons.workspace_premium_outlined),
                   if (state.loading && !state.loaded)
                     const Padding(
-                        padding: EdgeInsets.symmetric(vertical: 40),
-                        child: Center(child: CircularProgressIndicator())),
+                        padding: EdgeInsets.only(top: 20),
+                        child: GlassSkeleton(count: 2, withImage: false)),
                   const SizedBox(height: 27),
                   SectionHeading('Sertifikat Tersedia',
                       caption: '${available.length}'),
