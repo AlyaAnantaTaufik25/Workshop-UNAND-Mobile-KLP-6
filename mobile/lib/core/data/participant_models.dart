@@ -112,6 +112,8 @@ class Workshop {
       this.meetingAvailableFrom,
       this.latitude,
       this.longitude,
+      this.proofAfterEvent = false,
+      this.proofDeadline,
       required this.days});
 
   /// Slug kegiatan — dipakai sebagai id di aplikasi dan diterima backend
@@ -145,6 +147,13 @@ class Workshop {
   final double? latitude, longitude;
   final List<WorkshopDay> days;
 
+  /// Kegiatan online sudah selesai, tetapi peserta masih bisa mengisi absensi
+  /// dengan mengunggah bukti kehadiran (backend: `buktiOnline.dibuka`).
+  final bool proofAfterEvent;
+
+  /// Batas akhir pengiriman bukti setelah kegiatan selesai
+  final DateTime? proofDeadline;
+
   bool get attendanceOpen =>
       days.any((day) => day.window == AttendanceWindow.open);
   bool get canRegister =>
@@ -169,8 +178,8 @@ class Workshop {
       : 'Tautan pertemuan tersedia untuk peserta terdaftar mulai ${IdDate.long(meetingAvailableFrom!)}.';
 
   factory Workshop.fromJson(Map<String, dynamic> json) {
-    final start = IdDate.parse(jsonStringOrNull(json['tanggalMulai'])) ??
-        DateTime.now();
+    final start =
+        IdDate.parse(jsonStringOrNull(json['tanggalMulai'])) ?? DateTime.now();
     var end = IdDate.parse(jsonStringOrNull(json['tanggalSelesai'])) ?? start;
     if (end.isBefore(start)) end = start;
 
@@ -211,8 +220,21 @@ class Workshop {
     final attendanceState = jsonString(json['attendanceState'], 'not-open');
     final attendanceDate =
         jsonStringOrNull(json['attendanceDate']) ?? IdDate.iso(start);
+    // Kegiatan online selesai: absensi dengan unggah bukti dibuka untuk hari terakhir
+    final bukti = json['buktiOnline'];
+    final proofAfterEvent = jsonString(json['mode']) == 'online' &&
+        !cancelled &&
+        attendanceState != 'open' &&
+        bukti is Map &&
+        bukti['dibuka'] == true;
+    final proofDay =
+        proofAfterEvent ? jsonStringOrNull(bukti['tanggal']) : null;
+    final proofDeadline = proofAfterEvent
+        ? DateTime.tryParse(jsonString(bukti['batas']))?.toLocal()
+        : null;
     AttendanceWindow windowFor(String iso) {
       if (cancelled) return AttendanceWindow.closed;
+      if (proofDay != null && iso == proofDay) return AttendanceWindow.open;
       if (attendanceState == 'closed') return AttendanceWindow.closed;
       if (attendanceState != 'open') return AttendanceWindow.notOpen;
       final compare = iso.compareTo(attendanceDate);
@@ -277,6 +299,8 @@ class Workshop {
           IdDate.parse(jsonStringOrNull(json['meetingUrlTersediaMulai'])),
       latitude: jsonDouble(json['latitude']),
       longitude: jsonDouble(json['longitude']),
+      proofAfterEvent: proofAfterEvent,
+      proofDeadline: proofDeadline,
       days: days,
     );
   }
@@ -379,7 +403,9 @@ class Registration {
   /// Peserta terdaftar (bukan waiting list) dan ada hari yang sedang dibuka
   /// yang belum memiliki presensi sah/menunggu.
   bool get canCheckIn =>
-      status == RegistrationStatus.registered &&
+      (status == RegistrationStatus.registered ||
+          (status == RegistrationStatus.completed &&
+              workshop.proofAfterEvent)) &&
       workshop.days.any((day) =>
           day.window == AttendanceWindow.open &&
           attendanceFor(day).status.canSubmit);
@@ -412,7 +438,14 @@ class ParticipantProfile {
   final bool mustChangePassword;
 
   ParticipantProfile withPasswordChanged() => ParticipantProfile(
-      id: id, name: name, email: email, phone: phone, type: type, role: role, nim: nim, photoUrl: photoUrl);
+      id: id,
+      name: name,
+      email: email,
+      phone: phone,
+      type: type,
+      role: role,
+      nim: nim,
+      photoUrl: photoUrl);
 
   bool get isStudent => type == 'Mahasiswa UNAND';
 
@@ -468,7 +501,12 @@ class AppNotification {
   }
 
   AppNotification markRead() => AppNotification(
-      id: id, title: title, message: message, time: time, link: link, read: true);
+      id: id,
+      title: title,
+      message: message,
+      time: time,
+      link: link,
+      read: true);
 
   factory AppNotification.fromJson(Map<String, dynamic> json) =>
       AppNotification(
@@ -492,7 +530,7 @@ class Certificate {
       required this.kind,
       this.degree = ''});
 
-  /// Kode sertifikat (dipakai untuk unduh PDF & pengajuan perbaikan)
+  /// Kode sertifikat (dipakai untuk unduh PDF & verifikasi)
   final String code;
   final String workshopId, number, issued, recipient, issuer, kind, degree;
 

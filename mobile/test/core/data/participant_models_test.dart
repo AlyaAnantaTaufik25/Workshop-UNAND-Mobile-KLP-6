@@ -83,8 +83,7 @@ void main() {
     final day = r.attendanceFor(w.days.single);
     expect(day.reason, 'Nama peserta belum terlihat.');
     // localhost dari PUBLIC_URL diganti host API agar bisa dibuka dari HP/emulator
-    expect(day.evidenceUrl,
-        '${Env.apiOrigin}/uploads/presensi/bukti.png');
+    expect(day.evidenceUrl, '${Env.apiOrigin}/uploads/presensi/bukti.png');
   });
 
   test('jendela presensi kegiatan multi-hari mengikuti attendanceDate server',
@@ -133,6 +132,41 @@ void main() {
     expect(cancelled.attendanceOpen, isFalse);
   });
 
+  test(
+      'kegiatan online selesai: absensi unggah bukti dibuka untuk peserta selesai',
+      () {
+    Map<String, dynamic> selesai(bool dibuka, {String mode = 'online'}) =>
+        _with({
+          'mode': mode,
+          'status': 'selesai',
+          'attendanceState': 'closed',
+          'buktiOnline': {
+            'dibuka': dibuka,
+            'tanggal': '2026-05-18',
+            'batas': '2026-05-21T09:00:00.000Z'
+          },
+          'myRegistration': {
+            'registrationId': 930,
+            'status': 'completed',
+            'attendanceDays': []
+          }
+        });
+    final open = WorkshopWithRegistration.fromJson(selesai(true));
+    expect(open.workshop.proofAfterEvent, isTrue);
+    expect(open.workshop.days.single.window, AttendanceWindow.open);
+    expect(open.workshop.proofDeadline, isNotNull);
+    expect(open.registration!.canCheckIn, isTrue);
+
+    final lewat = WorkshopWithRegistration.fromJson(selesai(false));
+    expect(lewat.workshop.proofAfterEvent, isFalse);
+    expect(lewat.registration!.canCheckIn, isFalse);
+
+    final offline =
+        WorkshopWithRegistration.fromJson(selesai(true, mode: 'offline'));
+    expect(offline.workshop.proofAfterEvent, isFalse);
+    expect(offline.registration!.canCheckIn, isFalse);
+  });
+
   test('waiting list tidak boleh presensi dan menampilkan antrean', () {
     final item = WorkshopWithRegistration.fromJson(_with({
       'myRegistration': {
@@ -161,7 +195,7 @@ void main() {
   test('notifikasi dipetakan ke rute aplikasi mobile', () {
     final n = AppNotification.fromJson({
       'id': 3,
-      'judul': 'Perbaikan Sertifikat Selesai',
+      'judul': 'Sertifikat Sudah Tersedia',
       'deskripsi': 'Workshop',
       'link': '/peserta/sertifikat',
       'belumDibaca': true,
@@ -178,7 +212,8 @@ void main() {
   });
 
   test('profil: jenis peserta dari backend', () {
-    expect(ParticipantProfile.fromJson({'nama': 'A', 'jenis': 'Mahasiswa'}).type,
+    expect(
+        ParticipantProfile.fromJson({'nama': 'A', 'jenis': 'Mahasiswa'}).type,
         'Mahasiswa UNAND');
     expect(ParticipantProfile.fromJson({'nama': 'B', 'jenis': 'Umum'}).type,
         'Peserta Umum');
@@ -203,8 +238,7 @@ void main() {
 
     final anonymous = Dio(BaseOptions(baseUrl: 'http://api.test/api/v1'))
       ..httpClientAdapter = backend;
-    await expectLater(
-        WorkshopApiService(anonymous).getWorkshops(),
+    await expectLater(WorkshopApiService(anonymous).getWorkshops(),
         throwsA(isA<UnauthorizedException>()));
   });
 
@@ -212,7 +246,8 @@ void main() {
     expect(Env.resolveMediaUrl(null), isNull);
     expect(Env.resolveMediaUrl('https://cdn.example.com/a.png'),
         'https://cdn.example.com/a.png');
-    expect(Env.resolveMediaUrl('/uploads/a.png'), '${Env.apiOrigin}/uploads/a.png');
+    expect(Env.resolveMediaUrl('/uploads/a.png'),
+        '${Env.apiOrigin}/uploads/a.png');
     expect(Env.resolveMediaUrl('http://127.0.0.1:5000/uploads/a.png'),
         '${Env.apiOrigin}/uploads/a.png');
   });

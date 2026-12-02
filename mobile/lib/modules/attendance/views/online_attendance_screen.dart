@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/data/participant_store.dart';
+import '../../../core/utils/id_date.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/workshop_widgets.dart';
 import '../providers/screenshot_provider.dart';
@@ -73,13 +74,22 @@ class _OnlineAttendanceScreenState
     final evidence = recorded ? null : _evidence;
     final serverEvidence = recorded ? record?.evidenceUrl : null;
     final dayNumber = w.days.indexOf(day) + 1;
+    // Kegiatan sudah selesai → absensi hanya dengan unggah bukti kehadiran
+    final afterEvent = w.proofAfterEvent && day.window == AttendanceWindow.open;
+    final deadline = w.proofDeadline;
+    final deadlineText = deadline == null
+        ? ''
+        : ' Batas pengiriman: ${IdDate.long(deadline)} pukul ${deadline.hour.toString().padLeft(2, '0')}.${deadline.minute.toString().padLeft(2, '0')}.';
     return Scaffold(
-      appBar: AppBar(title: const Text('Presensi Online')),
+      appBar:
+          AppBar(title: Text(afterEvent ? 'Isi Absensi' : 'Presensi Online')),
       body: SingleChildScrollView(
           padding: const EdgeInsets.all(20),
           child:
               Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            const StatusBadge('Online • Kode Panitia / Screenshot'),
+            StatusBadge(afterEvent
+                ? 'Online • Kegiatan Selesai'
+                : 'Online • Kode Panitia / Screenshot'),
             const SizedBox(height: 14),
             Text(w.title,
                 style:
@@ -111,8 +121,8 @@ class _OnlineAttendanceScreenState
                       : registration.isWaiting
                           ? 'Anda masih dalam waiting list. Presensi dapat dilakukan setelah mendapat kursi.'
                           : day.window == AttendanceWindow.notOpen
-                          ? 'Presensi hari ini belum dibuka oleh panitia.'
-                          : 'Presensi hari ini telah ditutup oleh panitia.',
+                              ? 'Presensi hari ini belum dibuka oleh panitia.'
+                              : 'Presensi hari ini telah ditutup oleh panitia.',
                   warning: true),
             ] else ...[
               if (record?.status == AttendanceStatus.rejected) ...[
@@ -121,44 +131,52 @@ class _OnlineAttendanceScreenState
                     warning: true),
                 const SizedBox(height: 10),
               ],
-              const InfoNote(
-                  'Masukkan kode presensi yang ditampilkan panitia di ruang pertemuan (Zoom). Bila tidak bisa, unggah screenshot sebagai bukti.'),
-              const SizedBox(height: 18),
-              const SectionHeading('Kode dari Panitia'),
-              SurfaceCard(
-                  child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                    TextField(
-                        controller: _code,
-                        textCapitalization: TextCapitalization.characters,
-                        textAlign: TextAlign.center,
-                        maxLength: 12,
-                        onSubmitted: (_) => _submitCode(),
-                        style: const TextStyle(
-                            fontSize: 22,
-                            letterSpacing: 6,
-                            fontWeight: FontWeight.w800,
-                            color: AppColors.primary),
-                        decoration: const InputDecoration(
-                            counterText: '',
-                            hintText: 'KODE',
-                            hintStyle: TextStyle(
-                                fontSize: 20,
-                                letterSpacing: 6,
-                                color: Color(0xFFB7C2BC)))),
-                    if (_codeError != null) ...[
-                      const SizedBox(height: 10),
-                      InfoNote(_codeError!, warning: true),
-                    ],
-                    const SizedBox(height: 12),
-                    AppButton(_codeSending ? 'Memeriksa...' : 'Kirim Kode',
-                        icon: Icons.verified_outlined,
-                        onPressed: _codeSending ? null : _submitCode),
-                  ])),
+              if (afterEvent)
+                InfoNote(
+                    'Kegiatan sudah selesai. Isi absensi dengan mengunggah bukti kehadiran, mis. screenshot Zoom/Meet dengan nama Anda terlihat. Bukti diperiksa Humas & Mitra penyelenggara.$deadlineText',
+                    icon: Icons.event_available_outlined)
+              else ...[
+                const InfoNote(
+                    'Masukkan kode presensi yang ditampilkan panitia di ruang pertemuan (Zoom). Bila tidak bisa, unggah screenshot sebagai bukti.'),
+                const SizedBox(height: 18),
+                const SectionHeading('Kode dari Panitia'),
+                SurfaceCard(
+                    child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                      TextField(
+                          controller: _code,
+                          textCapitalization: TextCapitalization.characters,
+                          textAlign: TextAlign.center,
+                          maxLength: 12,
+                          onSubmitted: (_) => _submitCode(),
+                          style: const TextStyle(
+                              fontSize: 22,
+                              letterSpacing: 6,
+                              fontWeight: FontWeight.w800,
+                              color: AppColors.primary),
+                          decoration: const InputDecoration(
+                              counterText: '',
+                              hintText: 'KODE',
+                              hintStyle: TextStyle(
+                                  fontSize: 20,
+                                  letterSpacing: 6,
+                                  color: Color(0xFFB7C2BC)))),
+                      if (_codeError != null) ...[
+                        const SizedBox(height: 10),
+                        InfoNote(_codeError!, warning: true),
+                      ],
+                      const SizedBox(height: 12),
+                      AppButton(_codeSending ? 'Memeriksa...' : 'Kirim Kode',
+                          icon: Icons.verified_outlined,
+                          onPressed: _codeSending ? null : _submitCode),
+                    ])),
+              ],
             ],
             const SizedBox(height: 22),
-            SectionHeading(canSubmit ? 'Atau Unggah Screenshot' : 'Bukti Kehadiran'),
+            SectionHeading(canSubmit && !afterEvent
+                ? 'Atau Unggah Screenshot'
+                : 'Bukti Kehadiran'),
             if (serverEvidence != null)
               SurfaceCard(
                   child: Column(
@@ -231,7 +249,12 @@ class _OnlineAttendanceScreenState
                   icon: Icons.upload_file_outlined,
                   onPressed: _picking ? null : _pick),
               const SizedBox(height: 12),
-              AppButton(_sending ? 'Mengirim...' : 'Kirim Presensi',
+              AppButton(
+                  _sending
+                      ? 'Mengirim...'
+                      : afterEvent
+                          ? 'Kirim Absensi'
+                          : 'Kirim Presensi',
                   icon: Icons.send_outlined,
                   onPressed: _evidence == null || _picking || _sending
                       ? null

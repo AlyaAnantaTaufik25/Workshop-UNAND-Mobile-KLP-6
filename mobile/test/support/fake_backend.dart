@@ -27,7 +27,6 @@ class FakeBackend implements HttpClientAdapter {
   late Map<String, Map<String, dynamic>> registrations;
   late List<Map<String, dynamic>> notifications;
   late List<Map<String, dynamic>> certificates;
-  late List<Map<String, dynamic>> corrections;
   late Map<String, Map<String, dynamic>> reviews;
   int _nextId = 100;
 
@@ -152,7 +151,6 @@ class FakeBackend implements HttpClientAdapter {
         'degree': '',
       }
     ];
-    corrections = [];
   }
 
   static Map<String, dynamic> _workshop({
@@ -335,21 +333,6 @@ class FakeBackend implements HttpClientAdapter {
         return ok(null);
       case ('GET', '/certificates/my'):
         return ok(certificates);
-      case ('GET', '/certificates/corrections'):
-        return ok(corrections);
-      case ('POST', '/certificates/corrections'):
-        if (body['agreed'] != true) return fail(400, 'Setujui pernyataan kebenaran data sebelum mengirim.');
-        if ((body['reason'] as String? ?? '').length < 10) {
-          return fail(400, 'Jelaskan alasan perbaikan dalam 10–1.000 karakter.');
-        }
-        final correction = {
-          'id': 'PB-2026-${3000 + corrections.length + 1}',
-          'certificateId': body['certificateId'],
-          'status': 'menunggu',
-          'changes': body['changes'],
-        };
-        corrections.insert(0, correction);
-        return ok(correction, 201);
       case ('POST', '/attendance/check-in'):
         return _submitAttendance(body, upload: false);
       case ('POST', '/attendance/upload'):

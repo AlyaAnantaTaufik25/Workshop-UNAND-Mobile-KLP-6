@@ -166,7 +166,7 @@ class MyRegistrationsScreen extends ConsumerWidget {
                           if (r.canCheckIn) ...[
                             const SizedBox(width: 8),
                             Expanded(
-                                child: AppButton('Presensi Sekarang',
+                                child: AppButton(w.proofAfterEvent ? 'Isi Absensi' : 'Presensi Sekarang',
                                     compact: true,
                                     icon: w.delivery == WorkshopDelivery.online
                                         ? Icons.upload_file_outlined

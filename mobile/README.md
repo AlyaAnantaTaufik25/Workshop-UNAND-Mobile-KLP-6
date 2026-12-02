@@ -3,7 +3,7 @@
 > **Terhubung ke backend yang sama dengan web.** Seluruh data aplikasi ini (akun, kegiatan, pendaftaran, presensi, sertifikat, notifikasi) dibaca dan ditulis langsung ke backend REST API di repositori **WorkshopFTIPPSI** (`WorkshopFTIPPSI/backend`) — backend yang juga dipakai portal web. Tidak ada lagi data contoh/simulasi: pendaftaran dari HP langsung terlihat di portal Humas, dan presensi yang diverifikasi panitia di web langsung terlihat di HP.
 
 
-Aplikasi mobile berbasis **Flutter** ini dikembangkan untuk peserta workshop di lingkungan Universitas Andalas, baik kalangan mahasiswa UNAND maupun masyarakat umum. Melalui aplikasi ini, peserta dapat menjelajahi katalog kegiatan workshop, mendaftar ke kegiatan yang diinginkan, melakukan presensi berbasis pemindaian QR Code dinamis dan validasi radius lokasi (*geofencing*), memantau riwayat serta status kehadiran, mengunduh sertifikat resmi berformat PDF dengan tanda tangan elektronik, hingga mengajukan permohonan perbaikan data sertifikat secara mandiri. Seluruh pertukaran data terhubung langsung ke backend RESTful API yang sama dengan platform web pengelola.
+Aplikasi mobile berbasis **Flutter** ini dikembangkan untuk peserta workshop di lingkungan Universitas Andalas, baik kalangan mahasiswa UNAND maupun masyarakat umum. Melalui aplikasi ini, peserta dapat menjelajahi katalog kegiatan workshop, mendaftar ke kegiatan yang diinginkan, melakukan presensi berbasis pemindaian QR Code dinamis dan validasi radius lokasi (*geofencing*), memantau riwayat serta status kehadiran, mengunduh sertifikat resmi berformat PDF dengan tanda tangan elektronik, hingga memberi ulasan kegiatan yang telah diikuti. Seluruh pertukaran data terhubung langsung ke backend RESTful API yang sama dengan platform web pengelola.
 
 ---
 
@@ -47,7 +47,7 @@ Daftar kebutuhan fungsional aktor Peserta yang bersumber dari Dokumen A2 serta s
 | 9 | **Melakukan Presensi** | Check-in kehadiran via scan QR dinamis panitia dan validasi GPS (*geofencing*) | **ACTIVE** |
 | 10 | **Melihat Status Kehadiran** | Memantau rekap status presensi (hadir / tidak hadir) per kegiatan | **ACTIVE** |
 | 11 | **Mengunduh Sertifikat** | Mengunduh sertifikat digital ber-TTE resmi yang telah terbit (PDF) | **ACTIVE** |
-| 12 | **Mengajukan Perbaikan Sertifikat** | Mengajukan koreksi data (e.g., ejaan nama, gelar) pada draf sertifikat | **ACTIVE** |
+| 12 | **Memberi Ulasan Kegiatan** | Menilai kegiatan & pemateri (bintang 1–5) dan memberi saran setelah hadir — opsional, tidak memengaruhi sertifikat | **ACTIVE** |
 
 *Status **ACTIVE** = fitur terhubung ke backend dan dapat diuji end-to-end.*
 
@@ -370,10 +370,10 @@ Tabel berikut memetakan rancangan layar pada Dokumen A3 ke modul kode dan endpoi
 | Status Presensi Harian | 3.119 | `attendance` | `myRegistration.attendanceDays` pada `GET /workshops` | **ACTIVE** |
 | Daftar Sertifikat Saya | 3.120 | `certificates` | `GET /api/v1/certificates/my` | **ACTIVE** |
 | Detail & Unduh Sertifikat PDF | 3.121 | `certificates` | `GET /api/v1/certificates/issued/{kode}/pdf` | **ACTIVE** |
-| Ajukan Perbaikan Sertifikat | 3.122 | `certificates` | `POST /api/v1/certificates/corrections`, `GET /api/v1/certificates/corrections` | **ACTIVE** |
 | Verifikasi Sertifikat (publik) | — | `certificates` | `GET /api/v1/certificates/verify/{nomor}` | **ACTIVE** |
 | Notifikasi | — | `notifications` | `GET /api/v1/notifications`, `PATCH /api/v1/notifications/read` | **ACTIVE** |
-| Profil & Edit Data Akun | 3.123–3.124 | `profile` | `GET /api/v1/auth/me`, `PUT /api/v1/auth/me` | **ACTIVE** |
+| Profil, Foto Profil & Kata Sandi | 3.123–3.124 | `profile` | `GET /api/v1/auth/me`, `PUT`/`DELETE /api/v1/auth/me/photo`, `PUT /api/v1/auth/me/password` (data peserta hanya-baca) | **ACTIVE** |
+| Ulasan Kegiatan | — | `reviews` | `GET /api/v1/feedback/reviews/my`, `PUT /api/v1/feedback/reviews/{kegiatan}` | **ACTIVE** |
 
 ### Cara Mobile Terhubung ke Backend
 

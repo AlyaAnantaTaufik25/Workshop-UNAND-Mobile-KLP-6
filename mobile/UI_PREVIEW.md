@@ -28,13 +28,13 @@ Aplikasi membutuhkan backend `WorkshopFTIPPSI/backend` yang berjalan (lihat READ
 - Kegiatan Saya dengan tab Akan Datang, Berlangsung, dan Selesai.
 - Presensi dicatat terpisah untuk setiap hari kegiatan. Kegiatan offline memakai pemindai QR kamera atau kode manual dari panitia (plus lokasi GPS bila kegiatan memiliki titik lokasi); kegiatan online mengunggah screenshot PNG/JPG maksimal 2 MB ke server dengan status Menunggu Verifikasi. Bukti yang ditolak panitia dapat diunggah ulang.
 - Coba **Bootcamp Keterampilan Digital** pada Kegiatan Saya → Berlangsung untuk alur online tiga hari. Hari pertama dan kedua masih dibuka panitia; hari ketiga belum dibuka. Workshop Data Science mencontohkan kegiatan offline dua hari.
-- Daftar, pratinjau, dan formulir perbaikan sertifikat.
+- Daftar, pratinjau, dan unduh PDF sertifikat.
 - Notifikasi dengan penanda belum dibaca dan aksi tandai semua dibaca.
 - Profil, edit data, konfirmasi keluar, dan akses diagnostik server.
 
 ## Data contoh dan integrasi
 
-Seluruh data berasal dari backend `WorkshopFTIPPSI/backend` melalui `lib/core/data/participant_store.dart` (Riverpod). Login menyimpan token JWT di secure storage; pendaftaran, presensi, perbaikan sertifikat, profil, dan notifikasi disimpan di server sehingga terlihat juga di portal web. Tanggal sesi presensi mengikuti `attendanceDate` dari server.
+Seluruh data berasal dari backend `WorkshopFTIPPSI/backend` melalui `lib/core/data/participant_store.dart` (Riverpod). Login menyimpan token JWT di secure storage; pendaftaran, presensi, ulasan kegiatan, foto profil, dan notifikasi disimpan di server sehingga terlihat juga di portal web. Tanggal sesi presensi mengikuti `attendanceDate` dari server.
 
 Plus Jakarta Sans (font yang sama dengan web) dimuat dari aset lokal dengan lisensi OFL di `assets/fonts/OFL.txt`; foto memakai aset Unsplash yang sama dengan referensi. Logo UNAND memakai gambar yang diberikan pengguna di `assets/images/unand-logo.png`, termasuk logo header, pratinjau sertifikat, dan ikon browser.
 
