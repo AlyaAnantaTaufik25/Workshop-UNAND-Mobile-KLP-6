@@ -83,7 +83,7 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
               Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             InfoNote(
                 forced
-                    ? 'Kata sandi akun Anda baru saja direset oleh Humas ke kata sandi bawaan. Buat kata sandi baru untuk melanjutkan.'
+                    ? 'Akun Anda masih memakai kata sandi bawaan dari Humas UNAND (akun baru atau kata sandi baru direset). Demi keamanan, buat kata sandi baru sebelum melanjutkan.'
                     : 'Gunakan minimal 8 karakter dan jangan memakai kata sandi bawaan.',
                 icon: Icons.lock_reset_outlined,
                 warning: forced),

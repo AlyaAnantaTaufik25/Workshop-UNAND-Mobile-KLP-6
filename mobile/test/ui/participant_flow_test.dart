@@ -67,7 +67,7 @@ void main() {
     expect(app.state.registrationFor('data-science'), isNull);
     await press(tester, 'Daftar Kegiatan');
     await press(tester, 'Ya, Daftar');
-    expect(find.text('Pendaftaran Berhasil'), findsOneWidget);
+    expect(find.text('Selamat, Kamu Terdaftar!'), findsOneWidget);
     expect(app.backend.registrations['data-science']?['status'], 'registered');
     expect(app.state.registrationFor('data-science'), isNotNull);
     await press(tester, 'Lihat Kegiatan Saya');

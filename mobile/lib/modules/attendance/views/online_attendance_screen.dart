@@ -80,6 +80,11 @@ class _OnlineAttendanceScreenState
     final deadlineText = deadline == null
         ? ''
         : ' Batas pengiriman: ${IdDate.long(deadline)} pukul ${deadline.hour.toString().padLeft(2, '0')}.${deadline.minute.toString().padLeft(2, '0')}.';
+    // Absensi online tutup otomatis tepat pada jam selesai kegiatan
+    final closesAt = w.attendanceClosesAt;
+    final closesText = closesAt == null
+        ? ''
+        : ' Absensi ditutup otomatis pukul ${closesAt.hour.toString().padLeft(2, '0')}.${closesAt.minute.toString().padLeft(2, '0')}.';
     return Scaffold(
       appBar:
           AppBar(title: Text(afterEvent ? 'Isi Absensi' : 'Presensi Online')),
@@ -136,8 +141,8 @@ class _OnlineAttendanceScreenState
                     'Kegiatan sudah selesai. Isi absensi dengan mengunggah bukti kehadiran, mis. screenshot Zoom/Meet dengan nama Anda terlihat. Bukti diperiksa Humas & Mitra penyelenggara.$deadlineText',
                     icon: Icons.event_available_outlined)
               else ...[
-                const InfoNote(
-                    'Masukkan kode presensi yang ditampilkan panitia di ruang pertemuan (Zoom). Bila tidak bisa, unggah screenshot sebagai bukti.'),
+                InfoNote(
+                    'Masukkan kode presensi yang sedang ditampilkan panitia di ruang pertemuan (Zoom) — kode berganti setiap 30 detik. Bila tidak bisa, unggah screenshot sebagai bukti.$closesText'),
                 const SizedBox(height: 18),
                 const SectionHeading('Kode dari Panitia'),
                 SurfaceCard(

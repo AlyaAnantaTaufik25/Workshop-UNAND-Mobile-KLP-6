@@ -5,6 +5,7 @@ import '../../../core/data/participant_store.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/glass.dart';
 import '../../../core/widgets/workshop_widgets.dart';
+import '../../../core/theme/motion.dart';
 
 class CertificateListScreen extends ConsumerWidget {
   const CertificateListScreen({super.key});
@@ -49,8 +50,8 @@ class CertificateListScreen extends ConsumerWidget {
                   if (available.isEmpty)
                     const Text('Belum ada sertifikat yang terbit.',
                         style: TextStyle(fontSize: 11, color: AppColors.muted)),
-                  for (final certificate in available) ...[
-                    _card(
+                  for (final (i, certificate) in available.indexed) ...[
+                    FadeSlideIn(index: i, child: _card(
                         context,
                         workshopId: certificate.workshopId,
                         kind: certificate.kind,
@@ -60,7 +61,7 @@ class CertificateListScreen extends ConsumerWidget {
                                 .workshopById(certificate.workshopId)
                                 ?.shortDate ??
                             'Terbit ${certificate.issued}',
-                        available: true),
+                        available: true)),
                     const SizedBox(height: 12),
                   ],
                   const SizedBox(height: 15),
@@ -68,13 +69,13 @@ class CertificateListScreen extends ConsumerWidget {
                   if (waiting.isEmpty)
                     const Text('Tidak ada sertifikat yang sedang diproses.',
                         style: TextStyle(fontSize: 11, color: AppColors.muted)),
-                  for (final registration in waiting) ...[
-                    _card(context,
+                  for (final (i, registration) in waiting.indexed) ...[
+                    FadeSlideIn(index: available.length + i, child: _card(context,
                         workshopId: registration.workshopId,
                         kind: registration.workshop.kind,
                         title: registration.workshop.title,
                         date: registration.workshop.shortDate,
-                        available: false),
+                        available: false)),
                     const SizedBox(height: 12),
                   ],
                 ])));

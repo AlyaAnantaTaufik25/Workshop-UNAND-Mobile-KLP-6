@@ -8,6 +8,7 @@ import '../../../core/utils/id_date.dart';
 import '../../../core/widgets/profile_avatar.dart';
 import '../../../core/widgets/workshop_widgets.dart';
 import '../widgets/workshop_card.dart';
+import '../../../core/theme/motion.dart';
 
 /// Beranda peserta — mengikuti halaman Beranda & Cari Workshop di portal web:
 /// sapaan, kartu statistik, kotak filter, lalu daftar kartu kegiatan.
@@ -244,14 +245,17 @@ class _WorkshopListScreenState extends ConsumerState<WorkshopListScreen> {
                                         _search.clear();
                                         _category = 'Semua';
                                       }))),
-                        ...results.map((w) => Padding(
-                            padding: const EdgeInsets.only(bottom: 12),
-                            child: WorkshopCard(
-                                workshop: w,
-                                compact: true,
-                                registered: state.registrationFor(w.id) != null,
-                                onOpen: () =>
-                                    context.push('/workshops/${w.id}')))),
+                        ...results.indexed.map((e) => FadeSlideIn(
+                            key: ValueKey('w-${e.$2.id}'),
+                            index: e.$1,
+                            child: Padding(
+                                padding: const EdgeInsets.only(bottom: 12),
+                                child: WorkshopCard(
+                                    workshop: e.$2,
+                                    compact: true,
+                                    registered: state.registrationFor(e.$2.id) != null,
+                                    onOpen: () =>
+                                        context.push('/workshops/${e.$2.id}'))))),
                       ])))),
     ]));
   }

@@ -8,6 +8,7 @@ import '../../../core/theme/glass.dart';
 import '../../../core/utils/id_date.dart';
 import '../../../core/widgets/workshop_widgets.dart';
 import '../../workshops/widgets/workshop_card.dart';
+import '../../../core/theme/motion.dart';
 
 class MyRegistrationsScreen extends ConsumerWidget {
   const MyRegistrationsScreen({super.key});
@@ -71,7 +72,7 @@ class MyRegistrationsScreen extends ConsumerWidget {
                 padding: const EdgeInsets.all(20),
                 itemCount: registrations.length,
                 separatorBuilder: (_, __) => const SizedBox(height: 14),
-                itemBuilder: (context, index) {
+                itemBuilder: (context, index) => FadeSlideIn(index: index, child: Builder(builder: (context) {
                   final r = registrations[index];
                   final w = r.workshop;
                   return SurfaceCard(
@@ -192,7 +193,7 @@ class MyRegistrationsScreen extends ConsumerWidget {
                               child: const Text('Batalkan Pendaftaran',
                                   style: TextStyle(fontSize: 11))),
                       ]));
-                }));
+                }))));
           }).toList()),
         ));
   }

@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/data/participant_store.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/workshop_widgets.dart';
+import '../../../core/theme/motion.dart';
 
 class NotificationsScreen extends ConsumerWidget {
   const NotificationsScreen({super.key});
@@ -39,7 +40,7 @@ class NotificationsScreen extends ConsumerWidget {
             padding: const EdgeInsets.fromLTRB(14, 12, 14, 30),
             itemCount: notifications.length,
             separatorBuilder: (_, __) => const SizedBox(height: 9),
-            itemBuilder: (context, index) {
+            itemBuilder: (context, index) => FadeSlideIn(index: index, child: Builder(builder: (context) {
               final n = notifications[index];
               return Container(
                   clipBehavior: Clip.antiAlias,
@@ -54,7 +55,12 @@ class NotificationsScreen extends ConsumerWidget {
                     InkWell(
                         onTap: () {
                           if (!n.read) store.markRead(n.id);
-                          context.go(n.route);
+                          // Layar presensi berada di luar tab → dibuka di atas notifikasi (bisa kembali)
+                          if (n.route.startsWith('/attendance')) {
+                            context.push(n.route);
+                          } else {
+                            context.go(n.route);
+                          }
                         },
                         child: Padding(
                             padding: const EdgeInsets.all(14),
@@ -122,6 +128,6 @@ class NotificationsScreen extends ConsumerWidget {
                               label: const Text('Tandai dibaca',
                                   style: TextStyle(fontSize: 11)))),
                   ]));
-            })));
+            })))));
   }
 }

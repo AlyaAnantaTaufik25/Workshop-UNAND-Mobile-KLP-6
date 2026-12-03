@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
 import '../theme/glass.dart';
+import '../data/participant_models.dart';
 import '../network/api_exceptions.dart';
 
 /// Komponen UI peserta yang disamakan dengan portal web
@@ -71,7 +72,20 @@ class PageTitle extends StatelessWidget {
           fontWeight: FontWeight.w800));
 }
 
-enum BadgeTone { green, amber, red, gray, blue }
+enum BadgeTone { green, amber, red, gray, blue, orange }
+
+/// Warna status pendaftaran kegiatan — tiap status punya warna sendiri
+/// (selaras dengan lencana status di portal web).
+BadgeTone workshopStatusTone(Workshop w) {
+  if (w.cancelled) return BadgeTone.orange;
+  return switch (w.status) {
+    WorkshopStatus.open => BadgeTone.green,
+    WorkshopStatus.waitlist => BadgeTone.amber,
+    WorkshopStatus.full => BadgeTone.red,
+    WorkshopStatus.notOpen => BadgeTone.blue,
+    WorkshopStatus.closed => BadgeTone.gray,
+  };
+}
 
 /// `.peserta-status`: pil dengan titik warna
 class StatusBadge extends StatelessWidget {
@@ -88,6 +102,7 @@ class StatusBadge extends StatelessWidget {
       BadgeTone.red => (AppColors.red, AppColors.redBg),
       BadgeTone.gray => (AppColors.gray, AppColors.grayBg),
       BadgeTone.blue => (AppColors.blue, AppColors.blueBg),
+      BadgeTone.orange => (const Color(0xFFC2410C), const Color(0xFFFFEDD5)),
     };
     final color = onDark ? const Color(0xFFDCFCE7) : foreground;
     return Container(

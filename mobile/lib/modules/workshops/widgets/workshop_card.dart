@@ -97,9 +97,7 @@ class WorkshopCard extends StatelessWidget {
                   const StatusBadge('Terdaftar')
                 else if (workshop.status != WorkshopStatus.open)
                   StatusBadge(workshop.registrationLabel,
-                      tone: workshop.status == WorkshopStatus.waitlist
-                          ? BadgeTone.amber
-                          : BadgeTone.gray),
+                      tone: workshopStatusTone(workshop)),
               ]),
               const SizedBox(height: 9),
               Text(workshop.title,

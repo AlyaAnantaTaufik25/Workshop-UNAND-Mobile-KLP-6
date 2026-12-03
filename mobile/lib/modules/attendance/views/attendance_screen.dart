@@ -9,6 +9,7 @@ import '../../../core/widgets/workshop_widgets.dart';
 import '../data/presensi_qr.dart';
 import '../providers/attendance_provider.dart';
 import 'online_attendance_screen.dart';
+import '../../../core/theme/motion.dart';
 
 /// Judul & penjelasan hasil presensi. Kunci = `state` dari backend
 /// (attendance.service.js) ditambah `success`, `other-workshop`, `error`.
@@ -19,7 +20,7 @@ const _scanResults = {
   ),
   'invalid-code': (
     'Kode presensi tidak valid',
-    'Kode salah atau sudah kedaluwarsa. Pindai QR terbaru yang ditampilkan panitia.'
+    'Kode salah atau sudah kedaluwarsa. QR panitia berganti setiap 30 detik — pindai QR yang sedang tampil.'
   ),
   'other-workshop': (
     'QR Code tidak sesuai',
@@ -256,7 +257,8 @@ class _AttendanceScreenState extends ConsumerState<AttendanceScreen> {
               const SizedBox(height: 17),
               const Align(
                   alignment: Alignment.centerLeft,
-                  child: Text('Atau masukkan kode presensi',
+                  child: Text(
+                      'Atau ketik kode yang sedang tampil di bawah QR (berganti tiap 30 detik)',
                       style: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.w700,
@@ -536,13 +538,37 @@ class AttendanceStatusScreen extends ConsumerWidget {
           ],
           if (record?.evidenceUrl != null) ...[
             const SizedBox(height: 12),
-            Image.network(record!.evidenceUrl!,
-                height: 120,
-                width: double.infinity,
-                fit: BoxFit.contain,
-                cacheWidth: 800,
-                semanticLabel: 'Bukti kehadiran hari ke-$number',
-                errorBuilder: (_, __, ___) => const SizedBox.shrink()),
+            Semantics(
+              button: true,
+              label: 'Lihat bukti kehadiran hari ke-$number ukuran penuh',
+              child: Pressable(
+                borderRadius: BorderRadius.circular(10),
+                onTap: () => showEvidenceViewer(context, record.evidenceUrl!,
+                    title: 'Bukti kehadiran hari ke-$number'),
+                child: Stack(children: [
+                  Hero(
+                    tag: 'bukti-${record!.evidenceUrl}',
+                    child: Image.network(record.evidenceUrl!,
+                        height: 120,
+                        width: double.infinity,
+                        fit: BoxFit.contain,
+                        cacheWidth: 800,
+                        errorBuilder: (_, __, ___) => const SizedBox.shrink()),
+                  ),
+                  const Positioned(
+                    right: 6,
+                    bottom: 6,
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(color: Color(0x99000000), shape: BoxShape.circle),
+                      child: Padding(
+                        padding: EdgeInsets.all(5),
+                        child: Icon(Icons.zoom_in_rounded, size: 16, color: Colors.white),
+                      ),
+                    ),
+                  ),
+                ]),
+              ),
+            ),
           ],
           if (record?.evidenceName != null) ...[
             const SizedBox(height: 6),
@@ -568,4 +594,57 @@ class AttendanceStatusScreen extends ConsumerWidget {
           ],
         ]));
   }
+}
+
+/// Foto bukti kehadiran layar penuh: memudar masuk, bisa diperbesar (cubit) & digeser
+void showEvidenceViewer(BuildContext context, String url, {String title = 'Bukti kehadiran'}) {
+  showGeneralDialog<void>(
+    context: context,
+    barrierDismissible: true,
+    barrierLabel: 'Tutup',
+    barrierColor: const Color(0xE6000000),
+    transitionDuration: Motion.base,
+    transitionBuilder: (_, anim, __, child) => FadeTransition(
+      opacity: CurvedAnimation(parent: anim, curve: Motion.ease),
+      child: child,
+    ),
+    pageBuilder: (ctx, _, __) => SafeArea(
+      child: Stack(children: [
+        Positioned.fill(
+          child: InteractiveViewer(
+            minScale: 1,
+            maxScale: 4,
+            child: Center(
+              child: Hero(
+                tag: 'bukti-$url',
+                child: Image.network(url,
+                    fit: BoxFit.contain,
+                    semanticLabel: title,
+                    errorBuilder: (_, __, ___) => const Text('Gambar tidak dapat dimuat',
+                        style: TextStyle(color: Colors.white))),
+              ),
+            ),
+          ),
+        ),
+        Positioned(
+          top: 8,
+          right: 8,
+          child: IconButton(
+            tooltip: 'Tutup',
+            onPressed: () => Navigator.of(ctx).pop(),
+            style: IconButton.styleFrom(backgroundColor: const Color(0x33FFFFFF)),
+            icon: const Icon(Icons.close_rounded, color: Colors.white),
+          ),
+        ),
+        Positioned(
+          left: 16,
+          bottom: 14,
+          right: 16,
+          child: Text('$title · cubit untuk memperbesar',
+              textAlign: TextAlign.center,
+              style: const TextStyle(color: Colors.white70, fontSize: 12)),
+        ),
+      ]),
+    ),
+  );
 }

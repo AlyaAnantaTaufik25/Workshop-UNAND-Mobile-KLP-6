@@ -209,6 +209,14 @@ void main() {
         AppNotification.fromJson({'id': 1, 'link': '/peserta/workshop-saya'})
             .route,
         '/registrations');
+    // Notifikasi absensi dibuka / isi absensi → langsung ke layar presensi kegiatan
+    expect(
+        AppNotification.fromJson({
+          'id': 2,
+          'judul': 'Absensi sudah dibuka',
+          'link': '/peserta/workshop-saya?presensi=seminar-ai'
+        }).route,
+        '/attendance?workshop=seminar-ai');
   });
 
   test('profil: jenis peserta dari backend', () {

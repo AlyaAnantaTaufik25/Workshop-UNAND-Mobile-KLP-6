@@ -80,11 +80,7 @@ class WorkshopDetailScreen extends ConsumerWidget {
                         : BadgeTone.green)
               else if (w.status != WorkshopStatus.open || w.capacity == null)
                 StatusBadge(w.registrationLabel,
-                    tone: w.status == WorkshopStatus.full || w.cancelled
-                        ? BadgeTone.red
-                        : w.status == WorkshopStatus.waitlist
-                            ? BadgeTone.amber
-                            : BadgeTone.gray),
+                    tone: workshopStatusTone(w)),
               const SizedBox(height: 11),
               Text(w.title,
                   style: const TextStyle(
@@ -387,14 +383,14 @@ class WorkshopDetailScreen extends ConsumerWidget {
                       child: Icon(Icons.check_rounded,
                           color: AppColors.green, size: 32)),
                   const SizedBox(height: 18),
-                  Text(waiting ? 'Masuk Waiting List' : 'Pendaftaran Berhasil',
+                  Text(waiting ? 'Masuk Waiting List' : 'Selamat, Kamu Terdaftar!',
                       style: const TextStyle(
                           fontSize: 20, fontWeight: FontWeight.w800)),
                   const SizedBox(height: 12),
                   Text(
                       waiting
                           ? 'Kuota ${w.title} sudah penuh. Anda berada di antrean${registration?.queue != null ? ' nomor ${registration!.queue}' : ''} dan otomatis mendapat kursi bila ada pembatalan.'
-                          : 'Anda berhasil terdaftar pada ${w.title}.',
+                          : 'Kamu telah terdaftar di ${w.title}. Pengingat & info presensi akan dikirim lewat notifikasi.',
                       textAlign: TextAlign.center),
                   const SizedBox(height: 22),
                   AppButton('Lihat Kegiatan Saya', onPressed: () {

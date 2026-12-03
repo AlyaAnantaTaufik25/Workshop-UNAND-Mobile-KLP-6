@@ -2,13 +2,17 @@ import 'dart:ui';
 
 import 'package:flutter/material.dart';
 
+import 'motion.dart';
+
 /// Liquid glass — gaya kaca bening yang sama dengan portal web
 /// (frontend/src/components/liquid-glass.css): latar gradasi lembut di belakang,
 /// kotak transparan ber-blur, garis tepi terang, dan kilau di sisi atas.
 class GlassStyle {
   GlassStyle._();
   static const radius = 18.0;
-  static const blur = 18.0;
+  /// Blur latar hanya untuk panel/popup (`strong`). Kartu biasa tanpa blur: latar aplikasi
+  /// berupa gradasi halus sehingga hasil blur nyaris sama, tetapi biayanya besar di GPU.
+  static const blur = 10.0;
   static const border = Color(0xC7FFFFFF); // putih 78%
   static const highlight = LinearGradient(
     begin: Alignment.topLeft,
@@ -82,7 +86,7 @@ class Glass extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final shape = BorderRadius.circular(radius);
-    Widget body = Container(
+    final Widget body = Container(
       decoration: BoxDecoration(
         gradient: strong ? GlassStyle.strong : GlassStyle.highlight,
         borderRadius: shape,
@@ -119,23 +123,22 @@ class Glass extends StatelessWidget {
         ),
       ]),
     );
-    if (onTap != null) {
-      body = Material(
-        type: MaterialType.transparency,
-        child: InkWell(borderRadius: shape, onTap: onTap, child: body),
-      );
-    }
-    return DecoratedBox(
-      decoration: BoxDecoration(borderRadius: shape, boxShadow: GlassStyle.shadow),
-      child: ClipRRect(
-        borderRadius: shape,
-        clipBehavior: Clip.antiAlias,
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: GlassStyle.blur, sigmaY: GlassStyle.blur),
-          child: body,
-        ),
-      ),
+    final clipped = ClipRRect(
+      borderRadius: shape,
+      clipBehavior: Clip.antiAlias,
+      child: strong
+          ? BackdropFilter(
+              filter: ImageFilter.blur(sigmaX: GlassStyle.blur, sigmaY: GlassStyle.blur),
+              child: body,
+            )
+          : body,
     );
+    final card = DecoratedBox(
+      decoration: BoxDecoration(borderRadius: shape, boxShadow: GlassStyle.shadow),
+      child: clipped,
+    );
+    if (onTap == null) return card;
+    return Pressable(onTap: onTap, borderRadius: shape, child: card);
   }
 }
 
@@ -159,58 +162,71 @@ class _GlassSkeletonState extends State<GlassSkeleton> with SingleTickerProvider
     super.dispose();
   }
 
-  Widget _bar(double t, {double? width, double height = 11}) => Container(
+  static Widget _bar({double? width, double height = 11}) => Container(
         width: width,
         height: height,
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(6),
-          gradient: LinearGradient(
-            begin: Alignment(-1.6 + t * 3.2, 0),
-            end: Alignment(-0.6 + t * 3.2, 0),
-            colors: const [Color(0x1F14532D), Color(0x5CFFFFFF), Color(0x1F14532D)],
-          ),
+          color: const Color(0x2414532D),
         ),
       );
 
   @override
-  Widget build(BuildContext context) => Semantics(
-        label: 'Memuat data',
-        child: Padding(
-          padding: widget.padding ?? EdgeInsets.zero,
-          child: AnimatedBuilder(
-            animation: _c,
-            builder: (_, __) {
-              final t = _c.value;
-              return Column(
-                children: List.generate(
-                  widget.count,
-                  (i) => Padding(
-                    padding: const EdgeInsets.only(bottom: 12),
-                    child: Glass(
-                      padding: const EdgeInsets.all(13),
-                      child: Row(children: [
-                        if (widget.withImage) ...[
-                          _bar(t, width: 78, height: 78),
-                          const SizedBox(width: 13),
-                        ],
-                        Expanded(
-                          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                            _bar(t, width: 70, height: 9),
-                            const SizedBox(height: 10),
-                            _bar(t, height: 13),
-                            const SizedBox(height: 8),
-                            FractionallySizedBox(widthFactor: .65, child: _bar(t)),
-                            const SizedBox(height: 8),
-                            FractionallySizedBox(widthFactor: .4, child: _bar(t, height: 9)),
-                          ]),
-                        ),
-                      ]),
-                    ),
-                  ),
+  Widget build(BuildContext context) {
+    // Kerangka dibangun sekali; animasi hanya menggeser gradasi kilau (ShaderMask) — ringan
+    final cards = RepaintBoundary(
+      child: Column(
+        children: List.generate(
+          widget.count,
+          (i) => Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: Glass(
+              padding: const EdgeInsets.all(13),
+              child: Row(children: [
+                if (widget.withImage) ...[
+                  _bar(width: 78, height: 78),
+                  const SizedBox(width: 13),
+                ],
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    _bar(width: 70, height: 9),
+                    const SizedBox(height: 10),
+                    _bar(height: 13),
+                    const SizedBox(height: 8),
+                    FractionallySizedBox(widthFactor: .65, child: _bar()),
+                    const SizedBox(height: 8),
+                    FractionallySizedBox(widthFactor: .4, child: _bar(height: 9)),
+                  ]),
                 ),
-              );
-            },
+              ]),
+            ),
           ),
         ),
-      );
+      ),
+    );
+    return Semantics(
+      label: 'Memuat data',
+      child: Padding(
+        padding: widget.padding ?? EdgeInsets.zero,
+        child: Motion.reduced(context)
+            ? cards
+            : AnimatedBuilder(
+                animation: _c,
+                child: cards,
+                builder: (_, child) {
+                  final t = _c.value;
+                  return ShaderMask(
+                    blendMode: BlendMode.srcATop,
+                    shaderCallback: (rect) => LinearGradient(
+                      begin: Alignment(-1.6 + t * 3.2, 0),
+                      end: Alignment(-0.6 + t * 3.2, 0),
+                      colors: const [Color(0x00FFFFFF), Color(0x47FFFFFF), Color(0x00FFFFFF)],
+                    ).createShader(rect),
+                    child: child,
+                  );
+                },
+              ),
+      ),
+    );
+  }
 }

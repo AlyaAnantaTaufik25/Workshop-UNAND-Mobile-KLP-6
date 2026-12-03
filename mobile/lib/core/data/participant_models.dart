@@ -114,6 +114,7 @@ class Workshop {
       this.longitude,
       this.proofAfterEvent = false,
       this.proofDeadline,
+      this.attendanceClosesAt,
       required this.days});
 
   /// Slug kegiatan — dipakai sebagai id di aplikasi dan diterima backend
@@ -153,6 +154,10 @@ class Workshop {
 
   /// Batas akhir pengiriman bukti setelah kegiatan selesai
   final DateTime? proofDeadline;
+
+  /// Kegiatan online: absensi tutup otomatis tepat pada jam selesai kegiatan
+  /// (backend: `buktiOnline.batas` saat absensi dibuka).
+  final DateTime? attendanceClosesAt;
 
   bool get attendanceOpen =>
       days.any((day) => day.window == AttendanceWindow.open);
@@ -232,6 +237,11 @@ class Workshop {
     final proofDeadline = proofAfterEvent
         ? DateTime.tryParse(jsonString(bukti['batas']))?.toLocal()
         : null;
+    final attendanceClosesAt = jsonString(json['mode']) == 'online' &&
+            bukti is Map &&
+            bukti['dibuka'] == true
+        ? DateTime.tryParse(jsonString(bukti['batas']))?.toLocal()
+        : null;
     AttendanceWindow windowFor(String iso) {
       if (cancelled) return AttendanceWindow.closed;
       if (proofDay != null && iso == proofDay) return AttendanceWindow.open;
@@ -301,6 +311,7 @@ class Workshop {
       longitude: jsonDouble(json['longitude']),
       proofAfterEvent: proofAfterEvent,
       proofDeadline: proofDeadline,
+      attendanceClosesAt: attendanceClosesAt,
       days: days,
     );
   }
@@ -493,6 +504,12 @@ class AppNotification {
   String get route {
     final value = link ?? '';
     if (value.contains('sertifikat')) return '/certificates';
+    // "Absensi sudah dibuka" / "Isi absensi kegiatan": langsung ke layar presensi kegiatan itu
+    final presensi =
+        RegExp(r'[?&]presensi=([^&#]+)').firstMatch(value)?.group(1);
+    if (presensi != null && presensi.isNotEmpty) {
+      return '/attendance?workshop=${Uri.decodeComponent(presensi)}';
+    }
     if (value.contains('workshop-saya')) return '/registrations';
     // Pengumuman panitia: buka detail kegiatan terkait
     final m = RegExp(r'/peserta/workshop/([^/?#]+)').firstMatch(value);
