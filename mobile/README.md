@@ -11,7 +11,7 @@ Aplikasi mobile berbasis **Flutter** ini dikembangkan untuk peserta workshop di 
 
 > **⚠️ PENTING: Aplikasi Mobile Ini KHUSUS untuk Aktor PESERTA**
 >
-> Pengguna yang dilayani adalah **Mahasiswa Universitas Andalas** dan **Peserta Umum**. Aktor **Humas UNAND**, **Sekretariat Rektor**, **Mitra Kerja Sama**, dan **Rektor** mengelola operasional melalui aplikasi web pada folder [`../frontend`](../frontend/README.md). Tidak ada antarmuka, modul, maupun hak akses untuk keempat aktor pengelola tersebut di aplikasi mobile ini.
+> Pengguna yang dilayani adalah **Mahasiswa Universitas Andalas** dan **Peserta Umum**. Aktor **Humas UNAND**, **Sekretariat Rektor**, **Mitra Kerja Sama**, dan **Rektor** mengelola operasional melalui aplikasi web di repositori **WorkshopFTIPPSI** (satu server: API + web). Tidak ada antarmuka, modul, maupun hak akses untuk keempat aktor pengelola tersebut di aplikasi mobile ini.
 
 ### Perilaku Pembatasan Akses (Planned Behavior)
 
