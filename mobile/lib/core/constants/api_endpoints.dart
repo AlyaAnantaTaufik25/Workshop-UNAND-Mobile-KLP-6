@@ -1,4 +1,4 @@
-/// Daftar endpoint REST API backend SIM Workshop UNAND.
+/// Daftar endpoint REST API backend SERTA UNAND.
 ///
 /// Backend yang dipakai adalah backend yang SAMA dengan aplikasi web
 /// (repositori WorkshopFTIPPSI/backend), sehingga data web dan mobile selalu
@@ -18,6 +18,7 @@ class ApiEndpoints {
 
   // Kegiatan Workshop (dengan token peserta: menyertakan `myRegistration`)
   static const String workshops = '/workshops';
+  static const String workshopRecommendations = '/workshops/rekomendasi';
   static String workshopDetail(String idOrSlug) =>
       '/workshops/${Uri.encodeComponent(idOrSlug)}';
 
@@ -26,6 +27,8 @@ class ApiEndpoints {
   static const String myRegistrations = '/registrations/my';
   static String cancelRegistration(int registrationId) =>
       '/registrations/$registrationId/cancel';
+  static String registrationAnswers(int registrationId) =>
+      '/registrations/$registrationId/jawaban';
 
   // Presensi Kehadiran
   /// Offline: kode QR panitia + lokasi GPS (geofence)
@@ -44,4 +47,7 @@ class ApiEndpoints {
   // Notifikasi
   static const String notifications = '/notifications';
   static const String notificationsRead = '/notifications/read';
+
+  /// Token perangkat untuk push notification (POST daftar, DELETE saat logout)
+  static const String notificationDevices = '/notifications/devices';
 }

@@ -1,5 +1,5 @@
 name: workshop_peserta
-description: "Aplikasi Mobile Peserta SIM Workshop Universitas Andalas"
+description: "SERTA — aplikasi peserta Sistem E-Registrasi & Tanda tangan Andalas"
 publish_to: "none"
 version: 1.0.0+1
 
@@ -38,6 +38,10 @@ dependencies:
   # Unduh & buka sertifikat PDF
   path_provider: ^2.1.5
   open_filex: ^4.7.0
+  hive_ce: ^2.24.0
+  firebase_core: ^5.2.0
+  firebase_messaging: ^17.1.0
+  sentry_flutter: ^10.7.0
 
 dev_dependencies:
   flutter_test:
@@ -51,6 +55,7 @@ flutter:
   assets:
     - assets/images/
     - assets/images/unand-logo.png
+    - assets/images/serta-logo.png
   fonts:
     # Sama dengan portal web peserta (Plus Jakarta Sans, lisensi OFL)
     - family: PlusJakartaSans

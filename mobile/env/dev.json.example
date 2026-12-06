@@ -1,4 +1,9 @@
 {
-  "API_BASE_URL": "http://10.0.2.2:5000/api/v1"
+  "API_BASE_URL": "http://10.0.2.2:5000/api/v1",
+  "FIREBASE_API_KEY": "",
+  "FIREBASE_APP_ID": "",
+  "FIREBASE_SENDER_ID": "",
+  "FIREBASE_PROJECT_ID": "",
+  "SENTRY_DSN": "",
+  "SENTRY_ENVIRONMENT": ""
 }
-

@@ -28,10 +28,12 @@ class CertificateApiService {
       );
 
   /// GET /certificates/issued/:code/pdf — berkas PDF resmi (ber-QR verifikasi)
-  Future<Uint8List> downloadCertificatePdf(String code) async {
+  /// [prefetch] = salinan offline otomatis (server tidak menghitungnya sebagai "sudah diunduh").
+  Future<Uint8List> downloadCertificatePdf(String code, {bool prefetch = false}) async {
     try {
       final response = await _dio.get<List<int>>(
         ApiEndpoints.downloadCertificate(code),
+        queryParameters: prefetch ? const {'prefetch': '1'} : null,
         options: Options(
             responseType: ResponseType.bytes,
             headers: {'Accept': 'application/pdf'}),

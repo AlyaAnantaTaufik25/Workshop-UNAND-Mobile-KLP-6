@@ -21,6 +21,9 @@ import '../../modules/workshops/providers/workshop_provider.dart';
 import '../network/api_call.dart';
 import '../network/api_exceptions.dart';
 import '../network/network_providers.dart';
+import '../push/push_service.dart';
+import '../storage/offline_cache.dart';
+import '../monitoring/monitoring.dart';
 import 'participant_models.dart';
 
 export 'participant_models.dart';
@@ -33,6 +36,7 @@ class ParticipantState {
     this.registrations = const {},
     this.notifications = const [],
     this.certificates = const [],
+    this.recommendations = const [],
     this.loading = false,
     this.loaded = false,
     this.error,
@@ -45,6 +49,9 @@ class ParticipantState {
   final Map<String, Registration> registrations;
   final List<AppNotification> notifications;
   final List<Certificate> certificates;
+
+  /// Rekomendasi kegiatan (kategori yang pernah diikuti & jenis peserta)
+  final List<WorkshopRecommendation> recommendations;
   final bool loading, loaded;
   final String? error;
 
@@ -72,6 +79,7 @@ class ParticipantState {
     Map<String, Registration>? registrations,
     List<AppNotification>? notifications,
     List<Certificate>? certificates,
+    List<WorkshopRecommendation>? recommendations,
     bool? loading,
     bool? loaded,
     String? error,
@@ -83,6 +91,7 @@ class ParticipantState {
         registrations: registrations ?? this.registrations,
         notifications: notifications ?? this.notifications,
         certificates: certificates ?? this.certificates,
+        recommendations: recommendations ?? this.recommendations,
         loading: loading ?? this.loading,
         loaded: loaded ?? this.loaded,
         error: clearError ? null : error ?? this.error,
@@ -167,7 +176,10 @@ class ParticipantStore extends StateNotifier<ParticipantState> {
         } else if (line.isEmpty) {
           event = 'message';
         }
-      }, onDone: _reconnectRealtime, onError: (_) => _reconnectRealtime(), cancelOnError: true);
+      },
+              onDone: _reconnectRealtime,
+              onError: (_) => _reconnectRealtime(),
+              cancelOnError: true);
     } catch (_) {
       _reconnectRealtime();
     }
@@ -230,6 +242,9 @@ class ParticipantStore extends StateNotifier<ParticipantState> {
     _update(ParticipantState(profile: profile));
     signedIn.value = true;
     _startRealtime();
+    // Push notification (bila Firebase dikonfigurasi) — tidak memblokir login
+    unawaited(PushService.daftarkan(_ref.read(dioClientProvider).dio));
+    Monitoring.setPengguna(id: profile.id, role: profile.role);
   }
 
   // ───────────────────────── Autentikasi ─────────────────────────
@@ -251,9 +266,13 @@ class ParticipantStore extends StateNotifier<ParticipantState> {
 
   Future<void> signOut() async {
     _stopRealtime();
+    // Lepas perangkat dari push selagi sesi masih berlaku, lalu hapus data offline pribadi
+    await PushService.lepas(_ref.read(dioClientProvider).dio);
     await _auth.logout();
+    await OfflineCache.bersihkan();
     _update(const ParticipantState());
     signedIn.value = false;
+    Monitoring.setPengguna();
   }
 
   /// Data peserta dikunci (hanya Humas yang dapat mengubah);
@@ -292,19 +311,56 @@ class ParticipantStore extends StateNotifier<ParticipantState> {
       if (!mounted || state.profile == null) return;
       final items = results[0] as List<WorkshopWithRegistration>;
       _patch((s) => s.copyWith(
-        workshops: [for (final item in items) item.workshop],
-        registrations: {
-          for (final item in items)
-            if (item.registration?.isActive ?? false)
-              item.workshop.id: item.registration!,
-        },
-        notifications: results[1] as List<AppNotification>,
-        certificates: results[2] as List<Certificate>,
-        loading: false,
-        loaded: true,
-      ));
+            workshops: [for (final item in items) item.workshop],
+            registrations: {
+              for (final item in items)
+                if (item.registration?.isActive ?? false)
+                  item.workshop.id: item.registration!,
+            },
+            notifications: results[1] as List<AppNotification>,
+            certificates: results[2] as List<Certificate>,
+            loading: false,
+            loaded: true,
+          ));
+      unawaited(_loadRecommendations());
+      unawaited(_simpanSertifikatOffline());
     } on ApiException catch (e) {
       _patch((s) => s.copyWith(loading: false, loaded: true, error: e.message));
+    }
+  }
+
+  /// Rekomendasi bersifat pelengkap: kegagalan tidak mengganggu katalog.
+  Future<void> _loadRecommendations() async {
+    try {
+      final items = await _workshops.getRecommendations();
+      _patch((s) => s.copyWith(recommendations: items));
+    } on ApiException {
+      // abaikan
+    }
+  }
+
+  /// Simpan PDF sertifikat ke perangkat (sekali per sertifikat) agar bisa dibuka tanpa internet.
+  bool _menyimpanPdf = false;
+  Future<void> _simpanSertifikatOffline() async {
+    if (kIsWeb || _menyimpanPdf || !OfflineCache.siap) return;
+    _menyimpanPdf = true;
+    try {
+      for (final c in state.certificates) {
+        if (!mounted || state.profile == null) break;
+        if (c.code.isEmpty ||
+            OfflineCache.pdfTersimpan.value.contains(c.code)) {
+          continue;
+        }
+        try {
+          final bytes = await _certificates.downloadCertificatePdf(c.code,
+              prefetch: true);
+          await OfflineCache.simpanPdf(c.code, bytes);
+        } on ApiException {
+          break; // jaringan bermasalah — coba lagi pada muat ulang berikutnya
+        }
+      }
+    } finally {
+      _menyimpanPdf = false;
     }
   }
 
@@ -340,13 +396,25 @@ class ParticipantStore extends StateNotifier<ParticipantState> {
 
   // ───────────────────────── Pendaftaran ─────────────────────────
 
-  /// Mendaftar kegiatan. Mengembalikan pendaftaran (status terdaftar atau
-  /// waiting list sesuai kuota yang dihitung server).
-  Future<Registration?> registerWorkshop(String workshopId) async {
-    final result = await _registrations.registerToWorkshop(workshopId);
+  /// Mendaftar kegiatan. Mengembalikan pendaftaran (ditolak server bila
+  /// kuota penuh).
+  Future<Registration?> registerWorkshop(String workshopId,
+      {Map<String, dynamic>? answers}) async {
+    final result =
+        await _registrations.registerToWorkshop(workshopId, answers: answers);
     _apply(result);
     unawaited(_reloadNotifications());
     return result.registration;
+  }
+
+  /// Melengkapi / mengubah jawaban form pendaftaran kustom.
+  Future<void> submitRegistrationForm(
+      String workshopId, Map<String, dynamic> answers) async {
+    final registration = state.registrationFor(workshopId);
+    if (registration == null) {
+      throw const ApiException(message: 'Pendaftaran tidak ditemukan.');
+    }
+    _apply(await _registrations.updateAnswers(registration.id, answers));
   }
 
   Future<void> cancelRegistration(String workshopId) async {
@@ -396,10 +464,20 @@ class ParticipantStore extends StateNotifier<ParticipantState> {
   // ───────────────────────── Sertifikat ─────────────────────────
 
   /// Mengunduh PDF resmi lalu membukanya. Mengembalikan lokasi berkas.
+  /// Tanpa internet, salinan yang tersimpan di perangkat yang dibuka.
   Future<String> downloadCertificate(Certificate certificate) async {
-    final bytes = await _certificates.downloadCertificatePdf(certificate.code);
+    Uint8List bytes;
+    try {
+      bytes = await _certificates.downloadCertificatePdf(certificate.code);
+      unawaited(OfflineCache.simpanPdf(certificate.code, bytes));
+    } on NetworkException {
+      final cached = OfflineCache.pdf(certificate.code);
+      if (cached == null) rethrow;
+      bytes = cached;
+    }
     final safe = certificate.number.replaceAll(RegExp(r'[^\w.-]+'), '-');
-    return _ref.read(certificateFileSaverProvider)('Sertifikat-$safe.pdf', bytes);
+    return _ref.read(certificateFileSaverProvider)(
+        'Sertifikat-$safe.pdf', bytes);
   }
 
   Future<CertificateVerification> verifyCertificate(String number) =>

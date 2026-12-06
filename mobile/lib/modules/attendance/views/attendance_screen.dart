@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
+import '../../../core/widgets/konfeti.dart';
 import '../../../core/data/participant_store.dart';
 import '../../../core/network/api_exceptions.dart';
 import '../../../core/theme/app_theme.dart';
@@ -226,7 +227,9 @@ class _AttendanceScreenState extends ConsumerState<AttendanceScreen> {
               InfoNote(
                   w.hasGeofence
                       ? 'Lokasi perangkat dipakai sekali untuk memastikan Anda berada di area kegiatan.'
-                      : 'Presensi divalidasi dengan kode dari panitia.',
+                      : w.ignoreLocation
+                          ? 'Mode uji aktif — lokasi tidak diperiksa. Cukup pindai kode presensi.'
+                          : 'Presensi divalidasi dengan kode dari panitia.',
                   icon: Icons.shield_outlined),
               if (!canSubmit && !alreadyRecorded) ...[
                 const SizedBox(height: 12),
@@ -334,6 +337,7 @@ class _AttendanceScreenState extends ConsumerState<AttendanceScreen> {
       _detail = detail;
       if (result == 'success') _code.clear();
     });
+    if (result == 'success') showKonfeti(context);
   }
 
   Widget _resultView(BuildContext context, Workshop w, WorkshopDay day) {

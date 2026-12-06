@@ -29,27 +29,52 @@ class UnandLogo extends StatelessWidget {
       );
 }
 
-/// Merek seperti sidebar web: logo + "Workshop UNAND" + "Portal Peserta"
+/// Logo sistem SERTA (Sistem E-Registrasi & Tanda tangan Andalas): atap gonjong + centang emas
+class SertaLogo extends StatelessWidget {
+  const SertaLogo({super.key, this.size = 48, this.onDark = false});
+  final double size;
+  final bool onDark;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        width: size,
+        height: size,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(size * 0.23),
+          // Logo berlatar hijau: cincin tipis agar terpisah dari latar gelap
+          border: onDark ? Border.all(color: const Color(0x47FFFFFF), width: 1.5) : null,
+          boxShadow: const [BoxShadow(color: Color(0x33000000), blurRadius: 12, offset: Offset(0, 5))],
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(size * 0.23),
+          child: Image.asset('assets/images/serta-logo.png',
+              fit: BoxFit.cover, filterQuality: FilterQuality.medium, semanticLabel: 'Logo SERTA'),
+        ),
+      );
+}
+
+/// Merek seperti sidebar web: logo SERTA + "SERTA" + "Portal Peserta · Universitas Andalas"
 class UnandBrand extends StatelessWidget {
   const UnandBrand({super.key, this.compact = false, this.onDark = false});
   final bool compact, onDark;
   @override
   Widget build(BuildContext context) =>
       Row(mainAxisSize: MainAxisSize.min, children: [
-        UnandLogo(size: compact ? 38 : 48),
+        SertaLogo(size: compact ? 38 : 48, onDark: onDark),
         const SizedBox(width: 11),
         Flexible(
             child:
                 Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text('Workshop UNAND',
+          Text('SERTA',
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
                   color: onDark ? Colors.white : AppColors.primary,
-                  fontSize: compact ? 13 : 15,
-                  fontWeight: FontWeight.w700)),
+                  fontSize: compact ? 14 : 16,
+                  letterSpacing: 1.2,
+                  fontWeight: FontWeight.w800)),
           const SizedBox(height: 2),
-          Text('Portal Peserta',
+          Text('Portal Peserta · Universitas Andalas',
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
@@ -80,7 +105,6 @@ BadgeTone workshopStatusTone(Workshop w) {
   if (w.cancelled) return BadgeTone.orange;
   return switch (w.status) {
     WorkshopStatus.open => BadgeTone.green,
-    WorkshopStatus.waitlist => BadgeTone.amber,
     WorkshopStatus.full => BadgeTone.red,
     WorkshopStatus.notOpen => BadgeTone.blue,
     WorkshopStatus.closed => BadgeTone.gray,
@@ -171,9 +195,7 @@ class AppButton extends StatelessWidget {
                       fontSize: compact ? 12 : 13,
                       fontWeight: FontWeight.w700))),
         ]);
-    final compactSize = compact
-        ? const Size(0, 40)
-        : const Size(0, 46);
+    final compactSize = compact ? const Size(0, 40) : const Size(0, 46);
     final button = secondary
         ? OutlinedButton(
             onPressed: onPressed,
@@ -408,39 +430,40 @@ class StatTile extends StatelessWidget {
       radius: 16,
       onTap: onTap,
       child: Padding(
-              padding: const EdgeInsets.all(13),
-              child: Row(children: [
-                Container(
-                    width: 38,
-                    height: 38,
-                    decoration: BoxDecoration(
-                        color: AppColors.paleGreen,
-                        borderRadius: BorderRadius.circular(11)),
-                    child: Icon(icon, size: 19, color: AppColors.primary)),
-                const SizedBox(width: 11),
-                Expanded(
-                    child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                      Text('$value',
-                          style: const TextStyle(
-                              fontSize: 22,
-                              height: 1.1,
-                              fontWeight: FontWeight.w800,
-                              color: AppColors.heading)),
-                      const SizedBox(height: 2),
-                      Text(label,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                              fontSize: 11, color: AppColors.muted)),
-                    ])),
-              ])));
+          padding: const EdgeInsets.all(13),
+          child: Row(children: [
+            Container(
+                width: 38,
+                height: 38,
+                decoration: BoxDecoration(
+                    color: AppColors.paleGreen,
+                    borderRadius: BorderRadius.circular(11)),
+                child: Icon(icon, size: 19, color: AppColors.primary)),
+            const SizedBox(width: 11),
+            Expanded(
+                child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                  Text('$value',
+                      style: const TextStyle(
+                          fontSize: 22,
+                          height: 1.1,
+                          fontWeight: FontWeight.w800,
+                          color: AppColors.heading)),
+                  const SizedBox(height: 2),
+                  Text(label,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                          fontSize: 11, color: AppColors.muted)),
+                ])),
+          ])));
 }
 
 /// `.peserta-datebox`: kotak tanggal (angka tanggal + bulan singkat)
 class DateBox extends StatelessWidget {
-  const DateBox({super.key, required this.day, required this.month, this.muted = false});
+  const DateBox(
+      {super.key, required this.day, required this.month, this.muted = false});
   final String day, month;
   final bool muted;
   @override
@@ -480,7 +503,9 @@ String? validatePassword(String? value) =>
 /// Pesan galat yang ramah untuk ditampilkan ke peserta
 String errorMessage(Object error) {
   if (error is ApiException) return error.message;
-  if (error is UnsupportedError) return error.message ?? 'Fitur belum didukung.';
+  if (error is UnsupportedError) {
+    return error.message ?? 'Fitur belum didukung.';
+  }
   return 'Terjadi kesalahan. Silakan coba lagi.';
 }
 
@@ -489,8 +514,7 @@ void showMessage(BuildContext context, String message, {bool error = false}) {
   ScaffoldMessenger.of(context)
     ..hideCurrentSnackBar()
     ..showSnackBar(SnackBar(
-        content: Text(message),
-        backgroundColor: error ? AppColors.red : null));
+        content: Text(message), backgroundColor: error ? AppColors.red : null));
 }
 
 /// Banner galat dengan tombol coba lagi (mis. gagal memuat data)
@@ -507,4 +531,64 @@ class LoadErrorBanner extends StatelessWidget {
         AppButton('Coba Lagi',
             secondary: true, compact: true, onPressed: onRetry),
       ]));
+}
+
+/// Progres kehadiran x/y sesi menuju syarat sertifikat (kegiatan multi-sesi)
+class AttendanceProgressCard extends StatelessWidget {
+  const AttendanceProgressCard(this.progress, {super.key});
+  final AttendanceProgress progress;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = progress;
+    final ok = p.eligible;
+    final tone = ok ? AppColors.statusGreen : AppColors.amber;
+    return Semantics(
+      label:
+          'Kehadiran ${p.attendedSessions} dari ${p.totalSessions} sesi. ${ok ? 'Memenuhi syarat sertifikat' : 'Kurang ${p.missing} sesi untuk sertifikat'}',
+      child: Container(
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+            color: ok ? AppColors.paleGreen : AppColors.amberBg,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: tone.withValues(alpha: .35))),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Row(children: [
+            Icon(ok ? Icons.verified_outlined : Icons.info_outline,
+                size: 18, color: tone),
+            const SizedBox(width: 8),
+            Expanded(
+                child: Text(
+                    'Kehadiran ${p.attendedSessions} dari ${p.totalSessions} sesi',
+                    style: const TextStyle(
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.heading))),
+            Text(ok ? 'Memenuhi syarat' : 'Kurang ${p.missing} sesi',
+                style: TextStyle(
+                    fontSize: 12, fontWeight: FontWeight.w700, color: tone)),
+          ]),
+          const SizedBox(height: 10),
+          Row(children: [
+            for (var i = 0; i < p.totalSessions; i++) ...[
+              if (i > 0) const SizedBox(width: 3),
+              Expanded(
+                  child: Container(
+                      height: 8,
+                      decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(4),
+                          color: i < p.attendedSessions
+                              ? AppColors.green
+                              : i < p.minSessions
+                                  ? const Color(0xFFFDE68A)
+                                  : const Color(0xFFE5E7EB)))),
+            ],
+          ]),
+          const SizedBox(height: 8),
+          Text(
+              'Syarat sertifikat: hadir minimal ${p.minSessions} sesi.',
+              style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+        ]),
+      ),
+    );
+  }
 }

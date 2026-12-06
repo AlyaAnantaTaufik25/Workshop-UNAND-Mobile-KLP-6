@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../core/data/participant_store.dart';
 import '../core/storage/notification_sound.dart';
+import '../core/storage/offline_cache.dart';
 import '../core/theme/app_theme.dart';
 import '../core/theme/glass.dart';
 import '../modules/profile/views/change_password_screen.dart';
@@ -59,7 +60,14 @@ class ScaffoldWithNavBar extends ConsumerWidget {
         bottomNavigationBar: SafeArea(
           top: false,
           minimum: const EdgeInsets.fromLTRB(12, 0, 12, 10),
-          child: Glass(
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+          // Sinyal buruk: data yang tampil berasal dari cache perangkat
+          ValueListenableBuilder<DateTime?>(
+              valueListenable: OfflineCache.offlineSejak,
+              builder: (_, sejak, __) => sejak == null
+                  ? const SizedBox.shrink()
+                  : const _OfflineBanner()),
+          Glass(
           radius: 22,
           strong: true,
           child: SafeArea(
@@ -75,6 +83,7 @@ class ScaffoldWithNavBar extends ConsumerWidget {
                     _destination(3, 'Profil', Icons.person_outline_rounded),
                   ]))),
         ),
+        ]),
         ),
       );
 
@@ -111,5 +120,30 @@ class ScaffoldWithNavBar extends ConsumerWidget {
                                       ? Colors.white
                                       : const Color(0xFF52605A))),
                         ]))))));
+  }
+}
+
+/// Penanda mode offline di atas bilah navigasi
+class _OfflineBanner extends StatelessWidget {
+  const _OfflineBanner();
+  @override
+  Widget build(BuildContext context) {
+    final sejak = OfflineCache.offlineSejak.value;
+    final jam = sejak == null
+        ? ''
+        : ' · data ${sejak.hour.toString().padLeft(2, '0')}.${sejak.minute.toString().padLeft(2, '0')}';
+    return Container(
+        margin: const EdgeInsets.only(bottom: 8),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        decoration: BoxDecoration(
+            color: const Color(0xFF1F2937),
+            borderRadius: BorderRadius.circular(12)),
+        child: Row(children: [
+          const Icon(Icons.cloud_off_rounded, color: Colors.white, size: 16),
+          const SizedBox(width: 8),
+          Expanded(
+              child: Text('Mode offline$jam — tarik ke bawah untuk memuat ulang',
+                  style: const TextStyle(color: Colors.white, fontSize: 11.5))),
+        ]));
   }
 }

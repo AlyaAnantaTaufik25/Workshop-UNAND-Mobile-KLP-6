@@ -1,16 +1,35 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'core/data/participant_models.dart';
+import 'core/monitoring/monitoring.dart';
+import 'core/push/push_service.dart';
+import 'core/storage/offline_cache.dart';
 import 'core/theme/app_theme.dart';
 import 'core/theme/glass.dart';
 import 'routing/app_router.dart';
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  runApp(
-    const ProviderScope(
-      child: WorkshopPesertaApp(),
-    ),
-  );
+  // Cache offline (Hive) & push notification (FCM, bila dikonfigurasi)
+  await OfflineCache.init();
+  await PushService.init();
+  // Push diketuk → buka layar terkait (sertifikat, Workshop Saya, presensi, detail kegiatan)
+  WidgetsBinding.instance.addPostFrameCallback((_) {
+    PushService.dengarkanKetukan((link) {
+      final route = AppNotification.routeFor(link);
+      if (route.startsWith('/attendance')) {
+        appRouter.push(route);
+      } else {
+        appRouter.go(route);
+      }
+    });
+  });
+  // Monitoring error (Sentry) bila SENTRY_DSN diisi; tanpa DSN langsung runApp
+  await Monitoring.jalankan(() async => runApp(
+        const ProviderScope(
+          child: WorkshopPesertaApp(),
+        ),
+      ));
 }
 
 class WorkshopPesertaApp extends StatelessWidget {
@@ -19,7 +38,7 @@ class WorkshopPesertaApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp.router(
-      title: 'SIM Workshop UNAND (Peserta)',
+      title: 'SERTA UNAND (Peserta)',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.lightTheme,
       routerConfig: appRouter,

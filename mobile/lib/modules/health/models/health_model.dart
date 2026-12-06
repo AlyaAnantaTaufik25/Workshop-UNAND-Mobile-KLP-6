@@ -46,7 +46,7 @@ class HealthData {
 
   factory HealthData.fromJson(Map<String, dynamic> json) {
     return HealthData(
-      app: json['app'] as String? ?? 'SIM Workshop UNAND API',
+      app: json['app'] as String? ?? 'SERTA UNAND API',
       version: json['version'] as String? ?? '1.0.0',
       status: json['status'] as String? ?? 'unknown',
       environment: json['environment'] as String? ?? 'development',

@@ -7,6 +7,7 @@ import '../../../core/theme/glass.dart';
 import '../../../core/utils/id_date.dart';
 import '../../../core/widgets/profile_avatar.dart';
 import '../../../core/widgets/workshop_widgets.dart';
+import '../widgets/catalog_filter.dart';
 import '../widgets/workshop_card.dart';
 import '../../../core/theme/motion.dart';
 
@@ -21,6 +22,12 @@ class WorkshopListScreen extends ConsumerStatefulWidget {
 class _WorkshopListScreenState extends ConsumerState<WorkshopListScreen> {
   final _search = TextEditingController();
   String _category = 'Semua';
+  CatalogFilter _filter = CatalogFilter.none;
+
+  Future<void> _openFilter(List<String> themes) async {
+    final next = await showCatalogFilterSheet(context, _filter, themes);
+    if (next != null && mounted) setState(() => _filter = next);
+  }
   @override
   void dispose() {
     _search.dispose();
@@ -67,13 +74,28 @@ class _WorkshopListScreenState extends ConsumerState<WorkshopListScreen> {
       ...{for (final w in state.workshops) w.kind}
     ];
     if (!categories.contains(_category)) _category = 'Semua';
+    // Kategori (tema) untuk lembar filter, diurutkan
+    final themes = {
+      for (final w in state.workshops)
+        if (w.theme.trim().isNotEmpty) w.theme.trim()
+    }.toList()
+      ..sort();
+    final today = DateTime.now();
     final results = state.workshops
         .where((w) =>
             (_category == 'Semua' || w.kind == _category) &&
+            _filter.matches(w, today) &&
             (w.title.toLowerCase().contains(query) ||
-                w.theme.toLowerCase().contains(query)))
+                w.theme.toLowerCase().contains(query) ||
+                w.speaker.toLowerCase().contains(query)))
         .toList();
-    final filtered = query.isNotEmpty || _category != 'Semua';
+    final filtered = query.isNotEmpty || _category != 'Semua' || _filter.isActive;
+    // Rekomendasi dari server, dicocokkan ke data katalog yang sudah dimuat
+    final recommended = [
+      for (final r in state.recommendations)
+        if (state.workshopById(r.workshopId) case final w?)
+          if (state.registrationFor(w.id) == null && w.canRegister) (w, r.reason)
+    ].take(3).toList();
     final highlight = _highlight(state.workshops);
     final store = ref.read(participantStoreProvider.notifier);
     final registrations = state.registrations.values;
@@ -81,7 +103,7 @@ class _WorkshopListScreenState extends ConsumerState<WorkshopListScreen> {
         .where(
             (r) => !r.isWaiting && r.workshop.phase != WorkshopPhase.finished)
         .length;
-    final waiting = registrations.where((r) => r.isWaiting).length;
+    final checkIn = registrations.where((r) => r.canCheckIn).length;
     // Kegiatan saya yang sedang berlangsung, atau yang akan datang paling dekat
     final mine = registrations
         .where(
@@ -161,9 +183,9 @@ class _WorkshopListScreenState extends ConsumerState<WorkshopListScreen> {
                               value: registered,
                               onTap: () => context.go('/registrations')),
                           StatTile(
-                              icon: Icons.hourglass_empty_rounded,
-                              label: 'Dalam waiting list',
-                              value: waiting,
+                              icon: Icons.fact_check_outlined,
+                              label: 'Presensi dibuka',
+                              value: checkIn,
                               onTap: () => context.go('/registrations')),
                           StatTile(
                               icon: Icons.check_circle_outline,
@@ -213,6 +235,41 @@ class _WorkshopListScreenState extends ConsumerState<WorkshopListScreen> {
                                                               _category == c ? AppColors.primary : const Color(0xC7FFFFFF)),
                                                       padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6))))
                                               .toList())),
+                                  const SizedBox(height: 10),
+                                  Row(children: [
+                                    OutlinedButton.icon(
+                                        onPressed: () => _openFilter(themes),
+                                        icon: const Icon(Icons.tune_rounded, size: 17),
+                                        label: Text(_filter.isActive
+                                            ? 'Filter (${_filter.activeCount})'
+                                            : 'Filter'),
+                                        style: OutlinedButton.styleFrom(
+                                            foregroundColor: _filter.isActive
+                                                ? AppColors.primary
+                                                : const Color(0xFF52605A),
+                                            side: BorderSide(
+                                                color: _filter.isActive
+                                                    ? AppColors.primary
+                                                    : const Color(0xFFDDE5E0)),
+                                            visualDensity: VisualDensity.compact)),
+                                    const SizedBox(width: 10),
+                                    Expanded(
+                                        child: Text(
+                                            _filter.isActive
+                                                ? _filter.summary
+                                                : 'Kategori, mode, tanggal, kuota',
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: const TextStyle(
+                                                fontSize: 11.5, color: AppColors.muted))),
+                                    if (_filter.isActive)
+                                      IconButton(
+                                          tooltip: 'Hapus filter',
+                                          visualDensity: VisualDensity.compact,
+                                          onPressed: () => setState(
+                                              () => _filter = CatalogFilter.none),
+                                          icon: const Icon(Icons.close, size: 18)),
+                                  ]),
                                 ])),
                         const SizedBox(height: 24),
                         if (state.error != null)
@@ -230,6 +287,26 @@ class _WorkshopListScreenState extends ConsumerState<WorkshopListScreen> {
                                   context.push('/workshops/${highlight.id}')),
                           const SizedBox(height: 26),
                         ],
+                        if (!filtered && recommended.isNotEmpty) ...[
+                          const SectionHeading('Rekomendasi untuk Anda',
+                              caption: 'Sesuai minat'),
+                          for (final (w, reason) in recommended)
+                            Padding(
+                                padding: const EdgeInsets.only(bottom: 12),
+                                child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      _ReasonChip(reason),
+                                      const SizedBox(height: 6),
+                                      WorkshopCard(
+                                          workshop: w,
+                                          compact: true,
+                                          registered: false,
+                                          onOpen: () =>
+                                              context.push('/workshops/${w.id}')),
+                                    ])),
+                          const SizedBox(height: 14),
+                        ],
                         SectionHeading(
                             filtered ? 'Hasil Pencarian' : 'Semua Kegiatan',
                             caption: '${results.length} kegiatan'),
@@ -244,6 +321,7 @@ class _WorkshopListScreenState extends ConsumerState<WorkshopListScreen> {
                                   onPressed: () => setState(() {
                                         _search.clear();
                                         _category = 'Semua';
+                                        _filter = CatalogFilter.none;
                                       }))),
                         ...results.indexed.map((e) => FadeSlideIn(
                             key: ValueKey('w-${e.$2.id}'),
@@ -259,6 +337,31 @@ class _WorkshopListScreenState extends ConsumerState<WorkshopListScreen> {
                       ])))),
     ]));
   }
+}
+
+/// Alasan rekomendasi (mis. "Anda pernah mengikuti kegiatan kategori Teknologi")
+class _ReasonChip extends StatelessWidget {
+  const _ReasonChip(this.text);
+  final String text;
+  @override
+  Widget build(BuildContext context) => Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      decoration: BoxDecoration(
+          color: const Color(0xFFFFFBEB),
+          border: Border.all(color: const Color(0xFFFDE68A)),
+          borderRadius: BorderRadius.circular(99)),
+      child: Row(mainAxisSize: MainAxisSize.min, children: [
+        const Icon(Icons.auto_awesome_rounded, size: 13, color: Color(0xFFB45309)),
+        const SizedBox(width: 5),
+        Flexible(
+            child: Text(text,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w600,
+                    color: Color(0xFF92400E)))),
+      ]));
 }
 
 /// Kartu sapaan hijau: nama, tanggal hari ini, dan kegiatan saya berikutnya

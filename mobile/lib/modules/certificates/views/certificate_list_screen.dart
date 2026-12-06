@@ -6,6 +6,8 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/glass.dart';
 import '../../../core/widgets/workshop_widgets.dart';
 import '../../../core/theme/motion.dart';
+import '../../../core/storage/offline_cache.dart';
+import '../../../core/widgets/konfeti.dart';
 
 class CertificateListScreen extends ConsumerWidget {
   const CertificateListScreen({super.key});
@@ -22,7 +24,11 @@ class CertificateListScreen extends ConsumerWidget {
             !r.workshop.cancelled &&
             state.certificateFor(r.workshopId) == null)
         .toList();
-    return Scaffold(
+    return RayakanSekali(
+        namespace: 'sertifikat',
+        kunci: [for (final c in available) c.code],
+        aktif: state.loaded,
+        child: Scaffold(
         appBar: AppBar(title: const PageTitle('Sertifikat'), actions: [
           IconButton(
               tooltip: 'Verifikasi sertifikat',
@@ -78,7 +84,7 @@ class CertificateListScreen extends ConsumerWidget {
                         available: false)),
                     const SizedBox(height: 12),
                   ],
-                ])));
+                ]))));
   }
 
   Widget _card(BuildContext context,
@@ -293,6 +299,24 @@ class _CertificateDetailScreenState
                           ? 'Anda tidak terdaftar pada kegiatan ini.'
                           : 'Sertifikat terbit setelah kehadiran Anda sah dan penandatanganan selesai.',
                   icon: Icons.verified_outlined),
+              if (certificate != null)
+                ValueListenableBuilder<Set<String>>(
+                    valueListenable: OfflineCache.pdfTersimpan,
+                    builder: (_, tersimpan, __) => tersimpan
+                            .contains(certificate.code)
+                        ? const Padding(
+                            padding: EdgeInsets.only(top: 10),
+                            child: Row(children: [
+                              Icon(Icons.offline_pin_rounded,
+                                  size: 16, color: AppColors.green),
+                              SizedBox(width: 6),
+                              Expanded(
+                                  child: Text(
+                                      'Tersimpan di perangkat — tetap bisa dibuka tanpa internet',
+                                      style: TextStyle(
+                                          fontSize: 11, color: AppColors.muted))),
+                            ]))
+                        : const SizedBox.shrink()),
               const SizedBox(height: 12),
               AppButton(
                   _downloading ? 'Mengunduh...' : 'Unduh Sertifikat PDF',

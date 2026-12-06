@@ -10,6 +10,27 @@ class Env {
     defaultValue: 'http://10.0.2.2:5000/api/v1',
   );
 
+  /// Push notification (Firebase Cloud Messaging). Kosong = push nonaktif,
+  /// aplikasi tetap berjalan normal (notifikasi lonceng + real-time saat dibuka).
+  /// Nilai dari Firebase Console → Project settings → aplikasi Android.
+  static const String firebaseApiKey =
+      String.fromEnvironment('FIREBASE_API_KEY');
+  static const String firebaseAppId = String.fromEnvironment('FIREBASE_APP_ID');
+  static const String firebaseSenderId =
+      String.fromEnvironment('FIREBASE_SENDER_ID');
+  static const String firebaseProjectId =
+      String.fromEnvironment('FIREBASE_PROJECT_ID');
+  static bool get pushConfigured =>
+      firebaseApiKey.isNotEmpty &&
+      firebaseAppId.isNotEmpty &&
+      firebaseSenderId.isNotEmpty &&
+      firebaseProjectId.isNotEmpty;
+
+  /// Monitoring error (Sentry). Kosong = nonaktif.
+  static const String sentryDsn = String.fromEnvironment('SENTRY_DSN');
+  static const String sentryEnvironment =
+      String.fromEnvironment('SENTRY_ENVIRONMENT');
+
   /// Timeout jaringan dalam milidetik
   static const int connectTimeout = 15000;
   static const int receiveTimeout = 30000;

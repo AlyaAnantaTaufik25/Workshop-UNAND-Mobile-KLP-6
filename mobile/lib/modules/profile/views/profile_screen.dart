@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import '../../../core/data/participant_models.dart';
 import '../../../core/data/participant_store.dart';
 import '../../../core/widgets/profile_avatar.dart';
 import '../providers/profile_photo_provider.dart';
@@ -133,7 +132,7 @@ class ProfileScreen extends ConsumerWidget {
                       icon: const Icon(Icons.logout_rounded, size: 18),
                       label: const Text('Keluar'))),
               const SizedBox(height: 26),
-              const Text('Workshop UNAND · Versi 1.0',
+              const Text('SERTA UNAND · Versi 1.0',
                   style: TextStyle(fontSize: 11, color: AppColors.muted)),
               TextButton(
                   onPressed: () => context.push('/health'),

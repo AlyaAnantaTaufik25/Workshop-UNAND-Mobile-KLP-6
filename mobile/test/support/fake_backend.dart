@@ -310,6 +310,20 @@ class FakeBackend implements HttpClientAdapter {
         return ok(null);
       case ('GET', '/workshops'):
         return ok(workshops.map(_withRegistration).toList());
+      // Rekomendasi: kegiatan terbuka yang belum didaftari (alasan seperti server)
+      case ('GET', '/workshops/rekomendasi'):
+        return ok({
+          'dasar': {'jenisPeserta': user['jenis'], 'kategori': <String>[]},
+          'items': [
+            for (final w in workshops)
+              if (w['registrationState'] == 'open' && registrations[w['slug']] == null)
+                {...w, 'alasanRekomendasi': 'Sesuai untuk ${user['jenis']}'}
+          ].take(3).toList(),
+        });
+      case ('POST', '/notifications/devices'):
+        return ok({'pushAktif': false});
+      case ('DELETE', '/notifications/devices'):
+        return ok(null);
       case ('POST', '/registrations'):
         final w = _findWorkshop(body['workshopId']);
         if (w == null) return fail(404, 'Kegiatan tidak ditemukan');

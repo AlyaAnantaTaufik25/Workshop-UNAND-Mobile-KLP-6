@@ -9,12 +9,28 @@ class RegistrationApiService {
 
   RegistrationApiService(this._dio);
 
-  /// POST /registrations — mendaftar (otomatis masuk waiting list bila kuota
-  /// penuh). Mengembalikan detail kegiatan terbaru beserta pendaftaran saya.
-  Future<WorkshopWithRegistration> registerToWorkshop(String workshopId) =>
+  /// POST /registrations — mendaftar (ditolak 422 bila kuota penuh). Mengembalikan detail kegiatan terbaru beserta pendaftaran saya.
+  /// [answers] = jawaban form pendaftaran kustom `{questionId: nilai}`
+  /// (berkas: `{dataUrl, nama}`).
+  Future<WorkshopWithRegistration> registerToWorkshop(String workshopId,
+          {Map<String, dynamic>? answers}) =>
       apiCall(
-        () => _dio
-            .post(ApiEndpoints.registrations, data: {'workshopId': workshopId}),
+        () => _dio.post(ApiEndpoints.registrations,
+            data: {
+              'workshopId': workshopId,
+              if (answers != null && answers.isNotEmpty) 'jawaban': answers,
+            },
+            options: Options(receiveTimeout: const Duration(minutes: 2))),
+        WorkshopWithRegistration.fromJson,
+      );
+
+  /// PUT /registrations/:id/jawaban — melengkapi/mengubah jawaban form
+  Future<WorkshopWithRegistration> updateAnswers(
+          int registrationId, Map<String, dynamic> answers) =>
+      apiCall(
+        () => _dio.put(ApiEndpoints.registrationAnswers(registrationId),
+            data: {'jawaban': answers},
+            options: Options(receiveTimeout: const Duration(minutes: 2))),
         WorkshopWithRegistration.fromJson,
       );
 

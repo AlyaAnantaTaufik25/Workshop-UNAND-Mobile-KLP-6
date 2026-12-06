@@ -10,7 +10,7 @@ import '../utils/id_date.dart';
 
 enum WorkshopPhase { upcoming, ongoing, finished }
 
-enum WorkshopStatus { open, waitlist, full, notOpen, closed }
+enum WorkshopStatus { open, full, notOpen, closed }
 
 enum AttendanceStatus {
   pending('Belum Presensi'),
@@ -115,7 +115,27 @@ class Workshop {
       this.proofAfterEvent = false,
       this.proofDeadline,
       this.attendanceClosesAt,
+      this.startDate,
+      this.endDate,
+      this.sessions = const [],
+      this.registrationForm = const [],
+      this.allowGroup = true,
+      this.ignoreLocation = false,
       required this.days});
+
+  /// Pertanyaan tambahan form pendaftaran (dibuat Humas/Mitra per kegiatan)
+  final List<RegistrationQuestion> registrationForm;
+
+  /// Kegiatan menerima pendaftaran rombongan
+  final bool allowGroup;
+
+  /// Mode uji (diatur Humas): presensi tidak memeriksa radius lokasi
+  final bool ignoreLocation;
+
+  /// Jadwal per sesi (1 sesi per hari) — jam & judul dapat berbeda tiap sesi
+  final List<WorkshopSession> sessions;
+
+  bool get isMultiSession => sessions.length > 1;
 
   /// Slug kegiatan — dipakai sebagai id di aplikasi dan diterima backend
   /// pada seluruh endpoint (`:id` boleh berupa id angka atau slug).
@@ -159,15 +179,22 @@ class Workshop {
   /// (backend: `buktiOnline.batas` saat absensi dibuka).
   final DateTime? attendanceClosesAt;
 
+  /// Tanggal mulai & selesai kegiatan (untuk filter tanggal di katalog)
+  final DateTime? startDate, endDate;
+
+  bool get isOnline => delivery == WorkshopDelivery.online;
+
+  /// Kuota masih tersisa (atau tidak terbatas)
+  bool get hasSeats => capacity == null || (remaining ?? 0) > 0;
+
   bool get attendanceOpen =>
       days.any((day) => day.window == AttendanceWindow.open);
-  bool get canRegister =>
-      status == WorkshopStatus.open || status == WorkshopStatus.waitlist;
-  bool get hasGeofence => latitude != null && longitude != null;
+  bool get canRegister => status == WorkshopStatus.open;
+  bool get hasGeofence =>
+      latitude != null && longitude != null && !ignoreLocation;
 
   String get registrationLabel => switch (status) {
         WorkshopStatus.open => 'Pendaftaran Terbuka',
-        WorkshopStatus.waitlist => 'Kuota Penuh · Waiting List',
         WorkshopStatus.full => 'Kuota Penuh',
         WorkshopStatus.notOpen => 'Pendaftaran Belum Dibuka',
         WorkshopStatus.closed =>
@@ -201,9 +228,7 @@ class Workshop {
     } else if (registrationState == 'not-open') {
       status = WorkshopStatus.notOpen;
     } else if (capacity != null && (remaining ?? 0) <= 0) {
-      status = json['waitingListEnabled'] == true
-          ? WorkshopStatus.waitlist
-          : WorkshopStatus.full;
+      status = WorkshopStatus.full;
     } else {
       status = WorkshopStatus.open;
     }
@@ -312,8 +337,143 @@ class Workshop {
       proofAfterEvent: proofAfterEvent,
       proofDeadline: proofDeadline,
       attendanceClosesAt: attendanceClosesAt,
+      startDate: start,
+      endDate: end,
+      sessions: [
+        for (final s in jsonList(json['jadwalSesi']))
+          WorkshopSession.fromJson(jsonMap(s))
+      ],
+      registrationForm: [
+        for (final q in jsonList(json['formPendaftaran']))
+          RegistrationQuestion.fromJson(jsonMap(q))
+      ].where((q) => q.id.isNotEmpty).toList(growable: false),
+      allowGroup: json['izinkanRombongan'] != false,
+      ignoreLocation: json['abaikanLokasi'] == true,
       days: days,
     );
+  }
+}
+
+/// Pertanyaan form pendaftaran kustom (`formPendaftaran[]` dari backend)
+class RegistrationQuestion {
+  const RegistrationQuestion(
+      {required this.id,
+      required this.label,
+      required this.type,
+      this.required = false,
+      this.hint,
+      this.options = const [],
+      this.accept = const ['pdf', 'jpg', 'png']});
+
+  final String id, label;
+
+  /// teks | paragraf | pilihan | centang | ya-tidak | angka | berkas
+  final String type;
+  final bool required;
+  final String? hint;
+  final List<String> options;
+
+  /// Jenis berkas diterima (pdf/jpg/png) untuk tipe `berkas`
+  final List<String> accept;
+
+  bool get isFile => type == 'berkas';
+
+  factory RegistrationQuestion.fromJson(Map<String, dynamic> json) =>
+      RegistrationQuestion(
+        id: jsonString(json['id']),
+        label: jsonString(json['label']),
+        type: jsonString(json['tipe'], 'teks'),
+        required: json['wajib'] == true,
+        hint: jsonStringOrNull(json['petunjuk']),
+        options: [for (final o in jsonList(json['opsi'])) o.toString()],
+        accept: jsonList(json['terima']).isEmpty
+            ? const ['pdf', 'jpg', 'png']
+            : [for (final t in jsonList(json['terima'])) t.toString()],
+      );
+}
+
+/// Jawaban tersimpan (`jawaban[]` pada pendaftaran saya)
+class RegistrationAnswer {
+  const RegistrationAnswer(this.questionId, {this.value, this.fileName});
+  final String questionId;
+  final String? value, fileName;
+
+  factory RegistrationAnswer.fromJson(Map<String, dynamic> json) =>
+      RegistrationAnswer(jsonString(json['questionId']),
+          value: jsonStringOrNull(json['jawaban']),
+          fileName: jsonStringOrNull(jsonMap(json['berkas'])['nama']));
+}
+
+/// Berkas yang dipilih peserta untuk pertanyaan bertipe `berkas`
+class AnswerFile {
+  AnswerFile({required this.name, required Uint8List bytes})
+      : bytes = bytes.asUnmodifiableView();
+  final String name;
+  final Uint8List bytes;
+
+  String get mimeType {
+    final n = name.toLowerCase();
+    if (n.endsWith('.pdf')) return 'application/pdf';
+    if (n.endsWith('.png')) return 'image/png';
+    return 'image/jpeg';
+  }
+}
+
+/// Satu sesi kegiatan (`jadwalSesi[]` dari backend)
+
+class WorkshopSession {
+  const WorkshopSession(
+      {required this.number,
+      required this.date,
+      this.start,
+      this.end,
+      this.title = ''});
+  final int number;
+  final String date;
+  final String? start, end;
+  final String title;
+
+  factory WorkshopSession.fromJson(Map<String, dynamic> json) =>
+      WorkshopSession(
+          number: jsonInt(json['ke']) ?? 1,
+          date: jsonString(json['tanggal']),
+          start: jsonStringOrNull(json['mulai']),
+          end: jsonStringOrNull(json['selesai']),
+          title: jsonString(json['judul']));
+
+  String get timeLabel => '${start ?? '—'}–${end ?? '—'} WIB';
+
+  /// `Senin, 18 Mei 2026`
+  String get dateLabel {
+    final d = IdDate.parse(date);
+    return d == null ? date : IdDate.long(d);
+  }
+}
+
+/// Progres kehadiran menuju syarat sertifikat (`kehadiran` dari backend)
+
+class AttendanceProgress {
+  const AttendanceProgress(
+      {required this.totalSessions,
+      required this.attendedSessions,
+      required this.minSessions,
+      required this.eligible});
+  final int totalSessions, attendedSessions, minSessions;
+  final bool eligible;
+
+  int get missing => (minSessions - attendedSessions).clamp(0, totalSessions);
+
+  /// Hanya relevan untuk kegiatan multi-sesi
+  bool get relevant => totalSessions > 1;
+
+  static AttendanceProgress? fromJson(Object? raw) {
+    if (raw is! Map) return null;
+    final json = jsonMap(raw);
+    return AttendanceProgress(
+        totalSessions: jsonInt(json['totalSesi']) ?? 1,
+        attendedSessions: jsonInt(json['hadirSesi']) ?? 0,
+        minSessions: jsonInt(json['minSesi']) ?? 1,
+        eligible: json['memenuhi'] == true);
   }
 }
 
@@ -326,7 +486,25 @@ class Registration {
       required this.id,
       this.status = RegistrationStatus.registered,
       this.queue,
+      this.progress,
+      this.formIncomplete = false,
+      this.answers = const [],
+      this.groupName,
+      this.groupLeader,
+      this.isGroupLeader = false,
       this.dailyAttendance = const {}});
+
+  /// Ada pertanyaan wajib form pendaftaran yang belum dijawab
+  /// (mis. anggota yang didaftarkan ketua rombongan)
+  final bool formIncomplete;
+  final List<RegistrationAnswer> answers;
+
+  /// Rombongan (pendaftaran kelompok) — null bila mendaftar sendiri
+  final String? groupName, groupLeader;
+  final bool isGroupLeader;
+
+  /// Kehadiran x/y sesi & syarat sertifikat
+  final AttendanceProgress? progress;
 
   final Workshop workshop;
   final int id;
@@ -357,6 +535,15 @@ class Registration {
         _ => RegistrationStatus.registered,
       },
       queue: jsonInt(json['queue']),
+      progress: AttendanceProgress.fromJson(json['kehadiran']),
+      formIncomplete: json['formBelumLengkap'] == true,
+      answers: [
+        for (final a in jsonList(json['jawaban']))
+          RegistrationAnswer.fromJson(jsonMap(a))
+      ],
+      groupName: jsonStringOrNull(jsonMap(json['rombongan'])['nama']),
+      groupLeader: jsonStringOrNull(jsonMap(json['rombongan'])['ketua']),
+      isGroupLeader: jsonMap(json['rombongan'])['sayaKetua'] == true,
       dailyAttendance: Map.unmodifiable(daily),
     );
   }
@@ -411,7 +598,7 @@ class Registration {
         : attendance.label;
   }
 
-  /// Peserta terdaftar (bukan waiting list) dan ada hari yang sedang dibuka
+  /// Peserta terdaftar dan ada hari yang sedang dibuka
   /// yang belum memiliki presensi sah/menunggu.
   bool get canCheckIn =>
       (status == RegistrationStatus.registered ||
@@ -422,8 +609,7 @@ class Registration {
           attendanceFor(day).status.canSubmit);
 
   bool get canCancel =>
-      (status == RegistrationStatus.registered ||
-          status == RegistrationStatus.waiting) &&
+      status == RegistrationStatus.registered &&
       workshop.phase == WorkshopPhase.upcoming;
 }
 
@@ -501,8 +687,14 @@ class AppNotification {
 
   /// Rute aplikasi mobile untuk tautan notifikasi (tautan backend berbentuk
   /// rute portal web, mis. `/peserta/workshop-saya`).
-  String get route {
+  String get route => routeFor(link);
+
+  /// Rute aplikasi untuk tautan notifikasi web (dipakai juga saat push notification diketuk)
+  static String routeFor(String? link) {
     final value = link ?? '';
+    // Sertifikat tertentu (`/peserta/sertifikat/cert-<workshopId>-<userId>`) → detail sertifikat itu
+    final sert = RegExp(r'/peserta/sertifikat/cert-(\d+)-').firstMatch(value);
+    if (sert != null) return '/certificates/${sert.group(1)}';
     if (value.contains('sertifikat')) return '/certificates';
     // "Absensi sudah dibuka" / "Isi absensi kegiatan": langsung ke layar presensi kegiatan itu
     final presensi =
@@ -586,7 +778,12 @@ class CertificateVerification {
         authenticityCode: jsonString(json['kodeKeaslian']),
         signers: jsonList(json['penandatangan'])
             .map(jsonMap)
-            .map((s) => '${jsonString(s['nama'])} — ${jsonString(s['peran'])}')
+            .map((s) => [
+                  '${jsonString(s['nama'])} — ${jsonString(s['peran'])}',
+                  // TTD Rektor yang dibubuhkan Sekretariat atas mandat Rektor
+                  if (jsonString(s['diwakilkan']).isNotEmpty)
+                    '(${jsonString(s['diwakilkan'])})',
+                ].join(' '))
             .toList(),
       );
 }

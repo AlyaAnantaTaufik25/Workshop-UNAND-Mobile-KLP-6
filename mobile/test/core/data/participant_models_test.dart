@@ -107,13 +107,13 @@ void main() {
     expect(notOpen.days.single.window, AttendanceWindow.notOpen);
   });
 
-  test('status pendaftaran: buka, waiting list, penuh, belum dibuka, selesai',
+  test('status pendaftaran: buka, penuh, belum dibuka, selesai',
       () {
     WorkshopStatus status(Map<String, dynamic> c) =>
         Workshop.fromJson(_with({'status': 'publik', ...c})).status;
     expect(status({'registrationState': 'open'}), WorkshopStatus.open);
     expect(status({'registrationState': 'open', 'remaining': 0}),
-        WorkshopStatus.waitlist);
+        WorkshopStatus.full);
     expect(
         status({
           'registrationState': 'open',
@@ -217,6 +217,12 @@ void main() {
           'link': '/peserta/workshop-saya?presensi=seminar-ai'
         }).route,
         '/attendance?workshop=seminar-ai');
+    // Notifikasi sertifikat terbit → langsung ke detail sertifikat kegiatan itu
+    expect(
+        AppNotification.routeFor('/peserta/sertifikat/cert-12-34'),
+        '/certificates/12');
+    expect(AppNotification.routeFor('/peserta/workshop/seminar-ai'),
+        '/workshops/seminar-ai');
   });
 
   test('profil: jenis peserta dari backend', () {

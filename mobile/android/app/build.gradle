@@ -20,7 +20,8 @@ android {
 
     defaultConfig {
         applicationId = "id.ac.unand.workshop_peserta"
-        minSdk = 21
+        // Firebase Cloud Messaging (push notification) membutuhkan Android 6.0+
+        minSdk = 23
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName

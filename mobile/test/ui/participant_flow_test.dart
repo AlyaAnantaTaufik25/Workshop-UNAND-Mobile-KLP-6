@@ -76,6 +76,37 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('beranda: rekomendasi tampil & filter mode/kuota menyaring katalog',
+      (tester) async {
+    final app = await startApp(tester, signIn: true);
+    expect(app.backend.requests, contains('GET /workshops/rekomendasi'));
+    final heading = find.text('Rekomendasi untuk Anda');
+    await tester.scrollUntilVisible(heading, 200, scrollable: find.byType(Scrollable).first);
+    expect(heading, findsOneWidget);
+    expect(find.text('Sesuai untuk Mahasiswa'), findsWidgets);
+
+    // Filter: hanya kegiatan online → rekomendasi disembunyikan, jumlah menyusut
+    final tombol = find.widgetWithText(OutlinedButton, 'Filter');
+    await tester.scrollUntilVisible(tombol, -200, scrollable: find.byType(Scrollable).first);
+    await tester.tap(tombol);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Online (daring)'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Terapkan'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Terapkan'));
+    await tester.pumpAndSettle();
+    expect(find.text('Filter kegiatan'), findsNothing, reason: 'lembar filter tertutup');
+    expect(find.text('Filter (1)'), findsOneWidget);
+    expect(find.text('Rekomendasi untuk Anda'), findsNothing);
+    final online = app.state.workshops.where((w) => w.isOnline).length;
+    expect(find.text('$online kegiatan'), findsOneWidget);
+    await tester.tap(find.byTooltip('Hapus filter'));
+    await tester.pumpAndSettle();
+    expect(find.text('Filter'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('pendaftaran dapat dibatalkan dari Kegiatan Saya', (tester) async {
     final app = await startApp(tester, signIn: true);
     await tester.runAsync(() => app.store.registerWorkshop('data-science'));

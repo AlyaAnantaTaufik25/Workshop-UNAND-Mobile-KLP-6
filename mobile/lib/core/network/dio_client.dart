@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import '../config/env.dart';
 import '../storage/session_storage.dart';
+import '../storage/offline_cache.dart';
 import 'auth_interceptor.dart';
 
 /// Provider klien Dio terpusat
@@ -31,6 +32,9 @@ class DioClient {
         onSessionExpired: onSessionExpired,
       ),
     );
+
+    // Sinyal buruk → data terakhir (katalog, Workshop Saya, sertifikat) dari cache perangkat
+    dio.interceptors.add(OfflineCacheInterceptor());
 
     // Logging interceptor HANYA aktif saat mode debug
     if (kDebugMode) {

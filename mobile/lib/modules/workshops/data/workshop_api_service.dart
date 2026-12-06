@@ -18,6 +18,20 @@ class WorkshopWithRegistration {
   }
 }
 
+/// Rekomendasi kegiatan untuk peserta (dari `/workshops/rekomendasi`)
+class WorkshopRecommendation {
+  const WorkshopRecommendation(this.workshopId, this.reason);
+  final String workshopId;
+  final String reason;
+
+  factory WorkshopRecommendation.fromJson(Map<String, dynamic> json) =>
+      WorkshopRecommendation(
+          jsonString(json['slug']).isNotEmpty
+              ? jsonString(json['slug'])
+              : jsonString(json['id']),
+          jsonString(json['alasanRekomendasi'], 'Pendaftaran masih dibuka'));
+}
+
 /// Service API Katalog Kegiatan Workshop
 class WorkshopApiService {
   final Dio _dio;
@@ -33,6 +47,17 @@ class WorkshopApiService {
             }),
         (data) =>
             jsonList(data).map(WorkshopWithRegistration.fromJson).toList(),
+      );
+
+  /// GET /workshops/rekomendasi — kegiatan yang cocok dengan kategori yang pernah
+  /// diikuti & jenis peserta (slug + alasan)
+  Future<List<WorkshopRecommendation>> getRecommendations({int limit = 5}) =>
+      apiCall(
+        () => _dio.get(ApiEndpoints.workshopRecommendations,
+            queryParameters: {'limit': limit}),
+        (data) => jsonList(jsonMap(data)['items'])
+            .map((e) => WorkshopRecommendation.fromJson(jsonMap(e)))
+            .toList(),
       );
 
   /// GET /workshops/:idOrSlug
