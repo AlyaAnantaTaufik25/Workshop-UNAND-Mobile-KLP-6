@@ -61,6 +61,14 @@ class AuthApiService {
               data: {'oldPassword': oldPassword, 'newPassword': newPassword}),
           (_) {});
 
+  /// Lupa kata sandi: kirim permintaan reset ke Humas (POST /auth/password-reset-request).
+  /// Server selalu membalas pesan yang sama agar keberadaan akun tidak bocor.
+  Future<String> requestPasswordReset(String nim) => apiCall(
+        () => _dio.post(ApiEndpoints.authPasswordResetRequest,
+            data: {'email': nim.trim()}),
+        (data) => jsonString(jsonMap(data)['pesan']),
+      );
+
   /// Logout sesi (dicatat di audit log server)
   Future<void> logout() =>
       apiCall(() => _dio.post(ApiEndpoints.authLogout), (_) {});

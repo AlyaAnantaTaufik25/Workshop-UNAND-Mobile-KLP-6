@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'core/config/server_config.dart';
 import 'core/data/participant_models.dart';
 import 'core/monitoring/monitoring.dart';
 import 'core/push/push_service.dart';
@@ -12,6 +13,8 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   // Cache offline (Hive) & push notification (FCM, bila dikonfigurasi)
   await OfflineCache.init();
+  // Alamat server yang diatur di aplikasi (bila ada)
+  await ServerConfig.muat();
   await PushService.init();
   // Push diketuk → buka layar terkait (sertifikat, Workshop Saya, presensi, detail kegiatan)
   WidgetsBinding.instance.addPostFrameCallback((_) {

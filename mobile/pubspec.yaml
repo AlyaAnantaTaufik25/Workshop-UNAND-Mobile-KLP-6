@@ -1,5 +1,5 @@
-name: workshop_peserta
-description: "SERTA — aplikasi peserta Sistem E-Registrasi & Tanda tangan Andalas"
+﻿name: workshop_peserta
+description: "SERTA â€” aplikasi peserta Sistem E-Registrasi & Tanda tangan Andalas"
 publish_to: "none"
 version: 1.0.0+1
 
@@ -26,14 +26,14 @@ dependencies:
   json_annotation: ^4.9.0
 
   # Secure Storage
-  flutter_secure_storage: ^9.2.2
+  flutter_secure_storage: ^10.0.0
 
   # Screenshot evidence for online attendance (web and mobile)
   file_selector: ^1.1.0
 
   # Presensi offline: pindai QR panitia & lokasi GPS (geofence)
   mobile_scanner: ^7.0.0
-  geolocator: ^14.0.0
+  geolocator: ^14.2.0
 
   # Unduh & buka sertifikat PDF
   path_provider: ^2.1.5

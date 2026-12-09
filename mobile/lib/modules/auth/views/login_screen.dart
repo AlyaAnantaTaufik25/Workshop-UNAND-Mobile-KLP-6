@@ -1,11 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:dio/dio.dart';
 import 'package:go_router/go_router.dart';
+import '../../../core/config/env.dart';
+import '../../../core/config/server_config.dart';
+import '../../../core/constants/api_endpoints.dart';
 import '../../../core/data/participant_store.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/workshop_widgets.dart';
 import '../../../routing/app_router.dart';
+import '../providers/auth_provider.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
@@ -83,20 +88,32 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   colorFilter:
                       ColorFilter.mode(Color(0xB30A2E1A), BlendMode.srcOver)),
             ),
-            child: const Column(
+            child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  UnandBrand(onDark: true),
-                  SizedBox(height: 34),
-                  Text('Selamat Datang',
+                  Row(children: [
+                    const Expanded(
+                        child: Align(
+                            alignment: Alignment.centerLeft,
+                            child: UnandBrand(onDark: true))),
+                    IconButton(
+                        tooltip: 'Alamat server',
+                        color: Colors.white,
+                        icon: const Icon(Icons.dns_outlined, size: 20),
+                        onPressed: () => showDialog<void>(
+                            context: context,
+                            builder: (_) => const _ServerDialog())),
+                  ]),
+                  const SizedBox(height: 34),
+                  const Text('Selamat Datang',
                       style: TextStyle(
                           fontSize: 30,
                           height: 1.2,
                           fontWeight: FontWeight.w800,
                           letterSpacing: -.6,
                           color: Colors.white)),
-                  SizedBox(height: 6),
-                  Text('Belajar, berkembang, bersertifikat.',
+                  const SizedBox(height: 6),
+                  const Text('Belajar, berkembang, bersertifikat.',
                       style: TextStyle(fontSize: 15, color: Color(0xFFDCF1E3))),
                 ]),
           ),
@@ -136,12 +153,16 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       key: _form,
                       child: Column(children: [
                         LabeledField(
-                            label: 'Email',
+                            label: 'NIM',
                             controller: _email,
-                            hint: 'nama@email.com',
-                            icon: Icons.mail_outline_rounded,
-                            keyboardType: TextInputType.emailAddress,
-                            validator: validateEmail),
+                            hint: 'mis. 2311522008',
+                            icon: Icons.badge_outlined,
+                            keyboardType: TextInputType.number,
+                            inputFormatters: [
+                              FilteringTextInputFormatter.digitsOnly,
+                              LengthLimitingTextInputFormatter(10),
+                            ],
+                            validator: validateNim),
                         const SizedBox(height: 16),
                         LabeledField(
                             label: 'Kata Sandi',
@@ -165,7 +186,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         Align(
                             alignment: Alignment.centerRight,
                             child: TextButton(
-                                onPressed: () => _forgotPassword(context),
+                                onPressed: () => showDialog<void>(
+                                    context: context,
+                                    builder: (_) => _LupaSandiDialog(
+                                        nimAwal: _email.text,
+                                        kirim: (nim) => ref
+                                            .read(authApiServiceProvider)
+                                            .requestPasswordReset(nim))),
                                 child: const Text('Lupa kata sandi?'))),
                         const SizedBox(height: 4),
                         AppButton(_busy ? 'Memproses...' : 'Masuk',
@@ -173,71 +200,215 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       ])),
                 ]),
               )),
-          const SafeArea(
+          SafeArea(
               top: false,
               child: Padding(
-                  padding: EdgeInsets.only(bottom: 20),
-                  child: Text('© Universitas Andalas',
-                      style:
-                          TextStyle(color: AppColors.muted, fontSize: 11)))),
+                  padding: const EdgeInsets.only(bottom: 20),
+                  child: ValueListenableBuilder<String?>(
+                      valueListenable: ServerConfig.override,
+                      builder: (_, server, __) => Column(children: [
+                            const Text('© Universitas Andalas',
+                                style: TextStyle(
+                                    color: AppColors.muted, fontSize: 11)),
+                            if (server != null)
+                              Text('Server: ${Uri.parse(server).host}',
+                                  style: const TextStyle(
+                                      color: AppColors.muted, fontSize: 10)),
+                          ])))),
         ])),
       );
 }
 
-/// Kontak Humas untuk reset kata sandi
-const _humasEmail = 'humas@unand.ac.id';
-const _humasPhone = '0751 71181';
-
-Future<void> _forgotPassword(BuildContext context) => showDialog<void>(
-    context: context,
-    builder: (ctx) => AlertDialog(
-          icon: const Icon(Icons.support_agent_outlined,
-              color: AppColors.primary, size: 30),
-          title: const Text('Lupa kata sandi?',
-              style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
-          content: const Column(mainAxisSize: MainAxisSize.min, children: [
-            Text(
-                'Hubungi Humas UNAND untuk mereset kata sandi. Setelah direset, masuk dengan kata sandi bawaan dari Humas lalu buat kata sandi baru.',
-                textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 13, height: 1.5)),
-            SizedBox(height: 16),
-            _ContactRow(icon: Icons.mail_outline_rounded, value: _humasEmail),
-            SizedBox(height: 8),
-            _ContactRow(icon: Icons.phone_outlined, value: _humasPhone),
-          ]),
-          actions: [
-            TextButton(
-                onPressed: () => Navigator.pop(ctx), child: const Text('Tutup')),
-          ],
-        ));
-
-class _ContactRow extends StatelessWidget {
-  const _ContactRow({required this.icon, required this.value});
-  final IconData icon;
-  final String value;
+/// Lupa kata sandi: kirim permintaan reset ke Humas (sama seperti di web).
+/// Humas mendapat notifikasi, mereset kata sandi, lalu peserta masuk dengan
+/// kata sandi bawaan dan diminta membuat kata sandi baru.
+class _LupaSandiDialog extends StatefulWidget {
+  const _LupaSandiDialog({required this.nimAwal, required this.kirim});
+  final String nimAwal;
+  final Future<String> Function(String nim) kirim;
   @override
-  Widget build(BuildContext context) => Container(
-      padding: const EdgeInsets.fromLTRB(12, 4, 4, 4),
-      decoration: BoxDecoration(
-          color: AppColors.paleGreen,
-          borderRadius: BorderRadius.circular(AppTheme.radius)),
-      child: Row(children: [
-        Icon(icon, size: 18, color: AppColors.primary),
-        const SizedBox(width: 10),
-        Expanded(
-            child: Text(value,
-                style: const TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.primary))),
-        IconButton(
-            tooltip: 'Salin',
-            icon: const Icon(Icons.copy_rounded, size: 17),
+  State<_LupaSandiDialog> createState() => _LupaSandiDialogState();
+}
+
+class _LupaSandiDialogState extends State<_LupaSandiDialog> {
+  final _form = GlobalKey<FormState>();
+  late final _nim = TextEditingController(text: widget.nimAwal);
+  bool _busy = false;
+  String? _pesan;
+  String? _error;
+
+  @override
+  void dispose() {
+    _nim.dispose();
+    super.dispose();
+  }
+
+  Future<void> _kirim() async {
+    if (_busy || !_form.currentState!.validate()) return;
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      final pesan = await widget.kirim(_nim.text);
+      if (mounted) setState(() => _pesan = pesan.isEmpty ? 'Permintaan terkirim ke Humas UNAND.' : pesan);
+    } catch (e) {
+      if (mounted) setState(() => _error = errorMessage(e));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+        icon: Icon(
+            _pesan == null
+                ? Icons.lock_reset_rounded
+                : Icons.mark_email_read_outlined,
             color: AppColors.primary,
-            onPressed: () {
-              Clipboard.setData(ClipboardData(text: value));
-              ScaffoldMessenger.of(context)
-                  .showSnackBar(SnackBar(content: Text('$value disalin')));
-            }),
-      ]));
+            size: 30),
+        title: Text(_pesan == null ? 'Lupa kata sandi?' : 'Permintaan terkirim',
+            style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
+        content: _pesan != null
+            ? Text(_pesan!,
+                textAlign: TextAlign.center,
+                style: const TextStyle(fontSize: 13, height: 1.5))
+            : Form(
+                key: _form,
+                child: Column(mainAxisSize: MainAxisSize.min, children: [
+                  const Text(
+                      'Masukkan NIM Anda. Permintaan reset dikirim ke Humas UNAND; setelah direset, masuk dengan kata sandi bawaan dari Humas lalu buat kata sandi baru.',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(fontSize: 13, height: 1.5)),
+                  const SizedBox(height: 16),
+                  if (_error != null) ...[
+                    InfoNote(_error!, warning: true),
+                    const SizedBox(height: 12),
+                  ],
+                  LabeledField(
+                      label: 'NIM',
+                      controller: _nim,
+                      hint: 'mis. 2311522008',
+                      icon: Icons.badge_outlined,
+                      keyboardType: TextInputType.number,
+                      inputFormatters: [
+                        FilteringTextInputFormatter.digitsOnly,
+                        LengthLimitingTextInputFormatter(10),
+                      ],
+                      validator: validateNim,
+                      onSubmitted: (_) => _kirim()),
+                ])),
+        actions: _pesan != null
+            ? [
+                TextButton(
+                    onPressed: () => Navigator.pop(context),
+                    child: const Text('Tutup')),
+              ]
+            : [
+                TextButton(
+                    onPressed: _busy ? null : () => Navigator.pop(context),
+                    child: const Text('Batal')),
+                FilledButton(
+                    onPressed: _busy ? null : _kirim,
+                    child: Text(_busy ? 'Mengirim...' : 'Kirim permintaan')),
+              ],
+      );
+}
+
+/// Pengaturan alamat server: link tunnel/hosting baru cukup dimasukkan di sini,
+/// APK tidak perlu di-build ulang. Alamat diuji lewat `/health` sebelum disimpan.
+class _ServerDialog extends StatefulWidget {
+  const _ServerDialog();
+  @override
+  State<_ServerDialog> createState() => _ServerDialogState();
+}
+
+class _ServerDialogState extends State<_ServerDialog> {
+  late final _url = TextEditingController(
+      text: ServerConfig.override.value ?? Env.defaultApiBaseUrl);
+  bool _busy = false;
+  String? _error;
+
+  @override
+  void dispose() {
+    _url.dispose();
+    super.dispose();
+  }
+
+  Future<void> _simpan() async {
+    final base = ServerConfig.normalisasi(_url.text);
+    if (base == null) {
+      setState(() => _error = 'Alamat tidak valid. Contoh: https://contoh.trycloudflare.com');
+      return;
+    }
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      await Dio(BaseOptions(
+              connectTimeout: const Duration(seconds: 10),
+              receiveTimeout: const Duration(seconds: 10)))
+          .get('$base${ApiEndpoints.health}');
+      await ServerConfig.simpan(base == Env.defaultApiBaseUrl ? null : base);
+      if (mounted) {
+        final messenger = ScaffoldMessenger.of(context);
+        Navigator.pop(context);
+        messenger.showSnackBar(
+            SnackBar(content: Text('Server diatur: ${Uri.parse(base).host}')));
+      }
+    } catch (_) {
+      if (mounted) {
+        setState(() => _error =
+            'Server tidak dapat dihubungi. Periksa alamat & koneksi internet.');
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _bawaan() async {
+    await ServerConfig.simpan(null);
+    if (mounted) Navigator.pop(context);
+  }
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+        icon: const Icon(Icons.dns_outlined, color: AppColors.primary, size: 30),
+        title: const Text('Alamat server',
+            style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
+        content: Column(mainAxisSize: MainAxisSize.min, children: [
+          const Text(
+              'Isi alamat server SERTA dari panitia (mis. link tunnel atau domain hosting).',
+              textAlign: TextAlign.center,
+              style: TextStyle(fontSize: 13, height: 1.5)),
+          const SizedBox(height: 16),
+          if (_error != null) ...[
+            InfoNote(_error!, warning: true),
+            const SizedBox(height: 12),
+          ],
+          LabeledField(
+              label: 'Alamat server',
+              controller: _url,
+              hint: 'https://contoh.trycloudflare.com',
+              icon: Icons.link_rounded,
+              keyboardType: TextInputType.url,
+              onSubmitted: (_) => _simpan()),
+          const SizedBox(height: 6),
+          const Text('Bawaan: ${Env.defaultApiBaseUrl}',
+              style: TextStyle(fontSize: 11, color: AppColors.muted)),
+        ]),
+        actions: [
+          if (ServerConfig.override.value != null)
+            TextButton(
+                onPressed: _busy ? null : _bawaan,
+                child: const Text('Pakai bawaan')),
+          TextButton(
+              onPressed: _busy ? null : () => Navigator.pop(context),
+              child: const Text('Batal')),
+          FilledButton(
+              onPressed: _busy ? null : _simpan,
+              child: Text(_busy ? 'Menguji...' : 'Simpan')),
+        ],
+      );
 }

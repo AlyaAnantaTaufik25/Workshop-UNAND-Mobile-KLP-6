@@ -25,6 +25,13 @@ class DioClient {
       },
     );
 
+    // Alamat server bisa diganti dari aplikasi tanpa build ulang:
+    // setiap request memakai base URL terkini.
+    dio.interceptors.add(InterceptorsWrapper(onRequest: (o, h) {
+      o.baseUrl = Env.apiBaseUrl;
+      h.next(o);
+    }));
+
     // Pasang AuthInterceptor
     dio.interceptors.add(
       AuthInterceptor(

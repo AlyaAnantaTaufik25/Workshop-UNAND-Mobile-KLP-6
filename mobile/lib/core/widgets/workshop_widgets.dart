@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../theme/app_theme.dart';
 import '../theme/glass.dart';
 import '../data/participant_models.dart';
@@ -236,6 +237,7 @@ class LabeledField extends StatelessWidget {
       this.keyboardType,
       this.maxLines = 1,
       this.enabled = true,
+      this.inputFormatters,
       this.onSubmitted});
   final String label;
   final TextEditingController controller;
@@ -246,6 +248,7 @@ class LabeledField extends StatelessWidget {
   final String? Function(String?)? validator;
   final TextInputType? keyboardType;
   final int maxLines;
+  final List<TextInputFormatter>? inputFormatters;
   final ValueChanged<String>? onSubmitted;
   @override
   Widget build(BuildContext context) =>
@@ -260,6 +263,7 @@ class LabeledField extends StatelessWidget {
             controller: controller,
             obscureText: obscure,
             keyboardType: keyboardType,
+            inputFormatters: inputFormatters,
             maxLines: maxLines,
             enabled: enabled,
             validator: validator,
@@ -495,6 +499,26 @@ String? validateEmail(String? value) =>
     RegExp(r'^\S+@\S+\.\S+$').hasMatch(value?.trim() ?? '')
         ? null
         : 'Masukkan alamat email yang valid.';
+
+/// NIM UNAND 10 digit (Peraturan Rektor UNAND No. 14/2020 Pasal 10),
+/// mis. 2311522008 — dipakai peserta (mahasiswa) untuk masuk
+/// NIM UNAND (Peraturan Rektor No. 14/2020 Pasal 10), 10 digit:
+/// TT (tahun masuk) + jenjang (1–9, 1 = Sarjana) + fakultas (01–15)
+/// + prodi (1–9) + jalur masuk (1–9) + nomor urut (001–999).
+/// Aturan yang sama dipakai backend & web.
+String? validateNim(String? value) {
+  final v = value?.trim() ?? '';
+  if (!RegExp(r'^\d{10}$').hasMatch(v)) return 'NIM harus 10 digit angka.';
+  final fakultas = int.parse(v.substring(3, 5));
+  if (v[2] == '0') return 'Digit ke-3 NIM (kode jenjang) tidak boleh 0.';
+  if (fakultas < 1 || fakultas > 15) {
+    return 'Digit ke-4–5 NIM (kode fakultas) harus 01–15.';
+  }
+  if (v[5] == '0') return 'Digit ke-6 NIM (kode prodi) tidak boleh 0.';
+  if (v[6] == '0') return 'Digit ke-7 NIM (kode jalur masuk) tidak boleh 0.';
+  if (v.substring(7) == '000') return 'Nomor urut NIM (3 digit terakhir) tidak boleh 000.';
+  return null;
+}
 
 /// Sama dengan aturan backend (auth.validation.js): minimal 8 karakter
 String? validatePassword(String? value) =>

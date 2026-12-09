@@ -18,7 +18,11 @@ pluginManagement {
 }
 
 plugins {
-    id "dev.flutter.flutter-gradle-plugin" version "1.0.0" apply false
+    // Versi mengikuti template Flutter terpasang (Gradle 9.5 · AGP 9.3.1 · Kotlin 2.4.20 built-in)
+    id "dev.flutter.flutter-plugin-loader" version "1.0.0"
+    id "com.android.application" version "9.3.1" apply false
+    // Hanya menetapkan versi Kotlin untuk built-in Kotlin AGP (tidak diterapkan ke modul app)
+    id "org.jetbrains.kotlin.android" version "2.4.20" apply false
 }
 
 include ":app"

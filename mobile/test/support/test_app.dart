@@ -67,7 +67,7 @@ Future<TestApp> startApp(WidgetTester tester,
   final app = TestApp(container, backend, saved);
   if (signIn) {
     await tester.enterText(
-        find.byType(TextFormField).at(0), 'peserta@unand.ac.id');
+        find.byType(TextFormField).at(0), '2211521007');
     await tester.enterText(find.byType(TextFormField).at(1), 'password123');
     await press(tester, 'Masuk');
     expect(app.state.profile, isNotNull, reason: 'login harus berhasil');

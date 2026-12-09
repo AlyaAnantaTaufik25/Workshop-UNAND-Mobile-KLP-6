@@ -18,10 +18,10 @@ void main() {
     final app = await startApp(tester, size: const Size(320, 740));
     expect(find.text('Selamat Datang'), findsOneWidget);
     await press(tester, 'Masuk');
-    expect(find.text('Masukkan alamat email yang valid.'), findsOneWidget);
+    expect(find.text('NIM harus 10 digit angka.'), findsOneWidget);
     expect(find.text('Bagian ini wajib diisi.'), findsOneWidget);
 
-    await tester.enterText(find.byType(TextFormField).at(0), 'humas@unand.ac.id');
+    await tester.enterText(find.byType(TextFormField).at(0), '2011511001');
     await tester.enterText(find.byType(TextFormField).at(1), 'password123');
     await tester.tap(find.byTooltip('Tampilkan kata sandi'));
     await tester.pump();
@@ -33,15 +33,37 @@ void main() {
     expect(app.state.profile, isNull);
 
     await tester.enterText(
-        find.byType(TextFormField).at(0), 'peserta@unand.ac.id');
+        find.byType(TextFormField).at(0), '2211521007');
     await tester.enterText(find.byType(TextFormField).at(1), 'salah-sandi');
     await press(tester, 'Masuk');
-    expect(find.text('Email atau kata sandi salah'), findsOneWidget);
+    expect(find.text('Email/NIM atau kata sandi salah'), findsOneWidget);
 
     await tester.enterText(find.byType(TextFormField).at(1), 'password123');
     await press(tester, 'Masuk');
     expect(find.text('Halo, Aulia'), findsOneWidget);
     expect(app.backend.requests, contains('GET /workshops'));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('NIM dicek strukturnya (Pasal 10) & lupa kata sandi mengirim permintaan',
+      (tester) async {
+    final app = await startApp(tester);
+    await tester.enterText(find.byType(TextFormField).at(0), '2119922001');
+    await tester.enterText(find.byType(TextFormField).at(1), 'password123');
+    await press(tester, 'Masuk');
+    expect(find.text('Digit ke-4–5 NIM (kode fakultas) harus 01–15.'),
+        findsOneWidget);
+
+    await tester.enterText(find.byType(TextFormField).at(0), '2211521007');
+    await tester.tap(find.text('Lupa kata sandi?'));
+    await tester.pumpAndSettle();
+    // NIM dari form login sudah terisi di dialog
+    await tester.tap(find.text('Kirim permintaan'));
+    await tester.pumpAndSettle();
+    expect(app.backend.resetRequests, ['2211521007']);
+    expect(find.text('Permintaan terkirim'), findsOneWidget);
+    await tester.tap(find.text('Tutup'));
+    await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
   });
 

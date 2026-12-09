@@ -28,8 +28,8 @@ void showKonfeti(BuildContext context, {int jumlah = 120}) {
   overlay.insert(entry);
 }
 
-const _storage = FlutterSecureStorage(
-    aOptions: AndroidOptions(encryptedSharedPreferences: true));
+// flutter_secure_storage 10: penyimpanan Android otomatis terenkripsi (opsi lama tidak diperlukan)
+const _storage = FlutterSecureStorage();
 
 /// Rayakan sekali saja per kunci (mis. kode sertifikat), diingat di perangkat.
 Future<void> konfetiSekali(

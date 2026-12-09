@@ -1,6 +1,8 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:workshop_peserta/core/config/env.dart';
+import 'package:workshop_peserta/core/config/server_config.dart';
+import 'package:workshop_peserta/core/widgets/workshop_widgets.dart';
 import 'package:workshop_peserta/core/data/participant_models.dart';
 import 'package:workshop_peserta/core/network/api_exceptions.dart';
 import 'package:workshop_peserta/modules/attendance/data/attendance_api_service.dart';
@@ -264,5 +266,33 @@ void main() {
         '${Env.apiOrigin}/uploads/a.png');
     expect(Env.resolveMediaUrl('http://127.0.0.1:5000/uploads/a.png'),
         '${Env.apiOrigin}/uploads/a.png');
+  });
+
+  test('ServerConfig.normalisasi & alamat server dari aplikasi', () {
+    expect(ServerConfig.normalisasi('abc.trycloudflare.com'),
+        'https://abc.trycloudflare.com/api/v1');
+    expect(ServerConfig.normalisasi('https://abc.trycloudflare.com/'),
+        'https://abc.trycloudflare.com/api/v1');
+    expect(ServerConfig.normalisasi('http://192.168.1.5:5000/api/v1'),
+        'http://192.168.1.5:5000/api/v1');
+    expect(ServerConfig.normalisasi('ftp://x'), isNull);
+    expect(ServerConfig.normalisasi('  '), isNull);
+
+    ServerConfig.override.value = 'https://baru.example.com/api/v1';
+    addTearDown(() => ServerConfig.override.value = null);
+    expect(Env.apiBaseUrl, 'https://baru.example.com/api/v1');
+    expect(Env.resolveMediaUrl('/uploads/a.png'),
+        'https://baru.example.com/uploads/a.png');
+  });
+
+  test('validateNim mengikuti struktur NIM UNAND (Pasal 10)', () {
+    expect(validateNim('2111522017'), isNull);
+    expect(validateNim('211152201'), 'NIM harus 10 digit angka.');
+    expect(validateNim('2101522017'), contains('jenjang'));
+    expect(validateNim('2111622017'), contains('fakultas'));
+    expect(validateNim('2110022017'), contains('fakultas'));
+    expect(validateNim('2111502017'), contains('prodi'));
+    expect(validateNim('2111520017'), contains('jalur'));
+    expect(validateNim('2111522000'), contains('urut'));
   });
 }

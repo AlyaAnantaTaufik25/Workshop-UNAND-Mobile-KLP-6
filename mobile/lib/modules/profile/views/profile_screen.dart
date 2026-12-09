@@ -64,16 +64,18 @@ class ProfileScreen extends ConsumerWidget {
                         label: 'Nama Lengkap',
                         value: p.name),
                     const SizedBox(height: 16),
-                    DetailRow(
-                        icon: Icons.mail_outline,
-                        label: 'Email',
-                        value: p.email),
-                    const SizedBox(height: 16),
                     if (p.nim != null) ...[
                       DetailRow(
                           icon: Icons.badge_outlined,
                           label: 'Nomor Induk Mahasiswa',
                           value: p.nim!),
+                      const SizedBox(height: 16)
+                    ],
+                    if (p.email.isNotEmpty) ...[
+                      DetailRow(
+                          icon: Icons.mail_outline,
+                          label: 'Email',
+                          value: p.email),
                       const SizedBox(height: 16)
                     ],
                     DetailRow(

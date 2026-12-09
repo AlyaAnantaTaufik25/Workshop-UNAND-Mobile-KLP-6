@@ -1,3 +1,5 @@
+import 'server_config.dart';
+
 /// Konfigurasi Environment Aplikasi
 /// Nilai dimuat melalui `--dart-define-from-file=env/dev.json`
 class Env {
@@ -5,10 +7,15 @@ class Env {
 
   /// Base URL Backend API (backend yang sama dengan aplikasi web)
   /// Default fallback ke emulator Android: http://10.0.2.2:5000/api/v1
-  static const String apiBaseUrl = String.fromEnvironment(
+  static const String defaultApiBaseUrl = String.fromEnvironment(
     'API_BASE_URL',
     defaultValue: 'http://10.0.2.2:5000/api/v1',
   );
+
+  /// Base URL yang dipakai: alamat yang diatur pengguna di aplikasi
+  /// ([ServerConfig]) atau bawaan build bila belum diatur.
+  static String get apiBaseUrl =>
+      ServerConfig.override.value ?? defaultApiBaseUrl;
 
   /// Push notification (Firebase Cloud Messaging). Kosong = push nonaktif,
   /// aplikasi tetap berjalan normal (notifikasi lonceng + real-time saat dibuka).

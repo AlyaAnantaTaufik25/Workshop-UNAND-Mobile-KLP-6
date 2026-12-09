@@ -19,6 +19,7 @@ class FakeBackend implements HttpClientAdapter {
   static const validCode = 'ABC123';
 
   final requests = <String>[];
+  final resetRequests = <String>[];
 
   /// Simulasikan token yang sudah tidak berlaku (server membalas 401)
   bool tokenExpired = false;
@@ -245,15 +246,23 @@ class FakeBackend implements HttpClientAdapter {
 
     if (method == 'POST' && path == '/auth/login') {
       if (body['password'] != 'password123') {
-        return fail(401, 'Email atau kata sandi salah');
+        return fail(401, 'Email/NIM atau kata sandi salah');
       }
-      if (body['email'] == 'humas@unand.ac.id') {
+      // Akun bukan peserta (mis. data NIM yang terhubung ke akun staf) → ditolak aplikasi
+      if (body['email'] == '2011511001') {
         return ok({
           'token': 'token-humas',
           'user': {'id': 2, 'nama': 'Humas', 'email': 'humas@unand.ac.id', 'role': 'humas'}
         });
       }
       return ok({'token': token, 'user': user});
+    }
+    if (method == 'POST' && path == '/auth/password-reset-request') {
+      resetRequests.add('${body['email']}');
+      return ok({
+        'terkirim': true,
+        'pesan': 'Permintaan terkirim. Bila akun terdaftar, Humas UNAND akan mereset kata sandi Anda.'
+      });
     }
     if (method == 'POST' && path == '/auth/register') {
       user = {
