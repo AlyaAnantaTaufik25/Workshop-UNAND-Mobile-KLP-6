@@ -93,6 +93,10 @@ void main() {
     expect(app.backend.registrations['data-science']?['status'], 'registered');
     expect(app.state.registrationFor('data-science'), isNotNull);
     await press(tester, 'Lihat Kegiatan Saya');
+    // Kartu kegiatan berada di bawah kartu ringkasan status
+    await tester.scrollUntilVisible(
+        find.text('Workshop Data Science dan Artificial Intelligence'), 200,
+        scrollable: find.byType(Scrollable).first);
     expect(find.text('Workshop Data Science dan Artificial Intelligence'),
         findsOneWidget);
     expect(tester.takeException(), isNull);
@@ -134,6 +138,11 @@ void main() {
     await tester.runAsync(() => app.store.registerWorkshop('data-science'));
     await tester.pumpAndSettle();
     appRouter.go('/registrations');
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('Batalkan Pendaftaran'), 200,
+        scrollable: find.byType(Scrollable).first);
+    // geser sedikit lagi agar tombol tidak tertutup bilah navigasi bawah
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, -300));
     await tester.pumpAndSettle();
     await press(tester, 'Batalkan Pendaftaran');
     await press(tester, 'Ya, Batalkan');

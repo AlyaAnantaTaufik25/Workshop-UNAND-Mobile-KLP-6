@@ -1,3 +1,4 @@
+import 'dart:ui' show ImageFilter;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../theme/app_theme.dart';
@@ -534,11 +535,105 @@ String errorMessage(Object error) {
 }
 
 /// Menampilkan pesan singkat di bagian bawah layar
-void showMessage(BuildContext context, String message, {bool error = false}) {
+/// Pesan singkat. Galat/peringatan tampil sebagai popup di tengah layar
+/// dengan latar diburamkan (selaras dengan portal web); info biasa tetap snackbar.
+void showMessage(BuildContext context, String message,
+    {bool error = false, bool warning = false}) {
+  if (error || warning) {
+    ScaffoldMessenger.of(context).hideCurrentSnackBar();
+    showNotice(context, message, warning: warning && !error);
+    return;
+  }
   ScaffoldMessenger.of(context)
     ..hideCurrentSnackBar()
     ..showSnackBar(SnackBar(
-        content: Text(message), backgroundColor: error ? AppColors.red : null));
+        behavior: SnackBarBehavior.floating,
+        margin: const EdgeInsets.fromLTRB(20, 0, 20, 16),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        content: Text(message)));
+}
+
+/// Popup pemberitahuan di tengah layar: ikon, judul, pesan, tombol "Mengerti"
+Future<void> showNotice(BuildContext context, String message,
+    {bool warning = false, String? title}) {
+  final warna = warning ? AppColors.amber : AppColors.red;
+  final latar = warning ? AppColors.amberBg : AppColors.redBg;
+  return showGeneralDialog(
+      context: context,
+      barrierDismissible: true,
+      barrierLabel: 'Tutup',
+      barrierColor: const Color(0x800C1A12),
+      transitionDuration: const Duration(milliseconds: 220),
+      pageBuilder: (dialogContext, _, __) => const SizedBox.shrink(),
+      transitionBuilder: (dialogContext, anim, _, __) {
+        final kurva = CurvedAnimation(parent: anim, curve: Curves.easeOutCubic);
+        return BackdropFilter(
+            filter: ImageFilter.blur(
+                sigmaX: 12 * anim.value, sigmaY: 12 * anim.value),
+            child: FadeTransition(
+                opacity: kurva,
+                child: ScaleTransition(
+                    scale: Tween(begin: .94, end: 1.0).animate(kurva),
+                    child: Center(
+                        child: Padding(
+                            padding: const EdgeInsets.all(28),
+                            child: Material(
+                                color: Colors.white,
+                                elevation: 0,
+                                borderRadius: BorderRadius.circular(22),
+                                child: ConstrainedBox(
+                                    constraints:
+                                        const BoxConstraints(maxWidth: 380),
+                                    child: Padding(
+                                        padding: const EdgeInsets.fromLTRB(
+                                            22, 26, 22, 20),
+                                        child: Column(
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: [
+                                              Container(
+                                                  width: 60,
+                                                  height: 60,
+                                                  decoration: BoxDecoration(
+                                                      color: latar,
+                                                      shape: BoxShape.circle),
+                                                  child: Icon(
+                                                      warning
+                                                          ? Icons
+                                                              .warning_amber_rounded
+                                                          : Icons
+                                                              .error_outline_rounded,
+                                                      size: 30,
+                                                      color: warna)),
+                                              const SizedBox(height: 14),
+                                              Text(
+                                                  title ??
+                                                      (warning
+                                                          ? 'Perhatian'
+                                                          : 'Tidak dapat diproses'),
+                                                  textAlign: TextAlign.center,
+                                                  style: const TextStyle(
+                                                      fontSize: 17,
+                                                      fontWeight:
+                                                          FontWeight.w800,
+                                                      color:
+                                                          AppColors.heading)),
+                                              const SizedBox(height: 8),
+                                              Text(message,
+                                                  textAlign: TextAlign.center,
+                                                  style: const TextStyle(
+                                                      fontSize: 13,
+                                                      height: 1.5,
+                                                      color: AppColors.text)),
+                                              const SizedBox(height: 20),
+                                              SizedBox(
+                                                  width: double.infinity,
+                                                  child: AppButton('Mengerti',
+                                                      onPressed: () =>
+                                                          Navigator.of(
+                                                                  dialogContext)
+                                                              .pop())),
+                                            ])))))))));
+      });
 }
 
 /// Banner galat dengan tombol coba lagi (mis. gagal memuat data)
