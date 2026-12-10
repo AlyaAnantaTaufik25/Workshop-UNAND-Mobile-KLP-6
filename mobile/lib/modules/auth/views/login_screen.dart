@@ -1,11 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:dio/dio.dart';
 import 'package:go_router/go_router.dart';
-import '../../../core/config/env.dart';
-import '../../../core/config/server_config.dart';
-import '../../../core/constants/api_endpoints.dart';
 import '../../../core/data/participant_store.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/workshop_widgets.dart';
@@ -88,32 +84,22 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   colorFilter:
                       ColorFilter.mode(Color(0xB30A2E1A), BlendMode.srcOver)),
             ),
-            child: Column(
+            child: const Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Row(children: [
-                    const Expanded(
-                        child: Align(
-                            alignment: Alignment.centerLeft,
-                            child: UnandBrand(onDark: true))),
-                    IconButton(
-                        tooltip: 'Alamat server',
-                        color: Colors.white,
-                        icon: const Icon(Icons.dns_outlined, size: 20),
-                        onPressed: () => showDialog<void>(
-                            context: context,
-                            builder: (_) => const _ServerDialog())),
-                  ]),
-                  const SizedBox(height: 34),
-                  const Text('Selamat Datang',
+                  Align(
+                      alignment: Alignment.centerLeft,
+                      child: UnandBrand(onDark: true)),
+                  SizedBox(height: 34),
+                  Text('Selamat Datang',
                       style: TextStyle(
                           fontSize: 30,
                           height: 1.2,
                           fontWeight: FontWeight.w800,
                           letterSpacing: -.6,
                           color: Colors.white)),
-                  const SizedBox(height: 6),
-                  const Text('Belajar, berkembang, bersertifikat.',
+                  SizedBox(height: 6),
+                  Text('Belajar, berkembang, bersertifikat.',
                       style: TextStyle(fontSize: 15, color: Color(0xFFDCF1E3))),
                 ]),
           ),
@@ -200,21 +186,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       ])),
                 ]),
               )),
-          SafeArea(
+          const SafeArea(
               top: false,
               child: Padding(
-                  padding: const EdgeInsets.only(bottom: 20),
-                  child: ValueListenableBuilder<String?>(
-                      valueListenable: ServerConfig.override,
-                      builder: (_, server, __) => Column(children: [
-                            const Text('© Universitas Andalas',
-                                style: TextStyle(
-                                    color: AppColors.muted, fontSize: 11)),
-                            if (server != null)
-                              Text('Server: ${Uri.parse(server).host}',
-                                  style: const TextStyle(
-                                      color: AppColors.muted, fontSize: 10)),
-                          ])))),
+                  padding: EdgeInsets.only(bottom: 20),
+                  child: Text('© Universitas Andalas',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(color: AppColors.muted, fontSize: 11)))),
         ])),
       );
 }
@@ -312,103 +290,5 @@ class _LupaSandiDialogState extends State<_LupaSandiDialog> {
                     onPressed: _busy ? null : _kirim,
                     child: Text(_busy ? 'Mengirim...' : 'Kirim permintaan')),
               ],
-      );
-}
-
-/// Pengaturan alamat server: link tunnel/hosting baru cukup dimasukkan di sini,
-/// APK tidak perlu di-build ulang. Alamat diuji lewat `/health` sebelum disimpan.
-class _ServerDialog extends StatefulWidget {
-  const _ServerDialog();
-  @override
-  State<_ServerDialog> createState() => _ServerDialogState();
-}
-
-class _ServerDialogState extends State<_ServerDialog> {
-  late final _url = TextEditingController(
-      text: ServerConfig.override.value ?? Env.defaultApiBaseUrl);
-  bool _busy = false;
-  String? _error;
-
-  @override
-  void dispose() {
-    _url.dispose();
-    super.dispose();
-  }
-
-  Future<void> _simpan() async {
-    final base = ServerConfig.normalisasi(_url.text);
-    if (base == null) {
-      setState(() => _error = 'Alamat tidak valid. Contoh: https://contoh.trycloudflare.com');
-      return;
-    }
-    setState(() {
-      _busy = true;
-      _error = null;
-    });
-    try {
-      await Dio(BaseOptions(
-              connectTimeout: const Duration(seconds: 10),
-              receiveTimeout: const Duration(seconds: 10)))
-          .get('$base${ApiEndpoints.health}');
-      await ServerConfig.simpan(base == Env.defaultApiBaseUrl ? null : base);
-      if (mounted) {
-        final messenger = ScaffoldMessenger.of(context);
-        Navigator.pop(context);
-        messenger.showSnackBar(
-            SnackBar(content: Text('Server diatur: ${Uri.parse(base).host}')));
-      }
-    } catch (_) {
-      if (mounted) {
-        setState(() => _error =
-            'Server tidak dapat dihubungi. Periksa alamat & koneksi internet.');
-      }
-    } finally {
-      if (mounted) setState(() => _busy = false);
-    }
-  }
-
-  Future<void> _bawaan() async {
-    await ServerConfig.simpan(null);
-    if (mounted) Navigator.pop(context);
-  }
-
-  @override
-  Widget build(BuildContext context) => AlertDialog(
-        icon: const Icon(Icons.dns_outlined, color: AppColors.primary, size: 30),
-        title: const Text('Alamat server',
-            style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
-        content: Column(mainAxisSize: MainAxisSize.min, children: [
-          const Text(
-              'Isi alamat server SERTA dari panitia (mis. link tunnel atau domain hosting).',
-              textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 13, height: 1.5)),
-          const SizedBox(height: 16),
-          if (_error != null) ...[
-            InfoNote(_error!, warning: true),
-            const SizedBox(height: 12),
-          ],
-          LabeledField(
-              label: 'Alamat server',
-              controller: _url,
-              hint: 'https://contoh.trycloudflare.com',
-              icon: Icons.link_rounded,
-              keyboardType: TextInputType.url,
-              onSubmitted: (_) => _simpan()),
-          const SizedBox(height: 6),
-          const Text('Bawaan: ${Env.defaultApiBaseUrl}',
-              style: TextStyle(fontSize: 11, color: AppColors.muted)),
-        ]),
-        actions: [
-          if (ServerConfig.override.value != null)
-            TextButton(
-                onPressed: _busy ? null : _bawaan,
-                child: const Text('Pakai bawaan')),
-          TextButton(
-              onPressed: _busy ? null : () => Navigator.pop(context),
-              child: const Text('Batal')),
-          FilledButton(
-              onPressed: _busy ? null : _simpan,
-              child: Text(_busy ? 'Menguji...' : 'Simpan')),
-        ],
       );
 }
