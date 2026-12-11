@@ -83,7 +83,8 @@ class FakeBackend implements HttpClientAdapter {
           pendaftar: 40,
           status: 'berlangsung',
           registrationState: 'closed',
-          attendanceState: 'open'),
+          attendanceState: 'open',
+          buktiSesi: ['2026-06-18']),
       _workshop(
           slug: 'public-speaking',
           nama: 'Workshop Public Speaking Profesional',
@@ -169,6 +170,7 @@ class FakeBackend implements HttpClientAdapter {
     required String attendanceState,
     String gedung = '',
     String ruangan = '',
+    List<String>? buktiSesi,
   }) =>
       {
         'id': slug.hashCode,
@@ -204,6 +206,8 @@ class FakeBackend implements HttpClientAdapter {
         'image': '',
         'completed': status == 'selesai',
         'cancelled': status == 'dibatalkan',
+        if (buktiSesi != null)
+          'buktiOnline': {'dibuka': true, 'tanggal': null, 'batas': null, 'sesi': buktiSesi},
       };
 
   static Map<String, dynamic> _registration(int id, String slug,
@@ -401,10 +405,15 @@ class FakeBackend implements HttpClientAdapter {
     if (reg == null || reg['status'] == 'cancelled') {
       return state('not-registered', 'Anda belum terdaftar pada kegiatan ini');
     }
-    if (w['attendanceState'] != 'open') {
+    // Online: form bukti per sesi (buktiOnline.sesi), langsung hadir
+    final bukti = w['buktiOnline'] as Map<String, dynamic>?;
+    if (bukti == null && w['attendanceState'] != 'open') {
       return state('not-open', 'Sesi presensi tidak sedang dibuka');
     }
-    final date = w['attendanceDate'];
+    final date = bukti != null ? (body['tanggal'] ?? (bukti['sesi'] as List).first) : w['attendanceDate'];
+    if (bukti != null && !(bukti['sesi'] as List).contains(date)) {
+      return _json({'success': false, 'message': 'Tanggal sesi tidak valid'}, 400);
+    }
     final days = (reg['attendanceDays'] as List).cast<Map<String, dynamic>>();
     final existing = days.where((d) => d['date'] == date && d['status'] != 'rejected');
     if (existing.isNotEmpty) {
@@ -421,7 +430,7 @@ class FakeBackend implements HttpClientAdapter {
     days.add({
       'id': _nextId++,
       'date': date,
-      'status': upload ? 'pending' : 'present',
+      'status': upload && bukti == null ? 'pending' : 'present',
       'method': upload ? 'upload' : 'qr-location',
       if (upload) 'fileName': body['fileName'],
     });

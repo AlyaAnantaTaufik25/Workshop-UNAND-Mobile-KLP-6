@@ -34,14 +34,16 @@ class AttendanceApiService {
       );
 
   /// Presensi online: unggah screenshot bukti (POST /attendance/upload).
-  /// Status menjadi "Menunggu Verifikasi" sampai diperiksa panitia.
+  /// Satu form per sesi ([tanggal] ISO); langsung tercatat hadir tanpa verifikasi.
   Future<WorkshopWithRegistration> uploadEvidence({
     required String workshopId,
     required ScreenshotEvidence evidence,
+    String? tanggal,
   }) =>
       apiCall(
         () => _dio.post(ApiEndpoints.attendanceUpload, data: {
           'workshopId': workshopId,
+          if (tanggal != null) 'tanggal': tanggal,
           'fileName': evidence.name,
           'fileData':
               'data:${evidence.mimeType};base64,${base64Encode(evidence.bytes)}',

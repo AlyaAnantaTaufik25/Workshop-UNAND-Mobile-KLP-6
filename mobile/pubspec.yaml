@@ -1,4 +1,4 @@
-﻿name: workshop_peserta
+name: workshop_peserta
 description: "SERTA â€” aplikasi peserta Sistem E-Registrasi & Tanda tangan Andalas"
 publish_to: "none"
 version: 1.0.0+1
@@ -42,6 +42,7 @@ dependencies:
   firebase_core: ^5.2.0
   firebase_messaging: ^17.1.0
   sentry_flutter: ^10.7.0
+  pdfx: ^2.11.1
 
 dev_dependencies:
   flutter_test:

@@ -62,7 +62,13 @@ Map<String, dynamic> _with(Map<String, dynamic> changes) =>
 
 void main() {
   test('kegiatan & pendaftaran dari JSON backend dipetakan dengan benar', () {
-    final item = WorkshopWithRegistration.fromJson(_sample);
+    // Kegiatan online: absensi (form bukti per sesi) dibuka penyelenggara
+    final item = WorkshopWithRegistration.fromJson(_with({
+      'buktiOnline': {
+        'dibuka': true,
+        'sesi': ['2026-05-18']
+      }
+    }));
     final w = item.workshop;
     expect(w.id, 'klinik-publikasi-ilmiah');
     expect(w.dbId, 19);
@@ -90,6 +96,7 @@ void main() {
   test('jendela presensi kegiatan multi-hari mengikuti attendanceDate server',
       () {
     final w = Workshop.fromJson(_with({
+      'mode': 'offline',
       'tanggalMulai': '2026-06-17',
       'tanggalSelesai': '2026-06-19',
       'attendanceDate': '2026-06-18',
@@ -102,9 +109,9 @@ void main() {
     ]);
     expect(w.shortDate, '17–19 Jun 2026');
 
-    final closed = Workshop.fromJson(_with({'attendanceState': 'closed'}));
+    final closed = Workshop.fromJson(_with({'mode': 'offline', 'attendanceState': 'closed'}));
     expect(closed.attendanceOpen, isFalse);
-    final notOpen = Workshop.fromJson(_with({'attendanceState': 'not-open'}));
+    final notOpen = Workshop.fromJson(_with({'mode': 'offline', 'attendanceState': 'not-open'}));
     expect(notOpen.days.single.window, AttendanceWindow.notOpen);
   });
 
@@ -143,8 +150,9 @@ void main() {
           'attendanceState': 'closed',
           'buktiOnline': {
             'dibuka': dibuka,
-            'tanggal': '2026-05-18',
-            'batas': '2026-05-21T09:00:00.000Z'
+            'tanggal': null,
+            'batas': null,
+            'sesi': ['2026-05-18']
           },
           'myRegistration': {
             'registrationId': 930,
@@ -155,7 +163,6 @@ void main() {
     final open = WorkshopWithRegistration.fromJson(selesai(true));
     expect(open.workshop.proofAfterEvent, isTrue);
     expect(open.workshop.days.single.window, AttendanceWindow.open);
-    expect(open.workshop.proofDeadline, isNotNull);
     expect(open.registration!.canCheckIn, isTrue);
 
     final lewat = WorkshopWithRegistration.fromJson(selesai(false));

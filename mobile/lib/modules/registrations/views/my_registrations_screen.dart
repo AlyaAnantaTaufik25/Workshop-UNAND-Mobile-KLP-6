@@ -279,7 +279,7 @@ class _MyRegistrationsScreenState extends ConsumerState<MyRegistrationsScreen> {
                 const SizedBox(width: 8),
                 Expanded(
                     child: AppButton(
-                        w.proofAfterEvent
+                        w.delivery == WorkshopDelivery.online
                             ? 'Isi Absensi'
                             : 'Presensi Sekarang',
                         compact: true,

@@ -438,11 +438,11 @@ class ParticipantStore extends StateNotifier<ParticipantState> {
     ));
   }
 
-  /// Presensi online (unggah screenshot).
-  Future<void> uploadEvidence(
-      String workshopId, ScreenshotEvidence evidence) async {
+  /// Absensi online (unggah bukti kehadiran untuk sesi [tanggal]).
+  Future<void> uploadEvidence(String workshopId, ScreenshotEvidence evidence,
+      {String? tanggal}) async {
     _apply(await _attendance.uploadEvidence(
-        workshopId: workshopId, evidence: evidence));
+        workshopId: workshopId, evidence: evidence, tanggal: tanggal));
   }
 
   // ───────────────────────── Notifikasi ─────────────────────────
@@ -462,6 +462,16 @@ class ParticipantStore extends StateNotifier<ParticipantState> {
   }
 
   // ───────────────────────── Sertifikat ─────────────────────────
+
+  /// Byte PDF resmi sertifikat (salinan di perangkat bila ada, bila tidak diunduh
+  /// lalu disimpan) — dipakai untuk pratinjau agar sama persis dengan template.
+  Future<Uint8List> certificatePdfBytes(Certificate certificate) async {
+    final cached = OfflineCache.pdf(certificate.code);
+    if (cached != null) return cached;
+    final bytes = await _certificates.downloadCertificatePdf(certificate.code);
+    unawaited(OfflineCache.simpanPdf(certificate.code, bytes));
+    return bytes;
+  }
 
   /// Mengunduh PDF resmi lalu membukanya. Mengembalikan lokasi berkas.
   /// Tanpa internet, salinan yang tersimpan di perangkat yang dibuka.

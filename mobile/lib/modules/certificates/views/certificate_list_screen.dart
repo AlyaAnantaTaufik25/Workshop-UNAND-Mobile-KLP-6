@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -8,6 +9,7 @@ import '../../../core/widgets/workshop_widgets.dart';
 import '../../../core/theme/motion.dart';
 import '../../../core/storage/offline_cache.dart';
 import '../../../core/widgets/konfeti.dart';
+import '../widgets/certificate_pdf_preview.dart';
 
 class CertificateListScreen extends ConsumerStatefulWidget {
   const CertificateListScreen({super.key});
@@ -148,8 +150,8 @@ class _CertificateListScreenState extends ConsumerState<CertificateListScreen> {
                                           ? Icons.account_balance_outlined
                                           : Icons.apartment_rounded,
                                       aktif: _penerbit == p,
-                                      onTap: () => setState(() =>
-                                          _penerbit = _penerbit == p ? null : p)),
+                                      onTap: () => setState(() => _penerbit =
+                                          _penerbit == p ? null : p)),
                                 ],
                               ])),
                       const SizedBox(height: 18),
@@ -199,8 +201,8 @@ class _CertificateListScreenState extends ConsumerState<CertificateListScreen> {
                             caption: '${waiting.length}'),
                         const Text(
                             'Sertifikat terbit setelah kehadiran Anda sah dan penandatanganan selesai.',
-                            style:
-                                TextStyle(fontSize: 11.5, color: AppColors.muted)),
+                            style: TextStyle(
+                                fontSize: 11.5, color: AppColors.muted)),
                         const SizedBox(height: 12),
                         for (final r in waiting) ...[
                           _MapProses(
@@ -216,7 +218,11 @@ class _CertificateListScreenState extends ConsumerState<CertificateListScreen> {
 
 /// Pil penyaring kecil
 class _Pil extends StatelessWidget {
-  const _Pil({required this.label, required this.aktif, required this.onTap, this.ikon});
+  const _Pil(
+      {required this.label,
+      required this.aktif,
+      required this.onTap,
+      this.ikon});
   final String label;
   final bool aktif;
   final VoidCallback onTap;
@@ -225,7 +231,8 @@ class _Pil extends StatelessWidget {
   Widget build(BuildContext context) => Material(
       color: aktif ? AppColors.primary : Colors.white,
       shape: StadiumBorder(
-          side: BorderSide(color: aktif ? AppColors.primary : AppColors.border)),
+          side:
+              BorderSide(color: aktif ? AppColors.primary : AppColors.border)),
       child: InkWell(
           customBorder: const StadiumBorder(),
           onTap: onTap,
@@ -233,7 +240,8 @@ class _Pil extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 13),
               child: Row(mainAxisSize: MainAxisSize.min, children: [
                 if (ikon != null) ...[
-                  Icon(ikon, size: 15, color: aktif ? Colors.white : AppColors.muted),
+                  Icon(ikon,
+                      size: 15, color: aktif ? Colors.white : AppColors.muted),
                   const SizedBox(width: 5),
                 ],
                 Text(label,
@@ -301,10 +309,13 @@ class _Laci extends StatelessWidget {
               borderRadius: BorderRadius.circular(18),
               boxShadow: const [
                 BoxShadow(
-                    color: Color(0x2A10291B), blurRadius: 18, offset: Offset(0, 8))
+                    color: Color(0x2A10291B),
+                    blurRadius: 18,
+                    offset: Offset(0, 8))
               ]),
           padding: const EdgeInsets.fromLTRB(8, 10, 8, 8),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          child:
+              Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Padding(
                 padding: const EdgeInsets.fromLTRB(8, 0, 8, 10),
                 child: Row(children: [
@@ -313,7 +324,9 @@ class _Laci extends StatelessWidget {
                   const SizedBox(width: 6),
                   Expanded(
                       child: Text(
-                          tahun == null ? 'Semua berkas' : 'Berkas tahun $tahun',
+                          tahun == null
+                              ? 'Semua berkas'
+                              : 'Berkas tahun $tahun',
                           style: const TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.w700,
@@ -327,7 +340,8 @@ class _Laci extends StatelessWidget {
                 decoration: BoxDecoration(
                     color: const Color(0xFFF1F5F2),
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: const Color(0xFF0F3B23), width: 1)),
+                    border:
+                        Border.all(color: const Color(0xFF0F3B23), width: 1)),
                 padding: const EdgeInsets.fromLTRB(10, 14, 10, 4),
                 child: child),
           ])),
@@ -367,8 +381,12 @@ class _MapBerkas extends StatelessWidget {
                   borderRadius:
                       const BorderRadius.vertical(top: Radius.circular(9))),
               child: Row(mainAxisSize: MainAxisSize.min, children: [
-                Icon(unand ? Icons.account_balance_outlined : Icons.apartment_rounded,
-                    size: 12, color: warnaTeksTab),
+                Icon(
+                    unand
+                        ? Icons.account_balance_outlined
+                        : Icons.apartment_rounded,
+                    size: 12,
+                    color: warnaTeksTab),
                 const SizedBox(width: 5),
                 Flexible(
                     child: Text(unand ? 'Universitas Andalas' : c.issuer,
@@ -436,7 +454,8 @@ class _MapBerkas extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Wrap(spacing: 6, runSpacing: 5, children: [
-                            if (c.kind.isNotEmpty) StatusBadge(c.kind, tone: BadgeTone.gray),
+                            if (c.kind.isNotEmpty)
+                              StatusBadge(c.kind, tone: BadgeTone.gray),
                             const StatusBadge('Terbit'),
                           ]),
                           const SizedBox(height: 7),
@@ -468,7 +487,9 @@ class _MapBerkas extends StatelessWidget {
                                     overflow: TextOverflow.ellipsis,
                                     style: const TextStyle(
                                         fontSize: 11,
-                                        fontFeatures: [FontFeature.tabularFigures()],
+                                        fontFeatures: [
+                                          FontFeature.tabularFigures()
+                                        ],
                                         color: AppColors.muted))),
                           ]),
                           const SizedBox(height: 12),
@@ -581,6 +602,68 @@ class _CertificateDetailScreenState
     final recipient =
         certificate?.recipient ?? state.profile?.name ?? 'Peserta';
     final issuer = certificate?.issuer ?? 'UNAND';
+    // Gambar sertifikat sederhana: dipakai saat sertifikat belum terbit atau PDF resmi tidak dapat dimuat
+    final Widget tiruan = Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(3),
+        decoration: BoxDecoration(
+            color: Colors.white,
+            border: Border.all(color: AppColors.primary, width: 2.5)),
+        child: Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+                border: Border.all(color: AppColors.primary, width: 1.2)),
+            child: Column(children: [
+              const UnandLogo(size: 48),
+              const SizedBox(height: 6),
+              Text(
+                  issuer == 'UNAND'
+                      ? 'UNIVERSITAS ANDALAS'
+                      : issuer.toUpperCase(),
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                      fontSize: 8,
+                      letterSpacing: 1.8,
+                      color: AppColors.primary)),
+              const SizedBox(height: 5),
+              const Text('SERTIFIKAT',
+                  style: TextStyle(
+                      fontSize: 25,
+                      letterSpacing: 2,
+                      fontFamily: 'serif',
+                      color: AppColors.primary)),
+              const SizedBox(height: 12),
+              const Text('Diberikan kepada',
+                  style: TextStyle(fontSize: 8, color: AppColors.muted)),
+              const SizedBox(height: 4),
+              Text(
+                  certificate != null && certificate.degree.isNotEmpty
+                      ? '$recipient, ${certificate.degree}'
+                      : recipient,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                      fontSize: 19,
+                      fontFamily: 'serif',
+                      color: AppColors.primary)),
+              const SizedBox(height: 8),
+              const Text('Atas partisipasinya sebagai peserta dalam kegiatan',
+                  style: TextStyle(fontSize: 8, color: AppColors.muted),
+                  textAlign: TextAlign.center),
+              const SizedBox(height: 4),
+              Text(title,
+                  style: const TextStyle(
+                      fontSize: 11,
+                      color: AppColors.primary,
+                      fontWeight: FontWeight.w700),
+                  textAlign: TextAlign.center),
+              const SizedBox(height: 22),
+              Text(
+                  certificate != null
+                      ? 'No. ${certificate.number}'
+                      : 'BELUM DITERBITKAN',
+                  style: const TextStyle(
+                      fontSize: 8, letterSpacing: 1, color: AppColors.muted)),
+            ])));
     return Scaffold(
         appBar: AppBar(title: const Text('Detail Sertifikat')),
         body: SingleChildScrollView(
@@ -601,74 +684,15 @@ class _CertificateDetailScreenState
                   style: const TextStyle(fontSize: 11, color: AppColors.muted)),
               const SizedBox(height: 20),
               Stack(children: [
-                Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.all(3),
-                    decoration: BoxDecoration(
-                        color: Colors.white,
-                        border:
-                            Border.all(color: AppColors.primary, width: 2.5)),
-                    child: Container(
-                        padding: const EdgeInsets.all(16),
-                        decoration: BoxDecoration(
-                            border: Border.all(
-                                color: AppColors.primary, width: 1.2)),
-                        child: Column(children: [
-                          const UnandLogo(size: 48),
-                          const SizedBox(height: 6),
-                          Text(
-                              issuer == 'UNAND'
-                                  ? 'UNIVERSITAS ANDALAS'
-                                  : issuer.toUpperCase(),
-                              textAlign: TextAlign.center,
-                              style: const TextStyle(
-                                  fontSize: 8,
-                                  letterSpacing: 1.8,
-                                  color: AppColors.primary)),
-                          const SizedBox(height: 5),
-                          const Text('SERTIFIKAT',
-                              style: TextStyle(
-                                  fontSize: 25,
-                                  letterSpacing: 2,
-                                  fontFamily: 'serif',
-                                  color: AppColors.primary)),
-                          const SizedBox(height: 12),
-                          const Text('Diberikan kepada',
-                              style: TextStyle(
-                                  fontSize: 8, color: AppColors.muted)),
-                          const SizedBox(height: 4),
-                          Text(
-                              certificate != null && certificate.degree.isNotEmpty
-                                  ? '$recipient, ${certificate.degree}'
-                                  : recipient,
-                              textAlign: TextAlign.center,
-                              style: const TextStyle(
-                                  fontSize: 19,
-                                  fontFamily: 'serif',
-                                  color: AppColors.primary)),
-                          const SizedBox(height: 8),
-                          const Text(
-                              'Atas partisipasinya sebagai peserta dalam kegiatan',
-                              style: TextStyle(
-                                  fontSize: 8, color: AppColors.muted),
-                              textAlign: TextAlign.center),
-                          const SizedBox(height: 4),
-                          Text(title,
-                              style: const TextStyle(
-                                  fontSize: 11,
-                                  color: AppColors.primary,
-                                  fontWeight: FontWeight.w700),
-                              textAlign: TextAlign.center),
-                          const SizedBox(height: 22),
-                          Text(
-                              certificate != null
-                                  ? 'No. ${certificate.number}'
-                                  : 'BELUM DITERBITKAN',
-                              style: const TextStyle(
-                                  fontSize: 8,
-                                  letterSpacing: 1,
-                                  color: AppColors.muted)),
-                        ]))),
+                if (certificate != null && !kIsWeb)
+                  CertificatePdfPreview(
+                      cacheKey: certificate.code,
+                      load: () => ref
+                          .read(participantStoreProvider.notifier)
+                          .certificatePdfBytes(certificate),
+                      fallback: tiruan)
+                else
+                  tiruan,
                 if (!available)
                   Positioned.fill(
                       child: Container(
@@ -697,24 +721,24 @@ class _CertificateDetailScreenState
               if (certificate != null)
                 ValueListenableBuilder<Set<String>>(
                     valueListenable: OfflineCache.pdfTersimpan,
-                    builder: (_, tersimpan, __) => tersimpan
-                            .contains(certificate.code)
-                        ? const Padding(
-                            padding: EdgeInsets.only(top: 10),
-                            child: Row(children: [
-                              Icon(Icons.offline_pin_rounded,
-                                  size: 16, color: AppColors.green),
-                              SizedBox(width: 6),
-                              Expanded(
-                                  child: Text(
-                                      'Tersimpan di perangkat — tetap bisa dibuka tanpa internet',
-                                      style: TextStyle(
-                                          fontSize: 11, color: AppColors.muted))),
-                            ]))
-                        : const SizedBox.shrink()),
+                    builder: (_, tersimpan, __) =>
+                        tersimpan.contains(certificate.code)
+                            ? const Padding(
+                                padding: EdgeInsets.only(top: 10),
+                                child: Row(children: [
+                                  Icon(Icons.offline_pin_rounded,
+                                      size: 16, color: AppColors.green),
+                                  SizedBox(width: 6),
+                                  Expanded(
+                                      child: Text(
+                                          'Tersimpan di perangkat — tetap bisa dibuka tanpa internet',
+                                          style: TextStyle(
+                                              fontSize: 11,
+                                              color: AppColors.muted))),
+                                ]))
+                            : const SizedBox.shrink()),
               const SizedBox(height: 12),
-              AppButton(
-                  _downloading ? 'Mengunduh...' : 'Unduh Sertifikat PDF',
+              AppButton(_downloading ? 'Mengunduh...' : 'Unduh Sertifikat PDF',
                   icon: Icons.download_outlined,
                   onPressed: certificate == null || _downloading
                       ? null

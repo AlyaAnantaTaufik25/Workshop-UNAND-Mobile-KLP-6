@@ -213,8 +213,9 @@ void main() {
 
     appRouter.go('/attendance?workshop=bootcamp-digital&day=2026-06-18');
     await tester.pumpAndSettle();
-    expect(find.text('Presensi Online'), findsOneWidget);
-    final submit = find.widgetWithText(FilledButton, 'Kirim Presensi');
+    expect(find.text('Isi Absensi'), findsOneWidget);
+    expect(find.text('Kode dari Panitia'), findsNothing);
+    final submit = find.widgetWithText(FilledButton, 'Kirim Absensi');
     expect(tester.widget<FilledButton>(submit).onPressed, isNull);
     await press(tester, 'Pilih Screenshot');
     expect(find.text('Belum ada screenshot'), findsOneWidget);
@@ -222,17 +223,17 @@ void main() {
     expect(find.text('Pilih screenshot berformat PNG atau JPG.'), findsOneWidget);
     await press(tester, 'Pilih Screenshot');
     expect(find.text('pertemuan.png'), findsOneWidget);
-    await press(tester, 'Kirim Presensi');
-    expect(find.textContaining('Menunggu verifikasi panitia.'), findsOneWidget);
+    await press(tester, 'Kirim Absensi');
+    expect(find.textContaining('sudah tercatat'), findsOneWidget);
     final registration = app.state.registrationFor('bootcamp-digital')!;
     expect(registration.dailyAttendance['2026-06-18']!.status,
-        AttendanceStatus.submitted);
+        AttendanceStatus.present);
     expect(registration.dailyAttendance['2026-06-17'], isNull);
-    expect(find.text('Kirim Presensi'), findsNothing);
+    expect(find.text('Kirim Absensi'), findsNothing);
 
     appRouter.go('/attendance?workshop=bootcamp-digital&day=2026-06-19');
     await tester.pumpAndSettle();
-    expect(find.text('Presensi hari ini belum dibuka oleh panitia.'),
+    expect(find.textContaining('Absensi online dibuka setelah kegiatan dinyatakan selesai'),
         findsOneWidget);
     expect(find.text('Pilih Screenshot'), findsNothing);
     appRouter.go('/attendance?workshop=bootcamp-digital&day=1999-01-01');

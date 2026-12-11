@@ -95,22 +95,6 @@ class WorkshopDetailScreen extends ConsumerWidget {
                           const SizedBox(height: 6),
                           ThemeTag(w.theme.isEmpty ? w.kind : w.theme),
                           if (registration != null &&
-                              registration.groupName != null &&
-                              registration.isActive) ...[
-                            const SizedBox(height: 10),
-                            Row(children: [
-                              const Icon(Icons.groups_outlined,
-                                  size: 16, color: AppColors.muted),
-                              const SizedBox(width: 6),
-                              Expanded(
-                                  child: Text(
-                                      'Rombongan ${registration.groupName}${registration.isGroupLeader ? ' · Anda ketua' : registration.groupLeader != null ? ' · oleh ${registration.groupLeader}' : ''}',
-                                      style: const TextStyle(
-                                          fontSize: 12,
-                                          color: AppColors.muted))),
-                            ]),
-                          ],
-                          if (registration != null &&
                               w.registrationForm.isNotEmpty &&
                               (registration.status ==
                                       RegistrationStatus.registered ||
@@ -409,10 +393,7 @@ class WorkshopDetailScreen extends ConsumerWidget {
         title: registration.formIncomplete
             ? 'Lengkapi Formulir'
             : 'Ubah Jawaban Formulir',
-        submitLabel: 'Simpan',
-        note: registration.groupName != null
-            ? 'Anda didaftarkan dalam rombongan ${registration.groupName}.'
-            : null);
+        submitLabel: 'Simpan');
     if (answers == null || !context.mounted) return;
     try {
       await ref

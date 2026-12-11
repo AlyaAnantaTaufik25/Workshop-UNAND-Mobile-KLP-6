@@ -12,6 +12,7 @@ import 'package:workshop_peserta/main.dart';
 import 'package:workshop_peserta/modules/attendance/providers/attendance_provider.dart';
 import 'package:workshop_peserta/modules/attendance/providers/screenshot_provider.dart';
 import 'package:workshop_peserta/modules/certificates/providers/certificate_provider.dart';
+import 'package:workshop_peserta/modules/certificates/widgets/certificate_pdf_preview.dart';
 import 'package:workshop_peserta/modules/profile/providers/profile_photo_provider.dart';
 import 'package:workshop_peserta/routing/app_router.dart';
 
@@ -37,6 +38,8 @@ Future<TestApp> startApp(WidgetTester tester,
   addTearDown(tester.view.resetPhysicalSize);
   addTearDown(tester.view.resetDevicePixelRatio);
 
+  // Plugin render PDF native tidak tersedia di uji widget → pakai gambar sertifikat cadangan
+  CertificatePdfPreview.aktif = false;
   FlutterSecureStorage.setMockInitialValues({});
   signedIn.value = false;
   final backend = FakeBackend();

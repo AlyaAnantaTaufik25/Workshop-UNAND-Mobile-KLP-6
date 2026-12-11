@@ -119,15 +119,11 @@ class Workshop {
       this.endDate,
       this.sessions = const [],
       this.registrationForm = const [],
-      this.allowGroup = true,
       this.ignoreLocation = false,
       required this.days});
 
   /// Pertanyaan tambahan form pendaftaran (dibuat Humas/Mitra per kegiatan)
   final List<RegistrationQuestion> registrationForm;
-
-  /// Kegiatan menerima pendaftaran rombongan
-  final bool allowGroup;
 
   /// Mode uji (diatur Humas): presensi tidak memeriksa radius lokasi
   final bool ignoreLocation;
@@ -250,15 +246,18 @@ class Workshop {
     final attendanceState = jsonString(json['attendanceState'], 'not-open');
     final attendanceDate =
         jsonStringOrNull(json['attendanceDate']) ?? IdDate.iso(start);
-    // Kegiatan online selesai: absensi dengan unggah bukti dibuka untuk hari terakhir
+    // Kegiatan online: tanpa QR/kode. Absensi (form unggah bukti, satu per sesi)
+    // dibuka setelah kegiatan dinyatakan selesai sampai ditutup penyelenggara.
+    final online = jsonString(json['mode']) == 'online';
     final bukti = json['buktiOnline'];
-    final proofAfterEvent = jsonString(json['mode']) == 'online' &&
-        !cancelled &&
-        attendanceState != 'open' &&
-        bukti is Map &&
-        bukti['dibuka'] == true;
-    final proofDay =
-        proofAfterEvent ? jsonStringOrNull(bukti['tanggal']) : null;
+    final proofAfterEvent =
+        online && !cancelled && bukti is Map && bukti['dibuka'] == true;
+    final proofSessions = <String>{
+      if (proofAfterEvent && bukti['sesi'] is List)
+        for (final t in bukti['sesi'] as List) '$t',
+      if (proofAfterEvent && jsonStringOrNull(bukti['tanggal']) != null)
+        jsonString(bukti['tanggal']),
+    };
     final proofDeadline = proofAfterEvent
         ? DateTime.tryParse(jsonString(bukti['batas']))?.toLocal()
         : null;
@@ -269,7 +268,10 @@ class Workshop {
         : null;
     AttendanceWindow windowFor(String iso) {
       if (cancelled) return AttendanceWindow.closed;
-      if (proofDay != null && iso == proofDay) return AttendanceWindow.open;
+      if (online) {
+        if (proofSessions.contains(iso)) return AttendanceWindow.open;
+        return completed ? AttendanceWindow.closed : AttendanceWindow.notOpen;
+      }
       if (attendanceState == 'closed') return AttendanceWindow.closed;
       if (attendanceState != 'open') return AttendanceWindow.notOpen;
       final compare = iso.compareTo(attendanceDate);
@@ -283,7 +285,6 @@ class Workshop {
           id: iso, date: IdDate.long(d), time: time, window: windowFor(iso));
     }).toList();
 
-    final online = jsonString(json['mode']) == 'online';
     final building = jsonString(json['gedung']);
     final description = jsonString(json['deskripsi']).isNotEmpty
         ? jsonString(json['deskripsi'])
@@ -347,7 +348,6 @@ class Workshop {
         for (final q in jsonList(json['formPendaftaran']))
           RegistrationQuestion.fromJson(jsonMap(q))
       ].where((q) => q.id.isNotEmpty).toList(growable: false),
-      allowGroup: json['izinkanRombongan'] != false,
       ignoreLocation: json['abaikanLokasi'] == true,
       days: days,
     );
@@ -489,19 +489,11 @@ class Registration {
       this.progress,
       this.formIncomplete = false,
       this.answers = const [],
-      this.groupName,
-      this.groupLeader,
-      this.isGroupLeader = false,
       this.dailyAttendance = const {}});
 
   /// Ada pertanyaan wajib form pendaftaran yang belum dijawab
-  /// (mis. anggota yang didaftarkan ketua rombongan)
   final bool formIncomplete;
   final List<RegistrationAnswer> answers;
-
-  /// Rombongan (pendaftaran kelompok) — null bila mendaftar sendiri
-  final String? groupName, groupLeader;
-  final bool isGroupLeader;
 
   /// Kehadiran x/y sesi & syarat sertifikat
   final AttendanceProgress? progress;
@@ -541,9 +533,6 @@ class Registration {
         for (final a in jsonList(json['jawaban']))
           RegistrationAnswer.fromJson(jsonMap(a))
       ],
-      groupName: jsonStringOrNull(jsonMap(json['rombongan'])['nama']),
-      groupLeader: jsonStringOrNull(jsonMap(json['rombongan'])['ketua']),
-      isGroupLeader: jsonMap(json['rombongan'])['sayaKetua'] == true,
       dailyAttendance: Map.unmodifiable(daily),
     );
   }

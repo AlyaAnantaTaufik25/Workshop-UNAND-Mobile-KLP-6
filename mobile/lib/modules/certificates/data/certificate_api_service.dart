@@ -16,8 +16,9 @@ class CertificateApiService {
   /// GET /certificates/my — sertifikat yang sudah terbit untuk peserta
   Future<List<Certificate>> getMyCertificates() => apiCall(
         () => _dio.get(ApiEndpoints.myCertificates),
-        (data) =>
-            jsonList(data).map((e) => Certificate.fromJson(jsonMap(e))).toList(),
+        (data) => jsonList(data)
+            .map((e) => Certificate.fromJson(jsonMap(e)))
+            .toList(),
       );
 
   /// GET /certificates/verify/:nomor — verifikasi keaslian (publik)
@@ -29,7 +30,8 @@ class CertificateApiService {
 
   /// GET /certificates/issued/:code/pdf — berkas PDF resmi (ber-QR verifikasi)
   /// [prefetch] = salinan offline otomatis (server tidak menghitungnya sebagai "sudah diunduh").
-  Future<Uint8List> downloadCertificatePdf(String code, {bool prefetch = false}) async {
+  Future<Uint8List> downloadCertificatePdf(String code,
+      {bool prefetch = false}) async {
     try {
       final response = await _dio.get<List<int>>(
         ApiEndpoints.downloadCertificate(code),
