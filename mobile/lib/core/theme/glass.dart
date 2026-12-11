@@ -133,13 +133,34 @@ class Glass extends StatelessWidget {
             )
           : body,
     );
-    final card = DecoratedBox(
-      decoration: BoxDecoration(borderRadius: shape, boxShadow: GlassStyle.shadow),
-      child: clipped,
-    );
+    // Bayangan hanya di luar kartu: kartu kaca setengah transparan, sehingga bayangan biasa
+    // ikut tembus terlihat sebagai noda abu-abu di dalam kartu.
+    final card = CustomPaint(painter: BayanganLuar(radius), child: clipped);
     if (onTap == null) return card;
     return Pressable(onTap: onTap, borderRadius: shape, child: card);
   }
+}
+
+/// Bayangan [GlassStyle.shadow] yang hanya dilukis di luar bentuk kartu
+class BayanganLuar extends CustomPainter {
+  const BayanganLuar(this.radius, {this.bayangan = GlassStyle.shadow});
+  final double radius;
+  final List<BoxShadow> bayangan;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rrect = RRect.fromRectAndRadius(Offset.zero & size, Radius.circular(radius));
+    final luar = Path()..addRect((Offset.zero & size).inflate(80));
+    canvas.save();
+    canvas.clipPath(Path.combine(PathOperation.difference, luar, Path()..addRRect(rrect)));
+    for (final s in bayangan) {
+      canvas.drawRRect(rrect.shift(s.offset).inflate(s.spreadRadius), s.toPaint());
+    }
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(BayanganLuar old) => old.radius != radius || old.bayangan != bayangan;
 }
 
 /// Kerangka memuat (skeleton) berkilau di atas kartu kaca

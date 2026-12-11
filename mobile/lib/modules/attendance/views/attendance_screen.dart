@@ -425,7 +425,9 @@ class AttendanceStatusScreen extends ConsumerWidget {
                 padding: const EdgeInsets.all(20),
                 children: [
                   SurfaceCard(
-                      child: Column(children: [
+                      child: SizedBox(
+                          width: double.infinity,
+                          child: Column(children: [
                     CircleAvatar(
                         radius: 29,
                         backgroundColor: present
@@ -448,7 +450,7 @@ class AttendanceStatusScreen extends ConsumerWidget {
                     const SizedBox(height: 6),
                     const Text('Tarik ke bawah untuk memperbarui status',
                         style: TextStyle(fontSize: 11, color: AppColors.muted))
-                  ])),
+                  ]))),
                   const SizedBox(height: 18),
                   if (w != null)
                     SurfaceCard(

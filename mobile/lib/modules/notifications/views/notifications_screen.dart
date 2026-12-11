@@ -15,13 +15,12 @@ class NotificationsScreen extends ConsumerWidget {
     final notifications = state.notifications;
     return Scaffold(
         appBar: AppBar(title: const Text('Notifikasi'), actions: [
-          TextButton(
-              onPressed: state.unread == 0 ? null : () => store.markRead(null),
-              child: const SizedBox(
-                  width: 64,
-                  child: Text('Tandai semua dibaca',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(fontSize: 11))))
+          Padding(
+              padding: const EdgeInsets.only(right: 8),
+              child: IconButton(
+                  tooltip: 'Tandai semua dibaca',
+                  onPressed: state.unread == 0 ? null : () => store.markRead(null),
+                  icon: const Icon(Icons.done_all_rounded))),
         ]),
         body: RefreshIndicator(
             onRefresh: store.refresh,

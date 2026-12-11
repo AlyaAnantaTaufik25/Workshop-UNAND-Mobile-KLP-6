@@ -278,7 +278,8 @@ void main() {
     await tester.tap(find.byTooltip('Buka notifikasi'));
     await tester.pumpAndSettle();
     expect(find.text('Kursi Anda sudah tercatat.'), findsOneWidget);
-    await press(tester, 'Tandai semua dibaca');
+    await tester.tap(find.byTooltip('Tandai semua dibaca'));
+    await tester.pumpAndSettle();
     expect(app.state.unread, 0);
     expect(app.backend.notifications.every((n) => n['belumDibaca'] == false),
         isTrue);
