@@ -7,6 +7,7 @@ import 'core/push/push_service.dart';
 import 'core/storage/offline_cache.dart';
 import 'core/theme/app_theme.dart';
 import 'core/theme/glass.dart';
+import 'core/widgets/splash_screen.dart';
 import 'routing/app_router.dart';
 import 'package:workshop_peserta/core/widgets/responsive.dart';
 
@@ -46,11 +47,14 @@ class WorkshopPesertaApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       theme: AppTheme.lightTheme,
       routerConfig: appRouter,
-      builder: (context, child) => GlassBackground(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: lebarAplikasiMaks),
-            child: child,
+      // Splash animasi menumpuk di atas aplikasi saat dibuka, lalu memudar
+      builder: (context, child) => SplashGate(
+        child: GlassBackground(
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: lebarAplikasiMaks),
+              child: child,
+            ),
           ),
         ),
       ),

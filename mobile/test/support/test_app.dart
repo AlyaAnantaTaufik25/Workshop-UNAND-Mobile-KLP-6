@@ -17,6 +17,8 @@ import 'package:workshop_peserta/modules/certificates/widgets/certificate_pdf_pr
 import 'package:workshop_peserta/modules/profile/providers/profile_photo_provider.dart';
 import 'package:workshop_peserta/routing/app_router.dart';
 
+import 'package:workshop_peserta/core/widgets/splash_screen.dart';
+
 import 'fake_backend.dart';
 
 /// Aplikasi lengkap yang terhubung ke [FakeBackend] melalui Dio.
@@ -44,6 +46,8 @@ Future<TestApp> startApp(WidgetTester tester,
 
   // Plugin render PDF native tidak tersedia di uji widget → pakai gambar sertifikat cadangan
   CertificatePdfPreview.aktif = false;
+  // Splash pembuka dimatikan agar layar yang diuji langsung tampil
+  SplashGate.aktif = false;
   FlutterSecureStorage.setMockInitialValues({});
   signedIn.value = false;
   final backend = FakeBackend();
