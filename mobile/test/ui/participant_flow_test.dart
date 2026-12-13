@@ -9,10 +9,19 @@ import 'package:image/image.dart' as img;
 import 'package:workshop_peserta/core/data/participant_store.dart';
 import 'package:workshop_peserta/core/network/network_providers.dart';
 import 'package:workshop_peserta/core/theme/glass.dart';
+import 'package:workshop_peserta/modules/attendance/providers/attendance_provider.dart';
 import 'package:workshop_peserta/modules/attendance/providers/screenshot_provider.dart';
 import 'package:workshop_peserta/routing/app_router.dart';
 
+import '../support/fake_backend.dart';
 import '../support/test_app.dart';
+
+// Kegiatan offline dengan titik lokasi (geofence) agar posisi perangkat dibaca
+void _geofence(FakeBackend b) {
+  final w = b.workshops.firstWhere((w) => w['slug'] == 'kuliah-umum-ai');
+  w['latitude'] = -0.9145;
+  w['longitude'] = 100.4602;
+}
 
 void main() {
   testWidgets('login menolak akun non-peserta, sandi salah, lalu berhasil',
@@ -177,6 +186,44 @@ void main() {
     expect(app.backend.reviews['karya-ilmiah']?['rating'], 4);
     expect(find.text('Ulasan Anda · 4★'), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('fake GPS terdeteksi: presensi ditolak dan peserta diberi tahu',
+      (tester) async {
+    final app = await startApp(tester,
+        signIn: true,
+        siapkan: _geofence,
+        posisi: DevicePosition(-0.9145, 100.4602,
+            accuracy: 5, mocked: true, timestamp: DateTime.now()));
+    appRouter.push('/attendance?workshop=kuliah-umum-ai');
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).first, 'abc123');
+    await press(tester, 'Kirim Presensi');
+    expect(find.text('Lokasi palsu terdeteksi'), findsOneWidget);
+    expect(app.backend.lastFakeGps?['mock'], true);
+    expect(app.backend.lastFakeGps?['sumber'], isNotNull);
+    expect(app.state.registrationFor('kuliah-umum-ai')!.attendance,
+        AttendanceStatus.pending);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('presensi asli mengirim akurasi & waktu posisi ke server',
+      (tester) async {
+    final waktu = DateTime.now();
+    final app = await startApp(tester,
+        signIn: true,
+        siapkan: _geofence,
+        posisi: DevicePosition(-0.9145, 100.4602, accuracy: 9.5, timestamp: waktu));
+    appRouter.push('/attendance?workshop=kuliah-umum-ai');
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).first, 'abc123');
+    await press(tester, 'Kirim Presensi');
+    expect(find.text('Presensi berhasil'), findsOneWidget);
+    final body = app.backend.lastCheckIn!;
+    expect(body['mock'], false);
+    expect(body['accuracy'], 9.5);
+    expect(body['posisiAt'], waktu.millisecondsSinceEpoch);
+    expect(body['dikirimAt'], isA<int>());
   });
 
   testWidgets('presensi offline memakai kode panitia dan menolak kode salah',

@@ -426,6 +426,10 @@ class FakeBackend implements HttpClientAdapter {
     return fail(404, 'Endpoint tidak ditemukan: $method $path');
   }
 
+  /// Body check-in terakhir (diterima) & percobaan lokasi palsu terakhir
+  Map<String, dynamic>? lastCheckIn;
+  Map<String, dynamic>? lastFakeGps;
+
   ResponseBody _submitAttendance(Map<String, dynamic> body, {required bool upload}) {
     final w = _findWorkshop(body['workshopId']);
     if (w == null) return _json({'success': false, 'message': 'Kegiatan tidak ditemukan'}, 404);
@@ -440,6 +444,12 @@ class FakeBackend implements HttpClientAdapter {
     if (reg == null || reg['status'] == 'cancelled') {
       return state('not-registered', 'Anda belum terdaftar pada kegiatan ini');
     }
+    // Anti fake GPS: perangkat melaporkan lokasi tiruan → ditolak seperti server
+    if (!upload && body['mock'] == true) {
+      lastFakeGps = Map<String, dynamic>.from(body);
+      return state('fake-gps', 'Terdeteksi lokasi palsu (fake GPS) di perangkat Anda.');
+    }
+    if (!upload && body['latitude'] != null) lastCheckIn = Map<String, dynamic>.from(body);
     // Online: form bukti per sesi (buktiOnline.sesi), langsung hadir
     final bukti = w['buktiOnline'] as Map<String, dynamic>?;
     if (bukti == null && w['attendanceState'] != 'open') {

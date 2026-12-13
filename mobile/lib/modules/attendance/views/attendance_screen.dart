@@ -32,6 +32,14 @@ const _scanResults = {
     'Di luar lokasi',
     'Anda perlu berada di area kegiatan untuk melakukan presensi.'
   ),
+  'fake-gps': (
+    'Lokasi palsu terdeteksi',
+    'Presensi ditolak karena sistem mendeteksi fake GPS / mock location. Matikan aplikasi pemalsu lokasi dan opsi "Aplikasi lokasi palsu" di Opsi Pengembang. Percobaan ini tercatat dan terlihat oleh panitia.'
+  ),
+  'stale-location': (
+    'Lokasi perlu diperbarui',
+    'Titik lokasi yang dikirim sudah terlalu lama. Coba kirim presensi lagi.'
+  ),
   'location-denied': (
     'Lokasi tidak tersedia',
     'Izinkan akses lokasi dan aktifkan GPS untuk melanjutkan presensi.'

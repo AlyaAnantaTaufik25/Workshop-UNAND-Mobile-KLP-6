@@ -34,6 +34,8 @@ Future<TestApp> startApp(WidgetTester tester,
     {Size size = const Size(430, 932),
     bool signIn = false,
     bool turOtomatis = false,
+    DevicePosition posisi = const DevicePosition(-0.9145, 100.4602, accuracy: 12),
+    void Function(FakeBackend backend)? siapkan,
     Future<ScreenshotEvidence?> Function()? picker}) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -45,6 +47,7 @@ Future<TestApp> startApp(WidgetTester tester,
   FlutterSecureStorage.setMockInitialValues({});
   signedIn.value = false;
   final backend = FakeBackend();
+  siapkan?.call(backend);
   final saved = <String, Uint8List>{};
   final container = ProviderContainer(overrides: [
     realtimeEnabledProvider.overrideWithValue(false),
@@ -54,7 +57,7 @@ Future<TestApp> startApp(WidgetTester tester,
           onSessionExpired: () => signedIn.value = false,
         )),
     devicePositionProvider
-        .overrideWithValue(() async => const DevicePosition(-0.9145, 100.4602)),
+        .overrideWithValue(() async => posisi),
     certificateFileSaverProvider.overrideWithValue((name, bytes) async {
       saved[name] = bytes;
       return '/dokumen/$name';

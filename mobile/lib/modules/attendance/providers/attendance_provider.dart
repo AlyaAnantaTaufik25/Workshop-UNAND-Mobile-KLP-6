@@ -10,9 +10,17 @@ final attendanceApiServiceProvider = Provider<AttendanceApiService>((ref) {
 });
 
 /// Posisi perangkat untuk validasi radius lokasi (geofence) presensi offline.
+///
+/// Data pendukung anti fake GPS ikut dikirim ke server: [mocked] (Android melaporkan
+/// lokasi berasal dari aplikasi pemalsu / mock location), [accuracy] (meter) dan
+/// [timestamp] saat titik diambil.
 class DevicePosition {
-  const DevicePosition(this.latitude, this.longitude);
+  const DevicePosition(this.latitude, this.longitude,
+      {this.accuracy, this.mocked = false, this.timestamp});
   final double latitude, longitude;
+  final double? accuracy;
+  final bool mocked;
+  final DateTime? timestamp;
 }
 
 /// Kegagalan membaca lokasi yang dijelaskan ke peserta
@@ -45,6 +53,9 @@ final devicePositionProvider =
       locationSettings: const LocationSettings(
           accuracy: LocationAccuracy.high, timeLimit: Duration(seconds: 20)),
     );
-    return DevicePosition(position.latitude, position.longitude);
+    return DevicePosition(position.latitude, position.longitude,
+        accuracy: position.accuracy,
+        mocked: position.isMocked,
+        timestamp: position.timestamp);
   };
 });

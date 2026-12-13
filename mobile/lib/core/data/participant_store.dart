@@ -435,6 +435,9 @@ class ParticipantStore extends StateNotifier<ParticipantState> {
       code: code,
       latitude: position?.latitude,
       longitude: position?.longitude,
+      accuracy: position?.accuracy,
+      mocked: position?.mocked ?? false,
+      positionTime: position?.timestamp,
     ));
   }
 
