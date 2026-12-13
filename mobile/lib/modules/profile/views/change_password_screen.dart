@@ -7,8 +7,6 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/workshop_widgets.dart';
 import 'package:workshop_peserta/core/widgets/responsive.dart';
 
-/// Ubah kata sandi. Mode [forced]: akun baru direset Humas ke kata sandi
-/// bawaan, sehingga peserta wajib membuat kata sandi baru sebelum lanjut.
 class ChangePasswordScreen extends ConsumerStatefulWidget {
   const ChangePasswordScreen({super.key, this.forced = false});
   final bool forced;

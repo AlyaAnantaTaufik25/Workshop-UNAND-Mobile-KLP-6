@@ -4,9 +4,6 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
-/// Efek konfeti ringan (tanpa paket tambahan) — sama dengan versi web:
-/// dirayakan saat presensi tercatat hadir & saat sertifikat baru terbit.
-/// Tidak dijalankan bila pengguna mematikan animasi (aksesibilitas).
 const _warna = [
   Color(0xFF14532D),
   Color(0xFF16A34A),
@@ -28,10 +25,8 @@ void showKonfeti(BuildContext context, {int jumlah = 120}) {
   overlay.insert(entry);
 }
 
-// flutter_secure_storage 10: penyimpanan Android otomatis terenkripsi (opsi lama tidak diperlukan)
 const _storage = FlutterSecureStorage();
 
-/// Rayakan sekali saja per kunci (mis. kode sertifikat), diingat di perangkat.
 Future<void> konfetiSekali(
     BuildContext context, String namespace, Iterable<String> kunci) async {
   final daftar = kunci.where((k) => k.isNotEmpty).toList();
@@ -48,11 +43,9 @@ Future<void> konfetiSekali(
         key: key,
         value: jsonEncode(
             semua.sublist(math.max(0, semua.length - 500))));
-    // Pemasangan pertama di perangkat ini: catat saja tanpa merayakan sertifikat lama
     if (raw == null) return;
     if (context.mounted) showKonfeti(context);
   } catch (_) {
-    // penyimpanan tidak tersedia — lewati perayaan
   }
 }
 
@@ -109,7 +102,6 @@ class _KonfetiState extends State<_Konfeti>
     final p = _partikel;
     if (p == null) return;
     final sekarang = _durasi * _c.value;
-    // Simulasi per ~16 ms agar kecepatan sama di layar 60/120 Hz
     final langkah = ((sekarang - _terakhir).inMicroseconds / 16667).round();
     if (langkah <= 0) return;
     _terakhir = sekarang;
@@ -173,7 +165,6 @@ class _Pelukis extends CustomPainter {
   bool shouldRepaint(_Pelukis old) => true;
 }
 
-/// Membungkus layar: bila muncul kunci baru (mis. sertifikat baru terbit), konfeti sekali.
 class RayakanSekali extends StatefulWidget {
   const RayakanSekali(
       {super.key,
@@ -182,7 +173,6 @@ class RayakanSekali extends StatefulWidget {
       this.aktif = true,
       required this.child});
   final String namespace;
-  /// false selama data belum selesai dimuat (agar sertifikat lama tidak dianggap baru)
   final bool aktif;
   final List<String> kunci;
   final Widget child;

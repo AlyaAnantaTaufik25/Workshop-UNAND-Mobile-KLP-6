@@ -2,8 +2,6 @@ import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
 import '../theme/motion.dart';
 
-/// Warna kartu ringkasan — selaras dengan `.tone-*` di portal web
-/// (biru = total, kuning = menunggu/terdaftar, hijau = selesai, merah = batal, ungu = lainnya).
 enum KartuTone {
   biru(Color(0xFF1D5FA8), Color(0xFFE8F1FB), Color(0xFF4F8FD6), Color(0xFF17467C)),
   kuning(Color(0xFFA15C07), Color(0xFFFDF1D8), Color(0xFFE5A50A), Color(0xFF7C4A06)),
@@ -15,7 +13,6 @@ enum KartuTone {
   final Color fg, bg, garis, nilai;
 }
 
-/// Kartu ringkasan yang sekaligus menjadi filter (garis aksen kiri, ikon, angka besar)
 class KartuFilter extends StatelessWidget {
   const KartuFilter({
     super.key,
@@ -107,7 +104,6 @@ class KartuFilter extends StatelessWidget {
   }
 }
 
-/// Susunan kartu 2 kolom
 class GridKartuFilter extends StatelessWidget {
   const GridKartuFilter({super.key, required this.children});
   final List<Widget> children;
@@ -122,7 +118,6 @@ class GridKartuFilter extends StatelessWidget {
       });
 }
 
-/// Pilihan bersegmen (mis. Semua mode / Online / Offline)
 class SegmenPilihan<T> extends StatelessWidget {
   const SegmenPilihan(
       {super.key, required this.pilihan, required this.nilai, required this.onChanged});

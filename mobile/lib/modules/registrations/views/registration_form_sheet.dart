@@ -7,7 +7,6 @@ import '../../../core/data/participant_models.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/workshop_widgets.dart';
 
-/// Sama dengan batas backend (formPendaftaran.util.js: MAKS_BERKAS 5 MB)
 const maxAnswerFileBytes = 5 * 1024 * 1024;
 
 const _mimeOf = {
@@ -16,8 +15,6 @@ const _mimeOf = {
   'png': ['image/png'],
 };
 
-/// Galat validasi per pertanyaan `{questionId: pesan}` (kosong = valid).
-/// [savedFiles] = id pertanyaan berkas yang sudah tersimpan di server.
 Map<String, String> validateAnswers(
     List<RegistrationQuestion> form, Map<String, Object?> values,
     {Set<String> savedFiles = const {}}) {
@@ -52,7 +49,6 @@ Map<String, String> validateAnswers(
   return errors;
 }
 
-/// Nilai form → payload API (berkas menjadi data URL base64).
 Map<String, dynamic> encodeAnswers(
     List<RegistrationQuestion> form, Map<String, Object?> values) {
   final out = <String, dynamic>{};
@@ -73,7 +69,6 @@ Map<String, dynamic> encodeAnswers(
   return out;
 }
 
-/// Nilai awal dari jawaban tersimpan (mode lengkapi/ubah).
 Map<String, Object?> initialValues(
     List<RegistrationQuestion> form, List<RegistrationAnswer> answers) {
   final values = <String, Object?>{};
@@ -91,8 +86,6 @@ Map<String, Object?> initialValues(
   return values;
 }
 
-/// Lembar isian form pendaftaran. Mengembalikan payload jawaban siap kirim,
-/// atau null bila dibatalkan.
 Future<Map<String, dynamic>?> showRegistrationFormSheet(
   BuildContext context,
   Workshop workshop, {

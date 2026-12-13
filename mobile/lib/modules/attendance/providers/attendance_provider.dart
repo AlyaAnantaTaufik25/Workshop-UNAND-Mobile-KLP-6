@@ -9,11 +9,6 @@ final attendanceApiServiceProvider = Provider<AttendanceApiService>((ref) {
   return AttendanceApiService(dioClient.dio);
 });
 
-/// Posisi perangkat untuk validasi radius lokasi (geofence) presensi offline.
-///
-/// Data pendukung anti fake GPS ikut dikirim ke server: [mocked] (Android melaporkan
-/// lokasi berasal dari aplikasi pemalsu / mock location), [accuracy] (meter) dan
-/// [timestamp] saat titik diambil.
 class DevicePosition {
   const DevicePosition(this.latitude, this.longitude,
       {this.accuracy, this.mocked = false, this.timestamp});
@@ -23,7 +18,6 @@ class DevicePosition {
   final DateTime? timestamp;
 }
 
-/// Kegagalan membaca lokasi yang dijelaskan ke peserta
 class LocationUnavailable implements Exception {
   const LocationUnavailable(this.message);
   final String message;
@@ -31,8 +25,6 @@ class LocationUnavailable implements Exception {
   String toString() => message;
 }
 
-/// Mengambil lokasi perangkat (meminta izin bila perlu).
-/// Dapat di-override pada pengujian.
 final devicePositionProvider =
     Provider<Future<DevicePosition> Function()>((ref) {
   return () async {

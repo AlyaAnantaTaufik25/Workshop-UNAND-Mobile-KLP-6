@@ -55,7 +55,6 @@ class NotificationsScreen extends ConsumerWidget {
                     InkWell(
                         onTap: () {
                           if (!n.read) store.markRead(n.id);
-                          // Layar presensi berada di luar tab → dibuka di atas notifikasi (bisa kembali)
                           if (n.route.startsWith('/attendance')) {
                             context.push(n.route);
                           } else {

@@ -5,7 +5,6 @@ import '../storage/session_storage.dart';
 import '../storage/offline_cache.dart';
 import 'auth_interceptor.dart';
 
-/// Provider klien Dio terpusat
 class DioClient {
   final Dio dio;
   final SessionStorage sessionStorage;
@@ -25,14 +24,11 @@ class DioClient {
       },
     );
 
-    // Alamat server bisa diganti dari aplikasi tanpa build ulang:
-    // setiap request memakai base URL terkini.
     dio.interceptors.add(InterceptorsWrapper(onRequest: (o, h) {
       o.baseUrl = Env.apiBaseUrl;
       h.next(o);
     }));
 
-    // Pasang AuthInterceptor
     dio.interceptors.add(
       AuthInterceptor(
         sessionStorage: sessionStorage,
@@ -40,10 +36,8 @@ class DioClient {
       ),
     );
 
-    // Sinyal buruk → data terakhir (katalog, Workshop Saya, sertifikat) dari cache perangkat
     dio.interceptors.add(OfflineCacheInterceptor());
 
-    // Logging interceptor HANYA aktif saat mode debug
     if (kDebugMode) {
       dio.interceptors.add(
         LogInterceptor(

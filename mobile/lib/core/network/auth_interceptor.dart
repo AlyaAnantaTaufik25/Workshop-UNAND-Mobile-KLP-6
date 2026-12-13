@@ -1,8 +1,6 @@
 import 'package:dio/dio.dart';
 import '../storage/session_storage.dart';
 
-/// Interceptor untuk menyisipkan header Authorization Bearer token otomatis
-/// serta menangani invalidasi sesi saat menerima status HTTP 401
 class AuthInterceptor extends Interceptor {
   final SessionStorage _sessionStorage;
   final void Function()? onSessionExpired;
@@ -30,7 +28,6 @@ class AuthInterceptor extends Interceptor {
     ErrorInterceptorHandler handler,
   ) async {
     if (err.response?.statusCode == 401) {
-      // Hapus sesi jika 401 Unauthorized
       await _sessionStorage.clearSession();
       onSessionExpired?.call();
     }

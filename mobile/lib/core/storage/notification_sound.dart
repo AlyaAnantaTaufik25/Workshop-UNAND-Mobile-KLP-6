@@ -1,7 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
-/// Nyala/mati bunyi & getar notifikasi real-time, disimpan per perangkat.
 class NotificationSoundSetting extends StateNotifier<bool> {
   NotificationSoundSetting([FlutterSecureStorage? storage])
       : _storage = storage ?? const FlutterSecureStorage(),
@@ -17,7 +16,6 @@ class NotificationSoundSetting extends StateNotifier<bool> {
       final value = await _storage.read(key: _key);
       if (mounted && value != null) state = value != 'off';
     } catch (_) {
-      // Penyimpanan tidak tersedia: tetap gunakan bawaan (aktif)
     }
   }
 

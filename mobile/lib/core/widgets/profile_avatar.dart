@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import '../data/participant_models.dart';
 import '../theme/app_theme.dart';
 
-/// Inisial dua huruf dari nama
 String initialsOf(String name) => name
     .split(' ')
     .where((s) => s.isNotEmpty)
@@ -11,7 +10,6 @@ String initialsOf(String name) => name
     .map((s) => s[0].toUpperCase())
     .join();
 
-/// Avatar pengguna: foto profil dari server bila ada, selain itu inisial nama
 class ProfileAvatar extends StatelessWidget {
   const ProfileAvatar({super.key, required this.profile, this.size = 40, this.fontSize});
   final ParticipantProfile? profile;

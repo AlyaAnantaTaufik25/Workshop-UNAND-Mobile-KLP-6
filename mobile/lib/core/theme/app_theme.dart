@@ -1,25 +1,19 @@
 import 'package:flutter/material.dart';
 
-/// Token warna disamakan dengan portal web peserta
-/// (WorkshopFTIPPSI/frontend/src/pages/peserta/peserta.css & workshopStates.css).
 class AppColors {
   AppColors._();
-  // --peserta-green / --peserta-accent / --peserta-tint
   static const primary = Color(0xFF14532D);
   static const primaryHover = Color(0xFF0E4725);
   static const green = Color(0xFF228B45);
   static const paleGreen = Color(0xFFEDF7EF);
   static const statusGreen = Color(0xFF176336);
-  // Latar & teks
   static const background = Color(0xFFF7F8FA);
   static const text = Color(0xFF263238);
   static const heading = Color(0xFF14271C);
-  // --peserta-muted / --peserta-line
   static const muted = Color(0xFF55625B);
   static const border = Color(0xFFDFE6E1);
   static const inputBorder = Color(0xFFD5DDD8);
   static const secondaryBorder = Color(0xFFB9CEC0);
-  // Nada status (.peserta-status--amber/red/blue/gray)
   static const amber = Color(0xFF946515);
   static const amberBg = Color(0xFFFFF7E5);
   static const red = Color(0xFFA82E32);
@@ -28,7 +22,6 @@ class AppColors {
   static const blueBg = Color(0xFFEAF4FA);
   static const gray = Color(0xFF55625B);
   static const grayBg = Color(0xFFF0F2F1);
-  // .peserta-info
   static const info = Color(0xFF236483);
   static const infoBg = Color(0xFFEDF5FA);
 }
@@ -40,15 +33,12 @@ class AppTheme {
   static const unandGreenLight = AppColors.green;
   static const unandGold = Color(0xFFF4B400);
 
-  /// Sudut membulat seragam, lebih lembut mengikuti gaya kaca
   static const radius = 12.0;
 
-  /// Bayangan kartu web: 0 4px 16px #1a36230d
   static const cardShadow = [
     BoxShadow(color: Color(0x0D1A3623), offset: Offset(0, 4), blurRadius: 16)
   ];
 
-  /// Bayangan tombol utama web: 0 3px 9px #14532d24
   static const buttonShadow = [
     BoxShadow(color: Color(0x2414532D), offset: Offset(0, 3), blurRadius: 9)
   ];
@@ -60,7 +50,6 @@ class AppTheme {
 
   static ThemeData get lightTheme => ThemeData(
         useMaterial3: true,
-        // Transisi antarhalaman halus: memudar sambil bergeser
         pageTransitionsTheme: const PageTransitionsTheme(builders: {
           TargetPlatform.android: FadeForwardsPageTransitionsBuilder(),
           TargetPlatform.iOS: FadeForwardsPageTransitionsBuilder(),
@@ -98,7 +87,6 @@ class AppTheme {
           bodySmall:
               TextStyle(fontSize: 11, height: 1.5, color: AppColors.muted),
         ),
-        // Topbar web: putih, garis bawah, judul tebal
         appBarTheme: const AppBarTheme(
             centerTitle: false,
             toolbarHeight: 64,
@@ -131,7 +119,6 @@ class AppTheme {
         outlinedButtonTheme: OutlinedButtonThemeData(
             style: OutlinedButton.styleFrom(
                 foregroundColor: AppColors.primary,
-                // Tombol kaca: putih transparan + garis hijau lembut
                 backgroundColor: const Color(0x8CFFFFFF),
                 minimumSize: const Size(0, 46),
                 side: const BorderSide(color: Color(0xB3B9CEC0)),
@@ -188,7 +175,6 @@ class AppTheme {
         bottomSheetTheme: const BottomSheetThemeData(
             backgroundColor: Color(0xF2FFFFFF),
             surfaceTintColor: Colors.transparent),
-        // Toast web: latar #f2fcf4, garis #b9cec0, teks hijau
         snackBarTheme: SnackBarThemeData(
             behavior: SnackBarBehavior.floating,
             backgroundColor: AppColors.primary,

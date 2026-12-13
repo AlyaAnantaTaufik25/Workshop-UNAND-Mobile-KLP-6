@@ -3,13 +3,6 @@ import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 
-/// Server backend tiruan untuk pengujian.
-///
-/// Meniru bentuk respons backend asli (WorkshopFTIPPSI/backend):
-/// `{ success, message, data }` / `{ success:false, message, errors }`,
-/// termasuk `myRegistration.attendanceDays` dan `attendanceDate`.
-/// Dipasang sebagai [HttpClientAdapter] Dio sehingga API service, store,
-/// dan layar yang diuji adalah kode produksi apa adanya.
 class FakeBackend implements HttpClientAdapter {
   FakeBackend() {
     reset();
@@ -21,7 +14,6 @@ class FakeBackend implements HttpClientAdapter {
   final requests = <String>[];
   final resetRequests = <String>[];
 
-  /// Simulasikan token yang sudah tidak berlaku (server membalas 401)
   bool tokenExpired = false;
   late Map<String, dynamic> user;
   late List<Map<String, dynamic>> workshops;
@@ -244,8 +236,6 @@ class FakeBackend implements HttpClientAdapter {
     return null;
   }
 
-  // ───────────────────────── HTTP ─────────────────────────
-
   @override
   Future<ResponseBody> fetch(RequestOptions options,
       Stream<Uint8List>? requestStream, Future<void>? cancelFuture) async {
@@ -267,7 +257,6 @@ class FakeBackend implements HttpClientAdapter {
       if (body['password'] != 'password123') {
         return fail(401, 'Email/NIM atau kata sandi salah');
       }
-      // Akun bukan peserta (mis. data NIM yang terhubung ke akun staf) → ditolak aplikasi
       if (body['email'] == '2011511001') {
         return ok({
           'token': 'token-humas',
@@ -316,7 +305,6 @@ class FakeBackend implements HttpClientAdapter {
     switch ((method, path)) {
       case ('GET', '/auth/me'):
         return ok(user);
-      // Ulasan: hanya kegiatan selesai yang dihadiri (karya-ilmiah) yang boleh diulas
       case ('GET', '/feedback/reviews/my'):
         return ok({'reviews': reviews.values.toList(), 'eligible': ['karya-ilmiah']});
       case ('PUT', '/feedback/reviews/karya-ilmiah'):
@@ -338,7 +326,6 @@ class FakeBackend implements HttpClientAdapter {
         return ok(null);
       case ('GET', '/workshops'):
         return ok(workshops.map(_withRegistration).toList());
-      // Rekomendasi: kegiatan terbuka yang belum didaftari (alasan seperti server)
       case ('GET', '/workshops/rekomendasi'):
         return ok({
           'dasar': {'jenisPeserta': user['jenis'], 'kategori': <String>[]},
@@ -426,7 +413,6 @@ class FakeBackend implements HttpClientAdapter {
     return fail(404, 'Endpoint tidak ditemukan: $method $path');
   }
 
-  /// Body check-in terakhir (diterima) & percobaan lokasi palsu terakhir
   Map<String, dynamic>? lastCheckIn;
   Map<String, dynamic>? lastFakeGps;
 
@@ -444,13 +430,11 @@ class FakeBackend implements HttpClientAdapter {
     if (reg == null || reg['status'] == 'cancelled') {
       return state('not-registered', 'Anda belum terdaftar pada kegiatan ini');
     }
-    // Anti fake GPS: perangkat melaporkan lokasi tiruan → ditolak seperti server
     if (!upload && body['mock'] == true) {
       lastFakeGps = Map<String, dynamic>.from(body);
       return state('fake-gps', 'Terdeteksi lokasi palsu (fake GPS) di perangkat Anda.');
     }
     if (!upload && body['latitude'] != null) lastCheckIn = Map<String, dynamic>.from(body);
-    // Online: form bukti per sesi (buktiOnline.sesi), langsung hadir
     final bukti = w['buktiOnline'] as Map<String, dynamic>?;
     if (bukti == null && w['attendanceState'] != 'open') {
       return state('not-open', 'Sesi presensi tidak sedang dibuka');

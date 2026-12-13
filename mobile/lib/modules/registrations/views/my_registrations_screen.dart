@@ -11,7 +11,6 @@ import '../../../core/theme/motion.dart';
 import '../../../core/widgets/filter_kartu.dart';
 import 'package:workshop_peserta/core/widgets/responsive.dart';
 
-/// Kategori status di halaman Kegiatan Saya (selaras dengan web)
 enum _Kategori { terdaftar, selesai, batal }
 
 _Kategori _kategori(Registration r) {
@@ -54,7 +53,6 @@ class _MyRegistrationsScreenState extends ConsumerState<MyRegistrationsScreen> {
         .where((r) => _mode == null || r.workshop.delivery == _mode)
         .toList();
 
-    // Pengelompokan: perlu tindakan → akan datang → selesai → dibatalkan
     final grup = <(String, String, List<Registration>)>[];
     void tambah(String judul, String ket, Iterable<Registration> items,
         {bool terbaru = false}) {
@@ -250,7 +248,6 @@ class _MyRegistrationsScreenState extends ConsumerState<MyRegistrationsScreen> {
             ])));
   }
 
-  /// Menu ⋮: aksi tambahan agar kartu tetap ringkas
   Widget _menu(BuildContext context, Registration r, bool harian) => PopupMenuButton<String>(
       tooltip: 'Opsi lainnya',
       icon: const Icon(Icons.more_vert_rounded, size: 20, color: AppColors.muted),
@@ -285,7 +282,6 @@ class _MyRegistrationsScreenState extends ConsumerState<MyRegistrationsScreen> {
                       title: Text('Batalkan Pendaftaran', style: TextStyle(color: AppColors.red)))),
           ]);
 
-  /// `.peserta-datebox`: tanggal mulai kegiatan
   Widget _dateBox(Workshop w) {
     final start = IdDate.parse(w.days.first.id) ?? DateTime.now();
     return DateBox(
@@ -360,7 +356,6 @@ class _GrupHead extends StatelessWidget {
 }
 
 
-/// Ringkasan singkat di atas daftar
 class _Ringkasan extends StatelessWidget {
   const _Ringkasan({required this.total, required this.aktif, required this.perluAksi});
   final int total, aktif, perluAksi;
@@ -394,7 +389,6 @@ class _Angka extends StatelessWidget {
       ]));
 }
 
-/// Chip filter status dengan jumlah
 class _ChipFilter extends StatelessWidget {
   const _ChipFilter(
       {required this.label, required this.jumlah, required this.tone, required this.aktif, required this.onTap});
@@ -451,7 +445,6 @@ class _Meta extends StatelessWidget {
       ]);
 }
 
-/// Pil status berikon (pendaftaran, kehadiran, formulir)
 class _Pil extends StatelessWidget {
   const _Pil(this.ikon, this.teks, this.tone);
   final IconData ikon;

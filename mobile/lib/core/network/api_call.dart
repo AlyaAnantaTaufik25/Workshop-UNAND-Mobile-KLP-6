@@ -1,11 +1,6 @@
 import 'package:dio/dio.dart';
 import 'api_exceptions.dart';
 
-/// Menjalankan permintaan HTTP ke backend dan mengembalikan field `data`
-/// dari respons standar `{ success, message, data }`.
-///
-/// Seluruh kegagalan diubah menjadi [ApiException] dengan pesan dari server
-/// (berbahasa Indonesia), sehingga layar cukup menampilkan `error.message`.
 Future<T> apiCall<T>(
   Future<Response<dynamic>> Function() request,
   T Function(dynamic data) parse,
@@ -28,7 +23,6 @@ Future<T> apiCall<T>(
   }
 }
 
-/// Mengubah [DioException] menjadi [ApiException] yang ramah pengguna.
 ApiException toApiException(DioException e) {
   final body = e.response?.data;
   final status = e.response?.statusCode;
@@ -80,7 +74,6 @@ ApiException _fromBody(Map<dynamic, dynamic> body, int? status) {
   );
 }
 
-/// Helper konversi JSON yang toleran terhadap tipe angka/teks dari server.
 String jsonString(dynamic value, [String fallback = '']) =>
     value == null ? fallback : value.toString();
 

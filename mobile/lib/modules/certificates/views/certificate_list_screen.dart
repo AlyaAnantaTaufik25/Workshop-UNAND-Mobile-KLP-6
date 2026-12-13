@@ -19,8 +19,6 @@ class CertificateListScreen extends ConsumerStatefulWidget {
       _CertificateListScreenState();
 }
 
-/// Daftar sertifikat bergaya "laci arsip": penanda tahun di atas laci,
-/// tiap sertifikat berupa map berkas dengan lembar sertifikat yang menyembul.
 class _CertificateListScreenState extends ConsumerState<CertificateListScreen> {
   final _cari = TextEditingController();
   String _kata = '';
@@ -58,7 +56,6 @@ class _CertificateListScreenState extends ConsumerState<CertificateListScreen> {
     final state = ref.watch(participantStoreProvider);
     final store = ref.read(participantStoreProvider.notifier);
     final available = state.certificates;
-    // Kegiatan yang diikuti namun sertifikatnya belum terbit
     final waiting = state.registrations.values
         .where((r) =>
             !r.isWaiting &&
@@ -108,7 +105,6 @@ class _CertificateListScreenState extends ConsumerState<CertificateListScreen> {
                     children: [
                       if (state.error != null)
                         LoadErrorBanner(state.error!, onRetry: store.refresh),
-                      // ── Pencarian & penyaring ──
                       TextField(
                           controller: _cari,
                           onChanged: (v) => setState(() => _kata = v),
@@ -217,7 +213,6 @@ class _CertificateListScreenState extends ConsumerState<CertificateListScreen> {
   }
 }
 
-/// Pil penyaring kecil
 class _Pil extends StatelessWidget {
   const _Pil(
       {required this.label,
@@ -253,7 +248,6 @@ class _Pil extends StatelessWidget {
               ]))));
 }
 
-/// Laci arsip: penanda tahun di bagian atas, isi map berkas di dalamnya
 class _Laci extends StatelessWidget {
   const _Laci(
       {required this.tahunList,
@@ -336,7 +330,6 @@ class _Laci extends StatelessWidget {
                       style: const TextStyle(
                           fontSize: 11, color: Color(0xFFB7D4C1))),
                 ])),
-            // Bagian dalam laci
             Container(
                 decoration: BoxDecoration(
                     color: const Color(0xFFF1F5F2),
@@ -350,7 +343,6 @@ class _Laci extends StatelessWidget {
   }
 }
 
-/// Map berkas: tab penerbit, lembar sertifikat menyembul, sampul depan berisi info & aksi
 class _MapBerkas extends StatelessWidget {
   const _MapBerkas(
       {required this.certificate,
@@ -373,7 +365,6 @@ class _MapBerkas extends StatelessWidget {
     return Padding(
         padding: const EdgeInsets.only(bottom: 14),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          // Tab map (penerbit)
           Container(
               margin: const EdgeInsets.only(left: 12, right: 40),
               padding: const EdgeInsets.fromLTRB(11, 5, 12, 6),
@@ -399,7 +390,6 @@ class _MapBerkas extends StatelessWidget {
                             color: warnaTeksTab))),
               ])),
           Stack(clipBehavior: Clip.none, children: [
-            // Lembar sertifikat yang menyembul dari map
             Positioned(
                 left: 18,
                 right: 18,
@@ -429,7 +419,6 @@ class _MapBerkas extends StatelessWidget {
                                 letterSpacing: 2,
                                 fontFamily: 'serif',
                                 color: AppColors.primary))))),
-            // Sampul depan
             Container(
                 margin: const EdgeInsets.only(top: 14),
                 decoration: BoxDecoration(
@@ -515,7 +504,6 @@ class _MapBerkas extends StatelessWidget {
   }
 }
 
-/// Map yang belum berisi sertifikat (masih diproses)
 class _MapProses extends StatelessWidget {
   const _MapProses({required this.workshop, required this.onTap});
   final Workshop workshop;
@@ -603,7 +591,6 @@ class _CertificateDetailScreenState
     final recipient =
         certificate?.recipient ?? state.profile?.name ?? 'Peserta';
     final issuer = certificate?.issuer ?? 'UNAND';
-    // Gambar sertifikat sederhana: dipakai saat sertifikat belum terbit atau PDF resmi tidak dapat dimuat
     final Widget tiruan = Container(
         width: double.infinity,
         padding: const EdgeInsets.all(3),

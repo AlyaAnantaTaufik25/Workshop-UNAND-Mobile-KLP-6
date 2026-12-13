@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import '../../../core/data/participant_models.dart';
 import '../../../core/theme/app_theme.dart';
 
-/// Rentang tanggal cepat untuk katalog
 enum CatalogDate { any, thisWeek, thisMonth, nextMonth }
 
 extension on CatalogDate {
@@ -15,17 +14,13 @@ extension on CatalogDate {
       };
 }
 
-/// Filter katalog (sama dengan portal web): kategori (tema), mode, tanggal, masih ada kuota.
-/// Jenis kegiatan tetap memakai chip di atas daftar.
 @immutable
 class CatalogFilter {
   const CatalogFilter(
       {this.category, this.mode, this.date = CatalogDate.any, this.seatsOnly = false});
 
-  /// Kategori = tema kegiatan (mis. "Riset & Inovasi"); null = semua
   final String? category;
 
-  /// null = semua, selain itu online/offline
   final WorkshopDelivery? mode;
   final CatalogDate date;
   final bool seatsOnly;
@@ -50,7 +45,6 @@ class CatalogFilter {
       if (start == null || end == null) return false;
       final day = DateTime(today.year, today.month, today.day);
       final (from, to) = switch (date) {
-        // Senin s.d. Minggu pekan ini
         CatalogDate.thisWeek => (
             day.subtract(Duration(days: day.weekday - 1)),
             day.add(Duration(days: 7 - day.weekday))
@@ -65,7 +59,6 @@ class CatalogFilter {
           ),
         CatalogDate.any => (day, day),
       };
-      // Kegiatan beririsan dengan rentang
       final s = DateTime(start.year, start.month, start.day);
       final e = DateTime(end.year, end.month, end.day);
       if (e.isBefore(from) || s.isAfter(to)) return false;
@@ -73,7 +66,6 @@ class CatalogFilter {
     return true;
   }
 
-  /// Ringkasan filter aktif (mis. "Teknologi · Online · Bulan ini")
   String get summary => [
         if (category != null) category!,
         if (mode != null) mode == WorkshopDelivery.online ? 'Online' : 'Offline',
@@ -82,7 +74,6 @@ class CatalogFilter {
       ].join(' · ');
 }
 
-/// Tombol "Filter" + lembar pengaturan filter
 Future<CatalogFilter?> showCatalogFilterSheet(
     BuildContext context, CatalogFilter current, List<String> categories) {
   return showModalBottomSheet<CatalogFilter>(

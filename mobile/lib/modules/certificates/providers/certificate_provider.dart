@@ -12,9 +12,6 @@ final certificateApiServiceProvider = Provider<CertificateApiService>((ref) {
   return CertificateApiService(dioClient.dio);
 });
 
-/// Menyimpan PDF sertifikat ke penyimpanan aplikasi lalu membukanya dengan
-/// penampil PDF perangkat. Mengembalikan lokasi berkas.
-/// Dapat di-override pada pengujian.
 final certificateFileSaverProvider =
     Provider<Future<String> Function(String fileName, Uint8List bytes)>((ref) {
   return (fileName, bytes) async {

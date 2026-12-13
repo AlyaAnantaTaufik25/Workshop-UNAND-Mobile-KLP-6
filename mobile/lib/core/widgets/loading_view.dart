@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-/// Widget indikator loading standar
 class LoadingView extends StatelessWidget {
   final String? message;
 

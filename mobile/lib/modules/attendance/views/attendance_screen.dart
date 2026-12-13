@@ -13,8 +13,6 @@ import 'online_attendance_screen.dart';
 import '../../../core/theme/motion.dart';
 import 'package:workshop_peserta/core/widgets/responsive.dart';
 
-/// Judul & penjelasan hasil presensi. Kunci = `state` dari backend
-/// (attendance.service.js) ditambah `success`, `other-workshop`, `error`.
 const _scanResults = {
   'success': (
     'Presensi berhasil',
@@ -611,7 +609,6 @@ class AttendanceStatusScreen extends ConsumerWidget {
   }
 }
 
-/// Foto bukti kehadiran layar penuh: memudar masuk, bisa diperbesar (cubit) & digeser
 void showEvidenceViewer(BuildContext context, String url, {String title = 'Bukti kehadiran'}) {
   showGeneralDialog<void>(
     context: context,

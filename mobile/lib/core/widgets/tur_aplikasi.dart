@@ -5,7 +5,6 @@ import '../data/participant_store.dart';
 import '../theme/app_theme.dart';
 import '../theme/glass.dart';
 
-/// Elemen yang disorot tur: 4 tab navigasi bawah + lonceng notifikasi beranda
 final turKunciNav = List.generate(4, (i) => GlobalKey(debugLabel: 'tur-nav-$i'));
 final turKunciLonceng = GlobalKey(debugLabel: 'tur-lonceng');
 
@@ -13,11 +12,9 @@ class LangkahTur {
   const LangkahTur(this.judul, this.isi, {this.target});
   final String judul, isi;
 
-  /// null = kartu di tengah layar
   final GlobalKey? target;
 }
 
-/// Langkah tur peserta — selaras dengan tur pengenalan portal web (langkahTur.js)
 List<LangkahTur> langkahTurPeserta(String? nama) {
   final depan = (nama ?? '').trim().split(' ').first;
   return [
@@ -45,10 +42,8 @@ List<LangkahTur> langkahTurPeserta(String? nama) {
   ];
 }
 
-/// Tur otomatis saat pertama kali masuk (dimatikan pada uji widget)
 final turOtomatisProvider = Provider<bool>((ref) => true);
 
-/// Langkah tur yang sedang tampil (null = tur tidak aktif)
 class TurController extends StateNotifier<int?> {
   TurController([FlutterSecureStorage? storage])
       : _storage = storage ?? const FlutterSecureStorage(),
@@ -59,14 +54,13 @@ class TurController extends StateNotifier<int?> {
 
   static String kunci(int userId) => 'serta_tur_v1_$userId';
 
-  /// Mulai tur bila akun [userId] belum pernah menyelesaikannya di perangkat ini
   Future<void> cekOtomatis(int userId) async {
     if (!_dicek.add(userId)) return;
     _userId = userId;
     try {
       if (await _storage.read(key: kunci(userId)) != null) return;
     } catch (_) {
-      return; // penyimpanan tidak tersedia: jangan ganggu pengguna
+      return;
     }
     if (mounted && state == null) state = 0;
   }
@@ -78,7 +72,6 @@ class TurController extends StateNotifier<int?> {
 
   void ke(int langkah) => state = langkah;
 
-  /// Hentikan tanpa menandai selesai (mis. saat keluar akun)
   void batal() => state = null;
 
   Future<void> selesai() async {
@@ -94,8 +87,6 @@ class TurController extends StateNotifier<int?> {
 final turProvider =
     StateNotifierProvider<TurController, int?>((ref) => TurController());
 
-/// Lapisan tur di atas seluruh shell: latar digelapkan dengan "lubang" sorotan
-/// pada elemen target dan kartu penjelasan di dekatnya.
 class TurAplikasi extends ConsumerStatefulWidget {
   const TurAplikasi({super.key, required this.child});
   final Widget child;
@@ -119,7 +110,6 @@ class _TurAplikasiState extends ConsumerState<TurAplikasi> {
     if (id != null) ref.read(turProvider.notifier).cekOtomatis(id);
   }
 
-  /// Posisi target relatif terhadap lapisan tur (null bila tidak terlihat)
   Rect? _ukur(GlobalKey? target) {
     final box = target?.currentContext?.findRenderObject();
     final root = _stackKey.currentContext?.findRenderObject();
@@ -186,7 +176,6 @@ class _Lapisan extends ConsumerWidget {
     return LayoutBuilder(builder: (context, c) {
       final lebarKartu = (c.maxWidth - 32).clamp(0.0, 360.0);
       final lubang = sorot?.inflate(6);
-      // Kartu di atas target bila target berada di separuh bawah layar, selain itu di bawahnya
       double? atas, bawah;
       var kiri = (c.maxWidth - lebarKartu) / 2;
       if (lubang != null) {
@@ -206,7 +195,6 @@ class _Lapisan extends ConsumerWidget {
         onLanjut: terakhir ? tur.selesai : () => tur.ke(langkah + 1),
       );
       return Stack(children: [
-        // Latar gelap menahan sentuhan agar aplikasi tidak tersentuh selama tur
         Positioned.fill(
           child: GestureDetector(
             behavior: HitTestBehavior.opaque,

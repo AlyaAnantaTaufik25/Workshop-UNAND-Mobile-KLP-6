@@ -1,8 +1,5 @@
 import 'package:flutter/material.dart';
 
-/// Gerak (animasi) bersama aplikasi — padanan `motion.css` di portal web:
-/// durasi pendek, kurva "ease-out" yang halus, hanya transform & opacity (ringan untuk GPU),
-/// dan otomatis nonaktif bila pengguna memilih "kurangi animasi" di pengaturan perangkat.
 class Motion {
   Motion._();
   static const fast = Duration(milliseconds: 140);
@@ -10,12 +7,9 @@ class Motion {
   static const slow = Duration(milliseconds: 320);
   static const ease = Cubic(.22, 1, .36, 1);
 
-  /// true bila animasi sebaiknya dimatikan (aksesibilitas)
   static bool reduced(BuildContext context) => MediaQuery.maybeDisableAnimationsOf(context) ?? false;
 }
 
-/// Item daftar muncul sekali: memudar sambil naik 10px, berurutan tipis per indeks.
-/// Hanya 8 item pertama yang dianimasikan agar daftar panjang tetap ringan saat digulir.
 class FadeSlideIn extends StatefulWidget {
   const FadeSlideIn({super.key, required this.child, this.index = 0});
   final Widget child;
@@ -51,7 +45,6 @@ class _FadeSlideInState extends State<FadeSlideIn> with SingleTickerProviderStat
   Widget build(BuildContext context) {
     final t = _t;
     if (t == null) return widget.child;
-    // FadeTransition + SlideTransition: tanpa rebuild anak di setiap frame
     return FadeTransition(
       opacity: t,
       child: SlideTransition(
@@ -62,8 +55,6 @@ class _FadeSlideInState extends State<FadeSlideIn> with SingleTickerProviderStat
   }
 }
 
-/// Area ketuk dengan umpan balik tekan: sedikit mengecil saat disentuh lalu kembali.
-/// Memakai status sorot InkWell, jadi batal otomatis ketika jari mulai menggulir.
 class Pressable extends StatefulWidget {
   const Pressable({super.key, required this.child, required this.onTap, this.borderRadius, this.scale = .98});
   final Widget child;

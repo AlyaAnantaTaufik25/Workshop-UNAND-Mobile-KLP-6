@@ -4,16 +4,11 @@ import 'package:flutter/material.dart';
 
 import 'motion.dart';
 
-/// Liquid glass — gaya kaca bening yang sama dengan portal web
-/// (frontend/src/components/liquid-glass.css): latar gradasi lembut di belakang,
-/// kotak transparan ber-blur, garis tepi terang, dan kilau di sisi atas.
 class GlassStyle {
   GlassStyle._();
   static const radius = 18.0;
-  /// Blur latar hanya untuk panel/popup (`strong`). Kartu biasa tanpa blur: latar aplikasi
-  /// berupa gradasi halus sehingga hasil blur nyaris sama, tetapi biayanya besar di GPU.
   static const blur = 10.0;
-  static const border = Color(0xC7FFFFFF); // putih 78%
+  static const border = Color(0xC7FFFFFF);
   static const highlight = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
@@ -31,8 +26,6 @@ class GlassStyle {
   ];
 }
 
-/// Latar gradasi lembut (hijau, emas, biru, tosca) di belakang seluruh aplikasi.
-/// Ukuran noda warna mengikuti layar & memudar bertahap agar menyebar rata (tanpa "bulatan").
 class GlassBackground extends StatelessWidget {
   const GlassBackground({super.key, required this.child});
   final Widget child;
@@ -64,7 +57,6 @@ class GlassBackground extends StatelessWidget {
       ]);
 }
 
-/// Kotak kaca: blur latar di belakangnya + gradasi putih transparan + garis tepi terang
 class Glass extends StatelessWidget {
   const Glass({
     super.key,
@@ -78,7 +70,6 @@ class Glass extends StatelessWidget {
   final EdgeInsetsGeometry? padding;
   final double radius;
 
-  /// Lebih pekat (popup, panel di atas konten)
   final bool strong;
   final VoidCallback? onTap;
 
@@ -94,7 +85,6 @@ class Glass extends StatelessWidget {
       ),
       child: Stack(children: [
         Padding(padding: padding ?? EdgeInsets.zero, child: child),
-        // Kilau tipis di tepi atas & cahaya lembut di bagian atas (seperti web)
         const Positioned(
           left: 0, right: 0, top: 0, height: 16,
           child: IgnorePointer(
@@ -133,15 +123,12 @@ class Glass extends StatelessWidget {
             )
           : body,
     );
-    // Bayangan hanya di luar kartu: kartu kaca setengah transparan, sehingga bayangan biasa
-    // ikut tembus terlihat sebagai noda abu-abu di dalam kartu.
     final card = CustomPaint(painter: BayanganLuar(radius), child: clipped);
     if (onTap == null) return card;
     return Pressable(onTap: onTap, borderRadius: shape, child: card);
   }
 }
 
-/// Bayangan [GlassStyle.shadow] yang hanya dilukis di luar bentuk kartu
 class BayanganLuar extends CustomPainter {
   const BayanganLuar(this.radius, {this.bayangan = GlassStyle.shadow});
   final double radius;
@@ -163,7 +150,6 @@ class BayanganLuar extends CustomPainter {
   bool shouldRepaint(BayanganLuar old) => old.radius != radius || old.bayangan != bayangan;
 }
 
-/// Kerangka memuat (skeleton) berkilau di atas kartu kaca
 class GlassSkeleton extends StatefulWidget {
   const GlassSkeleton({super.key, this.count = 3, this.withImage = true, this.padding});
   final int count;
@@ -194,7 +180,6 @@ class _GlassSkeletonState extends State<GlassSkeleton> with SingleTickerProvider
 
   @override
   Widget build(BuildContext context) {
-    // Kerangka dibangun sekali; animasi hanya menggeser gradasi kilau (ShaderMask) — ringan
     final cards = RepaintBoundary(
       child: Column(
         children: List.generate(

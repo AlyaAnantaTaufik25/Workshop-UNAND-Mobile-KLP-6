@@ -1,11 +1,8 @@
-/// Kelas exception khusus untuk kesalahan jaringan dan API
 class ApiException implements Exception {
   final String message;
   final int? statusCode;
   final List<String> errors;
 
-  /// Kode keadaan dari backend (mis. presensi: `invalid-code`,
-  /// `outside-radius`, `closed`). Dikirim server pada `errors[0].state`.
   final String? state;
 
   const ApiException({

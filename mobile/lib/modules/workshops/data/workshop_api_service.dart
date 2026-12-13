@@ -3,7 +3,6 @@ import '../../../core/constants/api_endpoints.dart';
 import '../../../core/data/participant_models.dart';
 import '../../../core/network/api_call.dart';
 
-/// Kegiatan beserta pendaftaran peserta yang sedang login (bila ada)
 class WorkshopWithRegistration {
   const WorkshopWithRegistration(this.workshop, this.registration);
   final Workshop workshop;
@@ -18,7 +17,6 @@ class WorkshopWithRegistration {
   }
 }
 
-/// Rekomendasi kegiatan untuk peserta (dari `/workshops/rekomendasi`)
 class WorkshopRecommendation {
   const WorkshopRecommendation(this.workshopId, this.reason);
   final String workshopId;
@@ -32,13 +30,11 @@ class WorkshopRecommendation {
           jsonString(json['alasanRekomendasi'], 'Pendaftaran masih dibuka'));
 }
 
-/// Service API Katalog Kegiatan Workshop
 class WorkshopApiService {
   final Dio _dio;
 
   WorkshopApiService(this._dio);
 
-  /// GET /workshops — kegiatan publik (+ `myRegistration` untuk peserta)
   Future<List<WorkshopWithRegistration>> getWorkshops({String? search}) =>
       apiCall(
         () => _dio.get(ApiEndpoints.workshops,
@@ -49,8 +45,6 @@ class WorkshopApiService {
             jsonList(data).map(WorkshopWithRegistration.fromJson).toList(),
       );
 
-  /// GET /workshops/rekomendasi — kegiatan yang cocok dengan kategori yang pernah
-  /// diikuti & jenis peserta (slug + alasan)
   Future<List<WorkshopRecommendation>> getRecommendations({int limit = 5}) =>
       apiCall(
         () => _dio.get(ApiEndpoints.workshopRecommendations,
@@ -60,7 +54,6 @@ class WorkshopApiService {
             .toList(),
       );
 
-  /// GET /workshops/:idOrSlug
   Future<WorkshopWithRegistration> getWorkshopDetail(String idOrSlug) =>
       apiCall(() => _dio.get(ApiEndpoints.workshopDetail(idOrSlug)),
           WorkshopWithRegistration.fromJson);

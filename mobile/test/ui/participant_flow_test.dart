@@ -16,7 +16,6 @@ import 'package:workshop_peserta/routing/app_router.dart';
 import '../support/fake_backend.dart';
 import '../support/test_app.dart';
 
-// Kegiatan offline dengan titik lokasi (geofence) agar posisi perangkat dibaca
 void _geofence(FakeBackend b) {
   final w = b.workshops.firstWhere((w) => w['slug'] == 'kuliah-umum-ai');
   w['latitude'] = -0.9145;
@@ -68,7 +67,6 @@ void main() {
     await tester.enterText(find.byType(TextFormField).at(0), '2211521007');
     await tester.tap(find.text('Lupa kata sandi?'));
     await tester.pumpAndSettle();
-    // NIM dari form login sudah terisi di dialog
     await tester.tap(find.text('Kirim permintaan'));
     await tester.pumpAndSettle();
     expect(app.backend.resetRequests, ['2211521007']);
@@ -104,7 +102,6 @@ void main() {
     expect(app.backend.registrations['data-science']?['status'], 'registered');
     expect(app.state.registrationFor('data-science'), isNotNull);
     await press(tester, 'Lihat Kegiatan Saya');
-    // Kartu kegiatan berada di bawah kartu ringkasan status
     await tester.scrollUntilVisible(
         find.text('Workshop Data Science dan Artificial Intelligence'), 200,
         scrollable: find.byType(Scrollable).first);
@@ -122,7 +119,6 @@ void main() {
     expect(heading, findsOneWidget);
     expect(find.text('Sesuai untuk Mahasiswa'), findsWidgets);
 
-    // Filter: hanya kegiatan online → rekomendasi disembunyikan, jumlah menyusut
     final tombol = find.widgetWithText(OutlinedButton, 'Filter');
     await tester.scrollUntilVisible(tombol, -200, scrollable: find.byType(Scrollable).first);
     await tester.tap(tombol);
@@ -150,7 +146,6 @@ void main() {
     await tester.pumpAndSettle();
     appRouter.go('/registrations');
     await tester.pumpAndSettle();
-    // Batal ada di menu ⋮ kartu kegiatan yang baru didaftarkan
     await tester.scrollUntilVisible(
         find.text('Workshop Data Science dan Artificial Intelligence'), 200,
         scrollable: find.byType(Scrollable).first);
@@ -175,7 +170,6 @@ void main() {
     await tester.pumpAndSettle();
     await press(tester, 'Selesai');
     await press(tester, 'Beri Ulasan');
-    // Tanpa bintang → ditolak di aplikasi
     await press(tester, 'Kirim Ulasan');
     expect(find.text('Pilih penilaian bintang untuk kegiatan ini.'), findsOneWidget);
     await tester.tap(find.bySemanticsLabel('4 bintang untuk kegiatan'));
@@ -262,7 +256,6 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Presensi Harian'), findsOneWidget);
     expect(find.text('Pindai QR'), findsNothing);
-    // Hanya hari sesi aktif (2026-06-18) yang dapat diisi
     await tester.scrollUntilVisible(find.text('Unggah Screenshot'), 200,
         scrollable: find.byType(Scrollable).last);
     expect(find.text('Unggah Screenshot'), findsOneWidget);
@@ -344,21 +337,17 @@ void main() {
     appRouter.go('/profile');
     await tester.pumpAndSettle();
     expect(find.text('2211521007'), findsOneWidget);
-    // Data peserta dikunci: tidak ada lagi tombol edit profil
     expect(find.text('Edit Profil'), findsNothing);
     expect(find.text('Terkunci'), findsOneWidget);
-    // Ganti foto profil → tersimpan di server
     await press(tester, 'Unggah foto');
     expect(app.backend.requests, contains('PUT /auth/me/photo'));
     expect(app.state.profile!.photoUrl, contains('/uploads/avatars/'));
     expect(find.text('Foto profil berhasil diperbarui.'), findsOneWidget);
-    // Hapus foto → kembali ke inisial
     await press(tester, 'Ganti foto');
     await press(tester, 'Hapus foto');
     expect(app.backend.requests, contains('DELETE /auth/me/photo'));
     expect(app.state.profile!.photoUrl, isNull);
 
-    // tunggu snackbar "Foto profil dihapus." hilang agar tidak menutupi tombol Keluar
     await tester.pump(const Duration(seconds: 5));
     await tester.pumpAndSettle();
     await press(tester, 'Keluar');
@@ -414,7 +403,6 @@ void main() {
 
   testWidgets('validasi screenshot menolak ukuran, tipe, dan data rusak',
       (tester) async {
-    // PNG 1x1 yang valid (aset logo melebihi batas 2 MB, jadi tidak dipakai di sini)
     final imageBytes = base64Decode(
         'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==');
     await tester.runAsync(() async {
@@ -440,7 +428,6 @@ void main() {
   });
 
   test('screenshot besar diperkecil menjadi JPEG <= 1600 px', () {
-    // Gambar 1080x2400 bermotif acak agar tidak mudah dikompres (mirip foto)
     final src = img.Image(width: 1080, height: 2400);
     var seed = 7;
     for (final p in src) {

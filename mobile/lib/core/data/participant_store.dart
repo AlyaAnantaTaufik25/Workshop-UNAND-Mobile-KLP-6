@@ -28,7 +28,6 @@ import 'participant_models.dart';
 
 export 'participant_models.dart';
 
-/// Seluruh data peserta yang sedang login, dimuat dari backend.
 class ParticipantState {
   const ParticipantState({
     this.profile,
@@ -45,12 +44,10 @@ class ParticipantState {
   final ParticipantProfile? profile;
   final List<Workshop> workshops;
 
-  /// Pendaftaran aktif (bukan dibatalkan), kunci = slug kegiatan
   final Map<String, Registration> registrations;
   final List<AppNotification> notifications;
   final List<Certificate> certificates;
 
-  /// Rekomendasi kegiatan (kategori yang pernah diikuti & jenis peserta)
   final List<WorkshopRecommendation> recommendations;
   final bool loading, loaded;
   final String? error;
@@ -98,7 +95,6 @@ class ParticipantState {
       );
 }
 
-/// Notifikasi real-time terakhir (ditampilkan sebagai banner + suara oleh shell)
 class RealtimeAlert {
   const RealtimeAlert(this.title, this.message, this.at);
   final String title, message;
@@ -107,11 +103,8 @@ class RealtimeAlert {
 
 final realtimeAlertProvider = StateProvider<RealtimeAlert?>((_) => null);
 
-/// Real-time dapat dimatikan (mis. di widget test tanpa server)
 final realtimeEnabledProvider = Provider<bool>((_) => true);
 
-/// Pengelola data peserta: autentikasi, katalog, pendaftaran, presensi,
-/// sertifikat, dan notifikasi — semuanya melalui backend REST API.
 class ParticipantStore extends StateNotifier<ParticipantState> {
   ParticipantStore(this._ref) : super(const ParticipantState()) {
     signedIn.addListener(_onSignedInChanged);
@@ -137,8 +130,6 @@ class ParticipantStore extends StateNotifier<ParticipantState> {
     super.dispose();
   }
 
-  // ───────────────────────── Real-time (SSE) ─────────────────────────
-
   StreamSubscription<String>? _rtSub;
   Timer? _rtRetry, _rtPoll, _rtDebounce;
   bool _rtActive = false;
@@ -146,7 +137,6 @@ class ParticipantStore extends StateNotifier<ParticipantState> {
   void _startRealtime() {
     if (_rtActive || !_ref.read(realtimeEnabledProvider)) return;
     _rtActive = true;
-    // Di browser, Dio tidak dapat membaca aliran SSE → periksa berkala
     if (kIsWeb) {
       _rtPoll = Timer.periodic(const Duration(seconds: 30), (_) => refresh());
       return;
@@ -215,13 +205,11 @@ class ParticipantStore extends StateNotifier<ParticipantState> {
       }
     }
     if (event == 'notification' || event == 'change') {
-      // Banyak perubahan beruntun digabung menjadi satu muat ulang
       _rtDebounce?.cancel();
       _rtDebounce = Timer(const Duration(milliseconds: 400), () => refresh());
     }
   }
 
-  /// Token ditolak server (401) → kosongkan data; router kembali ke login.
   void _onSignedInChanged() {
     if (!signedIn.value) _stopRealtime();
     if (!signedIn.value && mounted && state.profile != null) {
@@ -233,7 +221,6 @@ class ParticipantStore extends StateNotifier<ParticipantState> {
     if (mounted) state = next;
   }
 
-  /// Hanya terapkan perubahan bila store masih hidup (mis. belum logout/dispose)
   void _patch(ParticipantState Function(ParticipantState current) change) {
     if (mounted) state = change(state);
   }
@@ -242,14 +229,10 @@ class ParticipantStore extends StateNotifier<ParticipantState> {
     _update(ParticipantState(profile: profile));
     signedIn.value = true;
     _startRealtime();
-    // Push notification (bila Firebase dikonfigurasi) — tidak memblokir login
     unawaited(PushService.daftarkan(_ref.read(dioClientProvider).dio));
     Monitoring.setPengguna(id: profile.id, role: profile.role);
   }
 
-  // ───────────────────────── Autentikasi ─────────────────────────
-
-  /// Memulihkan sesi tersimpan. `true` bila peserta masih login.
   Future<bool> restoreSession() async {
     final profile = await _auth.restoreSession();
     if (profile == null) return false;
@@ -266,7 +249,6 @@ class ParticipantStore extends StateNotifier<ParticipantState> {
 
   Future<void> signOut() async {
     _stopRealtime();
-    // Lepas perangkat dari push selagi sesi masih berlaku, lalu hapus data offline pribadi
     await PushService.lepas(_ref.read(dioClientProvider).dio);
     await _auth.logout();
     await OfflineCache.bersihkan();
@@ -275,8 +257,6 @@ class ParticipantStore extends StateNotifier<ParticipantState> {
     Monitoring.setPengguna();
   }
 
-  /// Data peserta dikunci (hanya Humas yang dapat mengubah);
-  /// peserta hanya dapat mengganti foto profil & kata sandi.
   Future<void> updatePhoto(String dataUrl) async {
     final profile = await _auth.updatePhoto(dataUrl);
     _patch((s) => s.copyWith(profile: profile));
@@ -287,9 +267,6 @@ class ParticipantStore extends StateNotifier<ParticipantState> {
     _patch((s) => s.copyWith(profile: profile));
   }
 
-  // ───────────────────────── Data ─────────────────────────
-
-  /// Ganti kata sandi; tanda "wajib ganti sandi" dihapus setelah berhasil.
   Future<void> changePassword(String oldPassword, String newPassword) async {
     await _auth.changePassword(oldPassword, newPassword);
     final profile = state.profile;
@@ -298,7 +275,6 @@ class ParticipantStore extends StateNotifier<ParticipantState> {
     }
   }
 
-  /// Memuat ulang seluruh data peserta dari server.
   Future<void> refresh() async {
     if (!mounted || state.profile == null) return;
     _patch((s) => s.copyWith(loading: true, clearError: true));
@@ -329,17 +305,13 @@ class ParticipantStore extends StateNotifier<ParticipantState> {
     }
   }
 
-  /// Rekomendasi bersifat pelengkap: kegagalan tidak mengganggu katalog.
   Future<void> _loadRecommendations() async {
     try {
       final items = await _workshops.getRecommendations();
       _patch((s) => s.copyWith(recommendations: items));
-    } on ApiException {
-      // abaikan
-    }
+    } on ApiException catch (_) {}
   }
 
-  /// Simpan PDF sertifikat ke perangkat (sekali per sertifikat) agar bisa dibuka tanpa internet.
   bool _menyimpanPdf = false;
   Future<void> _simpanSertifikatOffline() async {
     if (kIsWeb || _menyimpanPdf || !OfflineCache.siap) return;
@@ -356,7 +328,7 @@ class ParticipantStore extends StateNotifier<ParticipantState> {
               prefetch: true);
           await OfflineCache.simpanPdf(c.code, bytes);
         } on ApiException {
-          break; // jaringan bermasalah — coba lagi pada muat ulang berikutnya
+          break;
         }
       }
     } finally {
@@ -364,7 +336,6 @@ class ParticipantStore extends StateNotifier<ParticipantState> {
     }
   }
 
-  /// Menerapkan detail satu kegiatan terbaru dari respons server.
   void _apply(WorkshopWithRegistration item) {
     if (!mounted) return;
     final workshops = [...state.workshops];
@@ -389,15 +360,9 @@ class ParticipantStore extends StateNotifier<ParticipantState> {
     try {
       final notifications = await _notifications.getNotifications();
       _patch((s) => s.copyWith(notifications: notifications));
-    } on ApiException {
-      // notifikasi bersifat pelengkap; abaikan kegagalan sementara
-    }
+    } on ApiException catch (_) {}
   }
 
-  // ───────────────────────── Pendaftaran ─────────────────────────
-
-  /// Mendaftar kegiatan. Mengembalikan pendaftaran (ditolak server bila
-  /// kuota penuh).
   Future<Registration?> registerWorkshop(String workshopId,
       {Map<String, dynamic>? answers}) async {
     final result =
@@ -407,7 +372,6 @@ class ParticipantStore extends StateNotifier<ParticipantState> {
     return result.registration;
   }
 
-  /// Melengkapi / mengubah jawaban form pendaftaran kustom.
   Future<void> submitRegistrationForm(
       String workshopId, Map<String, dynamic> answers) async {
     final registration = state.registrationFor(workshopId);
@@ -425,9 +389,6 @@ class ParticipantStore extends StateNotifier<ParticipantState> {
     _apply(await _registrations.cancelRegistration(registration.id));
   }
 
-  // ───────────────────────── Presensi ─────────────────────────
-
-  /// Presensi offline (kode QR + lokasi). Error membawa `state` dari server.
   Future<void> checkIn(String workshopId,
       {String? code, DevicePosition? position}) async {
     _apply(await _attendance.checkIn(
@@ -441,16 +402,12 @@ class ParticipantStore extends StateNotifier<ParticipantState> {
     ));
   }
 
-  /// Absensi online (unggah bukti kehadiran untuk sesi [tanggal]).
   Future<void> uploadEvidence(String workshopId, ScreenshotEvidence evidence,
       {String? tanggal}) async {
     _apply(await _attendance.uploadEvidence(
         workshopId: workshopId, evidence: evidence, tanggal: tanggal));
   }
 
-  // ───────────────────────── Notifikasi ─────────────────────────
-
-  /// Tandai satu ([id]) atau semua notifikasi dibaca.
   Future<void> markRead(int? id) async {
     final previous = state.notifications;
     _update(state.copyWith(
@@ -464,10 +421,6 @@ class ParticipantStore extends StateNotifier<ParticipantState> {
     }
   }
 
-  // ───────────────────────── Sertifikat ─────────────────────────
-
-  /// Byte PDF resmi sertifikat (salinan di perangkat bila ada, bila tidak diunduh
-  /// lalu disimpan) — dipakai untuk pratinjau agar sama persis dengan template.
   Future<Uint8List> certificatePdfBytes(Certificate certificate) async {
     final cached = OfflineCache.pdf(certificate.code);
     if (cached != null) return cached;
@@ -476,8 +429,6 @@ class ParticipantStore extends StateNotifier<ParticipantState> {
     return bytes;
   }
 
-  /// Mengunduh PDF resmi lalu membukanya. Mengembalikan lokasi berkas.
-  /// Tanpa internet, salinan yang tersimpan di perangkat yang dibuka.
   Future<String> downloadCertificate(Certificate certificate) async {
     Uint8List bytes;
     try {

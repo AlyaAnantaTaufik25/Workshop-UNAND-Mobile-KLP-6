@@ -13,8 +13,6 @@ import '../widgets/workshop_card.dart';
 import '../../../core/theme/motion.dart';
 import 'package:workshop_peserta/core/widgets/responsive.dart';
 
-/// Beranda peserta — mengikuti halaman Beranda & Cari Workshop di portal web:
-/// sapaan, kartu statistik, kotak filter, lalu daftar kartu kegiatan.
 class WorkshopListScreen extends ConsumerStatefulWidget {
   const WorkshopListScreen({super.key});
   @override
@@ -36,8 +34,6 @@ class _WorkshopListScreenState extends ConsumerState<WorkshopListScreen> {
     super.dispose();
   }
 
-  /// Sorotan: kegiatan terdekat yang masih bisa didaftari, atau yang sedang
-  /// berlangsung bila tidak ada.
   static Workshop? _highlight(List<Workshop> workshops) {
     for (final w in workshops) {
       if (w.phase != WorkshopPhase.finished && w.canRegister) return w;
@@ -76,7 +72,6 @@ class _WorkshopListScreenState extends ConsumerState<WorkshopListScreen> {
       ...{for (final w in state.workshops) w.kind}
     ];
     if (!categories.contains(_category)) _category = 'Semua';
-    // Kategori (tema) untuk lembar filter, diurutkan
     final themes = {
       for (final w in state.workshops)
         if (w.theme.trim().isNotEmpty) w.theme.trim()
@@ -92,7 +87,6 @@ class _WorkshopListScreenState extends ConsumerState<WorkshopListScreen> {
                 w.speaker.toLowerCase().contains(query)))
         .toList();
     final filtered = query.isNotEmpty || _category != 'Semua' || _filter.isActive;
-    // Rekomendasi dari server, dicocokkan ke data katalog yang sudah dimuat
     final recommended = [
       for (final r in state.recommendations)
         if (state.workshopById(r.workshopId) case final w?)
@@ -106,7 +100,6 @@ class _WorkshopListScreenState extends ConsumerState<WorkshopListScreen> {
             (r) => !r.isWaiting && r.workshop.phase != WorkshopPhase.finished)
         .length;
     final checkIn = registrations.where((r) => r.canCheckIn).length;
-    // Kegiatan saya yang sedang berlangsung, atau yang akan datang paling dekat
     final mine = registrations
         .where(
             (r) => !r.isWaiting && r.workshop.phase != WorkshopPhase.finished)
@@ -124,7 +117,6 @@ class _WorkshopListScreenState extends ConsumerState<WorkshopListScreen> {
 
     return Scaffold(
         body: Column(children: [
-      // Topbar seperti portal web: merek, lonceng notifikasi, avatar
       Container(
           padding: EdgeInsets.fromLTRB(
               18, MediaQuery.paddingOf(context).top + 10, 14, 10),
@@ -178,7 +170,6 @@ class _WorkshopListScreenState extends ConsumerState<WorkshopListScreen> {
                                 : () => context.push(
                                     '/workshops/${nextMine.workshop.id}')),
                         const SizedBox(height: 16),
-                        // Kartu statistik 2x2 (.dash-grid-4); tinggi mengikuti isi
                         _statGrid([
                           StatTile(
                               icon: Icons.event_available_outlined,
@@ -202,7 +193,6 @@ class _WorkshopListScreenState extends ConsumerState<WorkshopListScreen> {
                               onTap: () => context.go('/certificates')),
                         ]),
                         const SizedBox(height: 18),
-                        // Kotak filter (.peserta-filterbar)
                         SurfaceCard(
                             padding: const EdgeInsets.all(12),
                             child: Column(
@@ -343,7 +333,6 @@ class _WorkshopListScreenState extends ConsumerState<WorkshopListScreen> {
   }
 }
 
-/// Alasan rekomendasi (mis. "Anda pernah mengikuti kegiatan kategori Teknologi")
 class _ReasonChip extends StatelessWidget {
   const _ReasonChip(this.text);
   final String text;
@@ -368,8 +357,6 @@ class _ReasonChip extends StatelessWidget {
       ]));
 }
 
-/// Kartu sapaan hijau: nama, tanggal hari ini, dan kegiatan saya berikutnya
-/// Kolom pencarian putih di dalam hero (mengendalikan daftar kegiatan di bawahnya)
 class _HeroSearch extends StatelessWidget {
   const _HeroSearch({required this.controller, required this.onChanged});
   final TextEditingController controller;
@@ -405,8 +392,6 @@ class _HeroSearch extends StatelessWidget {
                   const BorderSide(color: Color(0xFFBFE6CC), width: 2))));
 }
 
-/// Motif titik-titik halus di latar hero (sama dengan web)
-/// Motif banner Humas (sama dengan web): garis diagonal tipis + cahaya emas di sudut kanan bawah
 class _DotsPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
@@ -424,7 +409,6 @@ class _DotsPainter extends CustomPainter {
         Paint()
           ..shader = const RadialGradient(colors: [Color(0x59D4AF37), Color(0x00D4AF37)])
               .createShader(Rect.fromCircle(center: corner, radius: radius)));
-    // Kilau kaca di bagian atas
     canvas.drawRect(
         Offset.zero & size,
         Paint()

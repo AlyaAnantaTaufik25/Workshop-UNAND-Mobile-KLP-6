@@ -57,17 +57,14 @@ class ScaffoldWithNavBar extends ConsumerWidget {
 
   Widget _shell() => TurAplikasi(child: Scaffold(
         body: navigationShell,
-        // Bilah navigasi kaca mengambang (liquid glass)
         bottomNavigationBar: SafeArea(
           top: false,
           minimum: const EdgeInsets.fromLTRB(12, 0, 12, 10),
-          // Tablet/lanskap: bilah tetap ringkas di tengah, tidak melebar penuh
           child: Center(
             heightFactor: 1,
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 520),
               child: Column(mainAxisSize: MainAxisSize.min, children: [
-          // Sinyal buruk: data yang tampil berasal dari cache perangkat
           ValueListenableBuilder<DateTime?>(
               valueListenable: OfflineCache.offlineSejak,
               builder: (_, sejak, __) => sejak == null
@@ -132,7 +129,6 @@ class ScaffoldWithNavBar extends ConsumerWidget {
   }
 }
 
-/// Penanda mode offline di atas bilah navigasi
 class _OfflineBanner extends StatelessWidget {
   const _OfflineBanner();
   @override

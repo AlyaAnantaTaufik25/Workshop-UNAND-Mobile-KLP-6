@@ -27,7 +27,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   @override
   void initState() {
     super.initState();
-    // Pulihkan sesi tersimpan; router berpindah otomatis bila masih berlaku
     Future.microtask(() async {
       try {
         await ref.read(participantStoreProvider.notifier).restoreSession();
@@ -72,8 +71,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     final atas = MediaQuery.paddingOf(context).top;
     return Scaffold(
       backgroundColor: const Color(0xFFF4F7F5),
-      // Isi mengisi tinggi layar penuh: kepala foto di atas, kartu menindih kepala,
-      // dan catatan kaki menempel di bawah; bila keyboard muncul, halaman bisa digulir.
       body: CustomScrollView(slivers: [
         SliverFillRemaining(
           hasScrollBody: false,
@@ -82,7 +79,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               Container(
                 width: double.infinity,
                 padding: padTengah(context, EdgeInsets.fromLTRB(24, atas + 28, 24, 72), maks: 560),
-                // Sama dengan panel kiri login web: foto + gradasi hijau
                 decoration: const BoxDecoration(
                   color: Color(0xFF14532D),
                   borderRadius: BorderRadius.vertical(bottom: Radius.circular(28)),
@@ -205,9 +201,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   }
 }
 
-/// Lupa kata sandi: kirim permintaan reset ke Humas (sama seperti di web).
-/// Humas mendapat notifikasi, mereset kata sandi, lalu peserta masuk dengan
-/// kata sandi bawaan dan diminta membuat kata sandi baru.
 class _LupaSandiDialog extends StatefulWidget {
   const _LupaSandiDialog({required this.nimAwal, required this.kirim});
   final String nimAwal;

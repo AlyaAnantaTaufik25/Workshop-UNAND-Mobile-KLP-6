@@ -10,7 +10,6 @@ import '../../core/theme/motion.dart';
 import '../../core/widgets/responsive.dart';
 import '../../core/widgets/workshop_widgets.dart';
 
-/// Kategori keluhan — sama dengan backend (keluhan.service.js) & web (LaporKeluhan.jsx)
 const kategoriKeluhan = <(String, String)>[
   ('data-peserta', 'Data peserta keliru'),
   ('sertifikat', 'Sertifikat'),
@@ -20,7 +19,6 @@ const kategoriKeluhan = <(String, String)>[
   ('lainnya', 'Lainnya'),
 ];
 
-/// Batas panjang isian — sama dengan validasi backend
 const judulMin = 5, judulMaks = 150, isiMin = 10, isiMaks = 2000;
 
 class Keluhan {
@@ -59,18 +57,15 @@ class Keluhan {
   }
 }
 
-/// Service API keluhan pengguna ke Humas UNAND
 class KeluhanApiService {
   KeluhanApiService(this._dio);
   final Dio _dio;
 
-  /// GET /keluhan/saya — riwayat laporan milik pengguna
   Future<List<Keluhan>> saya() => apiCall(
         () => _dio.get(ApiEndpoints.keluhanSaya),
         (data) => jsonList(data).map((e) => Keluhan.fromJson(jsonMap(e))).toList(),
       );
 
-  /// POST /keluhan — kirim laporan baru (maks. 5 per 24 jam, dibatasi server)
   Future<Keluhan> kirim(
           {required String kategori, required String judul, required String isi}) =>
       apiCall(
@@ -89,8 +84,6 @@ String _waktu(DateTime? t) => t == null
     : '${t.day} ${_bulan[t.month - 1]} ${t.year}, '
         '${t.hour.toString().padLeft(2, '0')}.${t.minute.toString().padLeft(2, '0')}';
 
-/// Lapor ke Humas UNAND: formulir keluhan + riwayat laporan & tanggapan Humas.
-/// [fokusId] (dari notifikasi tanggapan) langsung membuka & menyorot laporan itu.
 class KeluhanScreen extends ConsumerStatefulWidget {
   const KeluhanScreen({super.key, this.fokusId, this.kategoriAwal = 'data-peserta'});
   final int? fokusId;
@@ -279,7 +272,6 @@ class _KeluhanScreenState extends ConsumerState<KeluhanScreen> {
   }
 }
 
-/// Saklar dua tab berbentuk pil
 class _Tab extends StatelessWidget {
   const _Tab({required this.kiri, required this.kanan, required this.kananAktif, required this.onPilih});
   final String kiri, kanan;

@@ -1,7 +1,3 @@
-/// Model pembungkus respon standar REST API backend UNAND
-/// Mengikuti format:
-/// Sukses: { "success": true, "message": "...", "data": <object|array|null> }
-/// Gagal:  { "success": false, "message": "...", "errors": [ ... ] }
 class ApiResponse<T> {
   final bool success;
   final String message;

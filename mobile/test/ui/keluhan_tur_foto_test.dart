@@ -28,7 +28,6 @@ void main() {
     await press(tester, 'Lapor ke Humas');
     expect(find.text('Buat laporan'), findsOneWidget);
 
-    // Tombol kirim nonaktif sampai judul ≥5 & isi ≥10 karakter (aturan backend)
     final kirim = find.widgetWithText(FilledButton, 'Kirim Laporan');
     expect(tester.widget<FilledButton>(kirim).onPressed, isNull);
     await tester.enterText(find.byType(TextFormField).at(0), 'Nama salah ketik');
@@ -40,7 +39,6 @@ void main() {
     expect(app.backend.requests, contains('POST /keluhan'));
     expect(app.backend.keluhan.first['kategori'], 'data-peserta');
     expect(app.backend.keluhan.first['judul'], 'Nama salah ketik');
-    // Pindah ke riwayat: laporan baru + laporan lama dengan tanggapan Humas
     expect(find.text('Laporan saya (2)'), findsOneWidget);
     expect(find.text('Nama salah ketik'), findsOneWidget);
     expect(find.text('Baru'), findsOneWidget);
@@ -86,11 +84,9 @@ void main() {
     expect(find.textContaining('Langkah'), findsNothing);
     expect(app.container.read(turProvider), isNull);
 
-    // Sudah selesai → tidak muncul lagi untuk akun ini
     await app.container.read(turProvider.notifier).cekOtomatis(7);
     expect(app.container.read(turProvider), isNull);
 
-    // Ulangi dari Profil
     appRouter.go('/profile');
     await tester.pumpAndSettle();
     await press(tester, 'Tur Aplikasi');
@@ -113,7 +109,6 @@ void main() {
     await tester.tap(find.text('buka'));
     await tester.pumpAndSettle();
 
-    // Foto lama tanpa perubahan belum bisa disimpan
     final simpan = find.widgetWithText(FilledButton, 'Simpan foto');
     expect(tester.widget<FilledButton>(simpan).onPressed, isNull);
 
@@ -126,7 +121,6 @@ void main() {
     await tester.tap(find.byTooltip('Perbesar'));
     await tester.pump();
     expect(find.text('125%'), findsOneWidget);
-    // Seret foto ke kanan
     final g = await tester.startGesture(tester.getCenter(find.byKey(const Key('area-atur-foto'))));
     for (var i = 0; i < 10; i++) {
       await g.moveBy(const Offset(10, 0));
@@ -146,7 +140,6 @@ void main() {
   testWidgets('hasil potong JPEG 512×512 mengikuti putaran & cermin', (tester) async {
     await tester.runAsync(() async {
       final image = await _gambar(400, 300);
-      // Dicerminkan: sisi kiri (merah) pindah ke kanan
       final url = await cropProfilePhoto(image, const PosisiFoto(cermin: true));
       expect(url, startsWith('data:image/jpeg;base64,'));
       final codec = await ui.instantiateImageCodec(base64Decode(url.split(',').last));
@@ -163,7 +156,6 @@ void main() {
   testWidgets('geseran dibatasi agar foto tidak lepas dari lingkaran', (tester) async {
     final image = (await tester.runAsync(() => _gambar(400, 300)))!;
     final p = batasiGeser(image, editorView, const PosisiFoto(x: 9999, y: -9999));
-    // cover: 400x300 → lebar 346.7; sisa (346.7-260)/2 = 43.3 < view/4 → bebas view/4 (sama dengan web)
     expect(p.x, editorView / 4);
     expect(p.y, -editorView / 4);
   });

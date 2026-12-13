@@ -5,8 +5,6 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/workshop_widgets.dart';
 import 'package:workshop_peserta/core/widgets/responsive.dart';
 
-/// Verifikasi keaslian sertifikat secara publik berdasarkan nomornya
-/// (GET /certificates/verify/:nomor) — sama dengan halaman verifikasi web.
 class CertificateVerifyScreen extends ConsumerStatefulWidget {
   const CertificateVerifyScreen({super.key});
 

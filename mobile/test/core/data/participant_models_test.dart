@@ -10,7 +10,6 @@ import 'package:workshop_peserta/modules/workshops/data/workshop_api_service.dar
 
 import '../../support/fake_backend.dart';
 
-/// Contoh respons GET /workshops dari backend asli (dipotong)
 const _sample = {
   'id': 19,
   'slug': 'klinik-publikasi-ilmiah',
@@ -62,7 +61,6 @@ Map<String, dynamic> _with(Map<String, dynamic> changes) =>
 
 void main() {
   test('kegiatan & pendaftaran dari JSON backend dipetakan dengan benar', () {
-    // Kegiatan online: absensi (form bukti per sesi) dibuka penyelenggara
     final item = WorkshopWithRegistration.fromJson(_with({
       'buktiOnline': {
         'dibuka': true,
@@ -85,11 +83,9 @@ void main() {
     final r = item.registration!;
     expect(r.id, 930);
     expect(r.attendance, AttendanceStatus.rejected);
-    // Bukti ditolak boleh diunggah ulang
     expect(r.canCheckIn, isTrue);
     final day = r.attendanceFor(w.days.single);
     expect(day.reason, 'Nama peserta belum terlihat.');
-    // localhost dari PUBLIC_URL diganti host API agar bisa dibuka dari HP/emulator
     expect(day.evidenceUrl, '${Env.apiOrigin}/uploads/presensi/bukti.png');
   });
 
@@ -217,7 +213,6 @@ void main() {
         AppNotification.fromJson({'id': 1, 'link': '/peserta/workshop-saya'})
             .route,
         '/registrations');
-    // Notifikasi absensi dibuka / isi absensi → langsung ke layar presensi kegiatan
     expect(
         AppNotification.fromJson({
           'id': 2,
@@ -225,7 +220,6 @@ void main() {
           'link': '/peserta/workshop-saya?presensi=seminar-ai'
         }).route,
         '/attendance?workshop=seminar-ai');
-    // Notifikasi sertifikat terbit → langsung ke detail sertifikat kegiatan itu
     expect(
         AppNotification.routeFor('/peserta/sertifikat/cert-12-34'),
         '/certificates/12');

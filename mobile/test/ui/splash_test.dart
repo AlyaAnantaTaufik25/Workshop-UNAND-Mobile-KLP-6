@@ -18,7 +18,6 @@ void main() {
     expect(find.byKey(const Key('splash-logo')), findsOneWidget);
     await tester.pump(const Duration(milliseconds: 1200));
     expect(find.text('Sistem E-Registrasi & Tanda tangan Andalas'), findsOneWidget);
-    // Selama splash, sentuhan tidak tembus ke aplikasi di bawahnya
     await tester.tap(find.text('Isi aplikasi'), warnIfMissed: false);
     expect(diketuk, 0);
     await tester.pumpAndSettle();

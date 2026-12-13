@@ -3,12 +3,6 @@ import 'package:sentry_flutter/sentry_flutter.dart';
 
 import '../config/env.dart';
 
-/// Monitoring error (Sentry) — opsional, aktif bila `SENTRY_DSN` diisi lewat
-/// `--dart-define` / `env/*.json`. Tanpa DSN aplikasi berjalan seperti biasa.
-///
-/// Privasi: tanpa PII (sendDefaultPii = false); data permintaan HTTP dihapus,
-/// query string pada breadcrumb dibuang (token, kode QR presensi), dan pengguna
-/// hanya dikenali lewat id & peran.
 class Monitoring {
   Monitoring._();
 
@@ -17,7 +11,6 @@ class Monitoring {
   static String _tanpaQuery(Object? url) =>
       '$url'.split('?').first.split('#').first;
 
-  /// Jalankan aplikasi (dibungkus Sentry bila aktif agar galat Flutter & Dart tertangkap)
   static Future<void> jalankan(Future<void> Function() appRunner) async {
     if (!aktif) return appRunner();
     await SentryFlutter.init((o) {
@@ -43,7 +36,6 @@ class Monitoring {
     }, appRunner: appRunner);
   }
 
-  /// Kenali pengguna setelah login (id & peran saja); null saat logout
   static void setPengguna({int? id, String? role}) {
     if (!aktif) return;
     Sentry.configureScope((scope) => scope.setUser(id == null

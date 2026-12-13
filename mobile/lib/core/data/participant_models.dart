@@ -4,10 +4,6 @@ import '../config/env.dart';
 import '../network/api_call.dart';
 import '../utils/id_date.dart';
 
-/// Model data peserta yang dipetakan dari respons backend
-/// (lihat `workshops.serializer.js`, `auth.service.js`,
-/// `certificates.serializer.js` pada backend).
-
 enum WorkshopPhase { upcoming, ongoing, finished }
 
 enum WorkshopStatus { open, full, notOpen, closed }
@@ -22,7 +18,6 @@ enum AttendanceStatus {
   const AttendanceStatus(this.label);
   final String label;
 
-  /// Status presensi dari backend: pending | present | rejected | absent
   static AttendanceStatus fromApi(String? value) => switch (value) {
         'pending' => AttendanceStatus.submitted,
         'present' => AttendanceStatus.present,
@@ -31,7 +26,6 @@ enum AttendanceStatus {
         _ => AttendanceStatus.pending,
       };
 
-  /// Peserta masih boleh mengirim presensi (belum ada / bukti ditolak)
   bool get canSubmit =>
       this == AttendanceStatus.pending || this == AttendanceStatus.rejected;
 }
@@ -45,7 +39,6 @@ class WorkshopDay {
       required this.time,
       this.window = AttendanceWindow.notOpen});
 
-  /// Tanggal ISO `YYYY-MM-DD` (sama dengan `tanggal` presensi di backend)
   final String id;
   final String date, time;
   final AttendanceWindow window;
@@ -122,19 +115,14 @@ class Workshop {
       this.ignoreLocation = false,
       required this.days});
 
-  /// Pertanyaan tambahan form pendaftaran (dibuat Humas/Mitra per kegiatan)
   final List<RegistrationQuestion> registrationForm;
 
-  /// Mode uji (diatur Humas): presensi tidak memeriksa radius lokasi
   final bool ignoreLocation;
 
-  /// Jadwal per sesi (1 sesi per hari) — jam & judul dapat berbeda tiap sesi
   final List<WorkshopSession> sessions;
 
   bool get isMultiSession => sessions.length > 1;
 
-  /// Slug kegiatan — dipakai sebagai id di aplikasi dan diterima backend
-  /// pada seluruh endpoint (`:id` boleh berupa id angka atau slug).
   final String id;
   final int? dbId;
   final String kind,
@@ -159,28 +147,20 @@ class Workshop {
   final bool cancelled;
   final String? meetingUrl;
 
-  /// Tanggal (H-1) tautan rapat mulai dibagikan ke peserta terdaftar
   final DateTime? meetingAvailableFrom;
   final double? latitude, longitude;
   final List<WorkshopDay> days;
 
-  /// Kegiatan online sudah selesai, tetapi peserta masih bisa mengisi absensi
-  /// dengan mengunggah bukti kehadiran (backend: `buktiOnline.dibuka`).
   final bool proofAfterEvent;
 
-  /// Batas akhir pengiriman bukti setelah kegiatan selesai
   final DateTime? proofDeadline;
 
-  /// Kegiatan online: absensi tutup otomatis tepat pada jam selesai kegiatan
-  /// (backend: `buktiOnline.batas` saat absensi dibuka).
   final DateTime? attendanceClosesAt;
 
-  /// Tanggal mulai & selesai kegiatan (untuk filter tanggal di katalog)
   final DateTime? startDate, endDate;
 
   bool get isOnline => delivery == WorkshopDelivery.online;
 
-  /// Kuota masih tersisa (atau tidak terbatas)
   bool get hasSeats => capacity == null || (remaining ?? 0) > 0;
 
   bool get attendanceOpen =>
@@ -200,7 +180,6 @@ class Workshop {
   static const onlineLinkNotice =
       'Tautan pertemuan dibagikan kepada peserta terdaftar mulai H-1 kegiatan.';
 
-  /// Keterangan kapan tautan rapat tersedia (dipakai sebelum H-1)
   String get meetingNotice => meetingAvailableFrom == null
       ? onlineLinkNotice
       : 'Tautan pertemuan tersedia untuk peserta terdaftar mulai ${IdDate.long(meetingAvailableFrom!)}.';
@@ -241,13 +220,9 @@ class Workshop {
         ? '${startTime.replaceAll(':', '.')}–${(endTime ?? '').replaceAll(':', '.')} WIB'
         : jsonString(json['time'], '-');
 
-    // Jendela presensi per hari: backend hanya menerima presensi untuk
-    // `attendanceDate` (hari ini bila dalam rentang kegiatan) saat sesi dibuka.
     final attendanceState = jsonString(json['attendanceState'], 'not-open');
     final attendanceDate =
         jsonStringOrNull(json['attendanceDate']) ?? IdDate.iso(start);
-    // Kegiatan online: tanpa QR/kode. Absensi (form unggah bukti, satu per sesi)
-    // dibuka setelah kegiatan dinyatakan selesai sampai ditutup penyelenggara.
     final online = jsonString(json['mode']) == 'online';
     final bukti = json['buktiOnline'];
     final proofAfterEvent =
@@ -354,7 +329,6 @@ class Workshop {
   }
 }
 
-/// Pertanyaan form pendaftaran kustom (`formPendaftaran[]` dari backend)
 class RegistrationQuestion {
   const RegistrationQuestion(
       {required this.id,
@@ -367,13 +341,11 @@ class RegistrationQuestion {
 
   final String id, label;
 
-  /// teks | paragraf | pilihan | centang | ya-tidak | angka | berkas
   final String type;
   final bool required;
   final String? hint;
   final List<String> options;
 
-  /// Jenis berkas diterima (pdf/jpg/png) untuk tipe `berkas`
   final List<String> accept;
 
   bool get isFile => type == 'berkas';
@@ -392,7 +364,6 @@ class RegistrationQuestion {
       );
 }
 
-/// Jawaban tersimpan (`jawaban[]` pada pendaftaran saya)
 class RegistrationAnswer {
   const RegistrationAnswer(this.questionId, {this.value, this.fileName});
   final String questionId;
@@ -404,7 +375,6 @@ class RegistrationAnswer {
           fileName: jsonStringOrNull(jsonMap(json['berkas'])['nama']));
 }
 
-/// Berkas yang dipilih peserta untuk pertanyaan bertipe `berkas`
 class AnswerFile {
   AnswerFile({required this.name, required Uint8List bytes})
       : bytes = bytes.asUnmodifiableView();
@@ -418,8 +388,6 @@ class AnswerFile {
     return 'image/jpeg';
   }
 }
-
-/// Satu sesi kegiatan (`jadwalSesi[]` dari backend)
 
 class WorkshopSession {
   const WorkshopSession(
@@ -443,14 +411,11 @@ class WorkshopSession {
 
   String get timeLabel => '${start ?? '—'}–${end ?? '—'} WIB';
 
-  /// `Senin, 18 Mei 2026`
   String get dateLabel {
     final d = IdDate.parse(date);
     return d == null ? date : IdDate.long(d);
   }
 }
-
-/// Progres kehadiran menuju syarat sertifikat (`kehadiran` dari backend)
 
 class AttendanceProgress {
   const AttendanceProgress(
@@ -463,7 +428,6 @@ class AttendanceProgress {
 
   int get missing => (minSessions - attendedSessions).clamp(0, totalSessions);
 
-  /// Hanya relevan untuk kegiatan multi-sesi
   bool get relevant => totalSessions > 1;
 
   static AttendanceProgress? fromJson(Object? raw) {
@@ -479,7 +443,6 @@ class AttendanceProgress {
 
 enum RegistrationStatus { registered, waiting, cancelled, completed }
 
-/// Pendaftaran peserta pada satu kegiatan (`myRegistration` dari backend)
 class Registration {
   const Registration(
       {required this.workshop,
@@ -491,11 +454,9 @@ class Registration {
       this.answers = const [],
       this.dailyAttendance = const {}});
 
-  /// Ada pertanyaan wajib form pendaftaran yang belum dijawab
   final bool formIncomplete;
   final List<RegistrationAnswer> answers;
 
-  /// Kehadiran x/y sesi & syarat sertifikat
   final AttendanceProgress? progress;
 
   final Workshop workshop;
@@ -503,7 +464,6 @@ class Registration {
   final RegistrationStatus status;
   final int? queue;
 
-  /// Presensi per hari, kunci = tanggal ISO (= [WorkshopDay.id])
   final Map<String, DayAttendance> dailyAttendance;
 
   String get workshopId => workshop.id;
@@ -587,8 +547,6 @@ class Registration {
         : attendance.label;
   }
 
-  /// Peserta terdaftar dan ada hari yang sedang dibuka
-  /// yang belum memiliki presensi sah/menunggu.
   bool get canCheckIn =>
       (status == RegistrationStatus.registered ||
           (status == RegistrationStatus.completed &&
@@ -617,10 +575,8 @@ class ParticipantProfile {
   final String name, email, phone, type, role;
   final String? nim;
 
-  /// URL foto profil (null = tampilkan inisial)
   final String? photoUrl;
 
-  /// Akun baru direset Humas ke kata sandi bawaan → wajib membuat sandi baru
   final bool mustChangePassword;
 
   ParticipantProfile withPasswordChanged() => ParticipantProfile(
@@ -674,28 +630,21 @@ class AppNotification {
       (link ?? '').contains('sertifikat') ||
       title.toLowerCase().contains('sertifikat');
 
-  /// Rute aplikasi mobile untuk tautan notifikasi (tautan backend berbentuk
-  /// rute portal web, mis. `/peserta/workshop-saya`).
   String get route => routeFor(link);
 
-  /// Rute aplikasi untuk tautan notifikasi web (dipakai juga saat push notification diketuk)
   static String routeFor(String? link) {
     final value = link ?? '';
-    // Tanggapan Humas atas keluhan (`/peserta/profil?keluhan=<id>`) → riwayat laporan
     final keluhan = RegExp(r'[?&]keluhan=(\d+)').firstMatch(value)?.group(1);
     if (keluhan != null) return '/profile/keluhan?id=$keluhan';
-    // Sertifikat tertentu (`/peserta/sertifikat/cert-<workshopId>-<userId>`) → detail sertifikat itu
     final sert = RegExp(r'/peserta/sertifikat/cert-(\d+)-').firstMatch(value);
     if (sert != null) return '/certificates/${sert.group(1)}';
     if (value.contains('sertifikat')) return '/certificates';
-    // "Absensi sudah dibuka" / "Isi absensi kegiatan": langsung ke layar presensi kegiatan itu
     final presensi =
         RegExp(r'[?&]presensi=([^&#]+)').firstMatch(value)?.group(1);
     if (presensi != null && presensi.isNotEmpty) {
       return '/attendance?workshop=${Uri.decodeComponent(presensi)}';
     }
     if (value.contains('workshop-saya')) return '/registrations';
-    // Pengumuman panitia: buka detail kegiatan terkait
     final m = RegExp(r'/peserta/workshop/([^/?#]+)').firstMatch(value);
     if (m != null) return '/workshops/${m.group(1)}';
     return '/workshops';
@@ -731,7 +680,6 @@ class Certificate {
       required this.kind,
       this.degree = ''});
 
-  /// Kode sertifikat (dipakai untuk unduh PDF & verifikasi)
   final String code;
   final String workshopId, number, issued, recipient, issuer, kind, degree;
 
@@ -772,7 +720,6 @@ class CertificateVerification {
             .map(jsonMap)
             .map((s) => [
                   '${jsonString(s['nama'])} — ${jsonString(s['peran'])}',
-                  // TTD Rektor yang dibubuhkan Sekretariat atas mandat Rektor
                   if (jsonString(s['diwakilkan']).isNotEmpty)
                     '(${jsonString(s['diwakilkan'])})',
                 ].join(' '))

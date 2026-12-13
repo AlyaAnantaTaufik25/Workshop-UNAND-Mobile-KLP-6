@@ -5,23 +5,11 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 
-// Token pendaftaran FCM (getToken/onTokenRefresh/deleteToken) sengaja dipakai: server mengirim
-// lewat FCM HTTP v1 `message.token`, yang menerima registration token ini. API register()/onRegistered
-// yang baru menghasilkan Installation ID untuk mekanisme direct-send yang berbeda.
 // ignore_for_file: deprecated_member_use
 
 import '../config/env.dart';
 import '../constants/api_endpoints.dart';
 
-/// Push notification lewat Firebase Cloud Messaging.
-///
-/// Server mengirim push untuk notifikasi yang sama dengan lonceng (pengingat H-1, link
-/// pertemuan tersedia, sertifikat terbit, absensi dibuka, dll.). Saat aplikasi tertutup /
-/// di latar belakang, notifikasi tampil di bilah notifikasi HP; mengetuknya membuka layar terkait.
-/// Saat aplikasi terbuka, banner real-time (SSE) yang sudah ada yang tampil.
-///
-/// Aktif hanya bila Firebase dikonfigurasi lewat `--dart-define-from-file=env/dev.json`
-/// (lihat docs PUSH-NOTIFICATION). Tanpa konfigurasi, semua fungsi di sini tidak melakukan apa-apa.
 class PushService {
   PushService._();
 
@@ -46,7 +34,6 @@ class PushService {
     }
   }
 
-  /// Minta izin notifikasi (Android 13+/iOS) lalu daftarkan token perangkat ke server.
   static Future<void> daftarkan(Dio dio) async {
     if (!_siap) return;
     try {
@@ -71,7 +58,6 @@ class PushService {
     });
   }
 
-  /// Logout: lepas perangkat dari server (selagi token sesi masih berlaku) lalu hapus token FCM.
   static Future<void> lepas(Dio dio) async {
     if (!_siap) return;
     await _refreshSub?.cancel();
@@ -81,15 +67,13 @@ class PushService {
       if (token != null) {
         await dio.delete(ApiEndpoints.notificationDevices, data: {'token': token});
       }
-    } catch (_) {/* tetap logout walau server tak terjangkau */}
+    } catch (_) {}
     try {
       await FirebaseMessaging.instance.deleteToken();
     } catch (_) {}
     _token = null;
   }
 
-  /// [buka] dipanggil dengan tautan notifikasi (format web, mis. `/peserta/sertifikat`)
-  /// ketika pengguna mengetuk push — baik saat aplikasi di latar belakang maupun tertutup.
   static Future<void> dengarkanKetukan(void Function(String link) buka) async {
     if (!_siap) return;
     FirebaseMessaging.onMessageOpenedApp

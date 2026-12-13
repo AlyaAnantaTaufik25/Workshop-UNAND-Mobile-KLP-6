@@ -18,14 +18,12 @@ import 'scaffold_with_nav_bar.dart';
 
 final _rootNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'root');
 
-/// Alamat kembali yang aman: rute internal saja, bukan halaman login
 String? safeReturnPath(String? from) {
   if (from == null || !from.startsWith('/') || from.startsWith('//')) return null;
   if (from == '/login' || from.startsWith('/login?')) return null;
   return from;
 }
 
-/// Halaman yang boleh dibuka tanpa login
 const _publicPaths = {'/login', '/certificates/verify'};
 
 final appRouter = GoRouter(
@@ -35,7 +33,6 @@ final appRouter = GoRouter(
   redirect: (context, state) {
     final path = state.matchedLocation;
     if (!signedIn.value && !_publicPaths.contains(path)) {
-      // Simpan halaman tujuan agar setelah sesi pulih (mis. refresh) kembali ke sana
       final from = state.uri.toString();
       return from == '/' ? '/login' : '/login?from=${Uri.encodeComponent(from)}';
     }

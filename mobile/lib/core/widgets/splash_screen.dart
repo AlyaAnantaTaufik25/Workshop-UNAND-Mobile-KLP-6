@@ -3,20 +3,12 @@ import 'package:flutter/material.dart';
 import '../config/app_info.dart';
 import '../theme/app_theme.dart';
 
-/// Latar splash — sama dengan `@color/splash_background` di Android agar transisi
-/// dari splash sistem ke splash Flutter tidak berkedip.
 const warnaLatarSplash = Color(0xFFF4F7F5);
 
-/// Splash animasi saat aplikasi dibuka. Ditumpuk di atas aplikasi selama ±2 detik
-/// (sementara sesi tersimpan dipulihkan di bawahnya), lalu memudar.
-///
-/// Logo mulai di posisi & ukuran yang sama dengan splash Android (128 dp di tengah),
-/// lalu naik sedikit sementara nama aplikasi, tagline, dan indikator muncul.
 class SplashGate extends StatefulWidget {
   const SplashGate({super.key, required this.child});
   final Widget child;
 
-  /// Dimatikan di uji widget agar tidak menutupi layar yang diuji
   static bool aktif = true;
 
   @override
@@ -77,7 +69,6 @@ class _SplashIsi extends StatelessWidget {
   const _SplashIsi({required this.t});
   final double t;
 
-  /// Nilai 0→1 dari bagian [a, b] timeline, dengan kurva
   double _seg(double a, double b, [Curve c = Curves.easeOutCubic]) =>
       c.transform(((t - a) / (b - a)).clamp(0.0, 1.0));
 
@@ -93,7 +84,6 @@ class _SplashIsi extends StatelessWidget {
     return Material(
       color: warnaLatarSplash,
       child: Stack(children: [
-        // Cahaya hijau lembut di belakang logo
         Positioned.fill(
           child: Opacity(
             opacity: cahaya,
@@ -130,7 +120,6 @@ class _SplashIsi extends StatelessWidget {
                       key: const Key('splash-logo')),
                 ),
               ),
-              // Ruang teks ikut "terbuka" agar logo tetap di tengah saat awal
               SizedBox(height: 22 * naik),
               ClipRect(
                 child: Align(
@@ -165,7 +154,6 @@ class _SplashIsi extends StatelessWidget {
             ]),
           ),
         ),
-        // Bagian bawah: indikator memuat + identitas
         Positioned(
           left: 0,
           right: 0,
@@ -202,7 +190,6 @@ class _SplashIsi extends StatelessWidget {
   }
 }
 
-/// Teks muncul: memudar masuk sambil naik sedikit
 class _Muncul extends StatelessWidget {
   const _Muncul({required this.nilai, required this.child});
   final double nilai;

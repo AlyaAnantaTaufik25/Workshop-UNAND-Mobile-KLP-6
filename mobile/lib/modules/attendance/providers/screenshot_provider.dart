@@ -6,16 +6,12 @@ import 'package:image/image.dart' as img;
 
 import '../../../core/data/participant_models.dart';
 
-/// Batas yang dikirim ke server (attendance.service.js: MAX_UPLOAD 2 MB)
 const maxScreenshotBytes = 2 * 1024 * 1024;
 
-/// Batas berkas asli yang boleh dipilih; akan diperkecil sebelum diunggah
 const maxScreenshotSourceBytes = 15 * 1024 * 1024;
 
-/// Sisi terpanjang hasil kompresi (teks screenshot tetap terbaca)
 const screenshotMaxSide = 1600;
 
-/// Berkas asli yang sudah kecil dikirim apa adanya (tidak dikompres ulang)
 const screenshotKeepBytes = 400 * 1024;
 
 final screenshotPickerProvider =
@@ -77,9 +73,6 @@ Future<ScreenshotEvidence> readScreenshot(XFile file) async {
   return ScreenshotEvidence(name: '$base.jpg', bytes: hasil);
 }
 
-/// Perkecil gambar: sisi terpanjang <= [screenshotMaxSide], simpan sebagai JPEG.
-/// Mengembalikan null bila berkas asli sudah cukup kecil (dikirim apa adanya).
-/// Berjalan di isolate terpisah (lewat `compute`) agar UI tidak tersendat.
 Uint8List? kompresScreenshot(Uint8List bytes) {
   final decoded = img.decodeImage(bytes);
   if (decoded == null || decoded.width < 1 || decoded.height < 1) {
@@ -97,7 +90,6 @@ Uint8List? kompresScreenshot(Uint8List bytes) {
         : img.copyResize(decoded,
             height: screenshotMaxSide, interpolation: img.Interpolation.average);
   }
-  // Latar putih untuk PNG transparan (JPEG tidak punya kanal alfa)
   if (gambar.hasAlpha) {
     final latar = img.Image(width: gambar.width, height: gambar.height)
       ..clear(img.ColorRgb8(255, 255, 255));

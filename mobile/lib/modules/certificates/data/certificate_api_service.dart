@@ -7,13 +7,11 @@ import '../../../core/data/participant_models.dart';
 import '../../../core/network/api_call.dart';
 import '../../../core/network/api_exceptions.dart';
 
-/// Service API Sertifikat Peserta
 class CertificateApiService {
   final Dio _dio;
 
   CertificateApiService(this._dio);
 
-  /// GET /certificates/my — sertifikat yang sudah terbit untuk peserta
   Future<List<Certificate>> getMyCertificates() => apiCall(
         () => _dio.get(ApiEndpoints.myCertificates),
         (data) => jsonList(data)
@@ -21,15 +19,12 @@ class CertificateApiService {
             .toList(),
       );
 
-  /// GET /certificates/verify/:nomor — verifikasi keaslian (publik)
   Future<CertificateVerification> verifyCertificate(String serialNumber) =>
       apiCall(
         () => _dio.get(ApiEndpoints.verifyCertificate(serialNumber.trim())),
         (data) => CertificateVerification.fromJson(jsonMap(data)),
       );
 
-  /// GET /certificates/issued/:code/pdf — berkas PDF resmi (ber-QR verifikasi)
-  /// [prefetch] = salinan offline otomatis (server tidak menghitungnya sebagai "sudah diunduh").
   Future<Uint8List> downloadCertificatePdf(String code,
       {bool prefetch = false}) async {
     try {
@@ -46,8 +41,6 @@ class CertificateApiService {
       }
       return Uint8List.fromList(bytes);
     } on DioException catch (e) {
-      // Respons galat juga berupa bytes; ubah kembali ke JSON agar pesan
-      // server (mis. "Anda tidak berhak mengunduh sertifikat ini") tampil.
       final raw = e.response?.data;
       if (raw is List<int>) {
         try {
@@ -59,9 +52,7 @@ class CertificateApiService {
                   statusCode: e.response?.statusCode,
                   data: decoded),
               type: e.type));
-        } on FormatException {
-          // bukan JSON — pakai pesan umum di bawah
-        }
+        } on FormatException catch (_) {}
       }
       throw toApiException(e);
     }

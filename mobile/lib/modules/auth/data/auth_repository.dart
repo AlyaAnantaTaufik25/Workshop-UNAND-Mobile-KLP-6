@@ -10,9 +10,6 @@ class AuthRepository {
 
   AuthRepository(this._apiService, this._sessionStorage);
 
-  /// Login dan validasi role khusus peserta.
-  /// Sesi hanya disimpan bila role == peserta; selain itu
-  /// [ForbiddenRoleException] dilempar dan tidak ada yang disimpan.
   Future<ParticipantProfile> login(String email, String password) async {
     final session = await _apiService.login(
         email: email.trim().toLowerCase(), password: password);
@@ -37,8 +34,6 @@ class AuthRepository {
     return session.profile;
   }
 
-  /// Memulihkan sesi tersimpan saat aplikasi dibuka.
-  /// Mengembalikan null bila belum login atau token tidak berlaku lagi.
   Future<ParticipantProfile?> restoreSession() async {
     if (!await _sessionStorage.isLoggedIn() ||
         !await _sessionStorage.isPeserta()) {
@@ -66,12 +61,10 @@ class AuthRepository {
       _apiService.changePassword(
           oldPassword: oldPassword, newPassword: newPassword);
 
-  /// Logout: beri tahu server (best effort) lalu bersihkan secure storage
   Future<void> logout() async {
     try {
       await _apiService.logout();
     } catch (_) {
-      // Tetap keluar walaupun server tidak terjangkau
     } finally {
       await _sessionStorage.clearSession();
     }

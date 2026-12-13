@@ -3,15 +3,11 @@ import '../../../core/constants/api_endpoints.dart';
 import '../../../core/network/api_call.dart';
 import '../../workshops/data/workshop_api_service.dart';
 
-/// Service API Pendaftaran Workshop Peserta
 class RegistrationApiService {
   final Dio _dio;
 
   RegistrationApiService(this._dio);
 
-  /// POST /registrations — mendaftar (ditolak 422 bila kuota penuh). Mengembalikan detail kegiatan terbaru beserta pendaftaran saya.
-  /// [answers] = jawaban form pendaftaran kustom `{questionId: nilai}`
-  /// (berkas: `{dataUrl, nama}`).
   Future<WorkshopWithRegistration> registerToWorkshop(String workshopId,
           {Map<String, dynamic>? answers}) =>
       apiCall(
@@ -24,7 +20,6 @@ class RegistrationApiService {
         WorkshopWithRegistration.fromJson,
       );
 
-  /// PUT /registrations/:id/jawaban — melengkapi/mengubah jawaban form
   Future<WorkshopWithRegistration> updateAnswers(
           int registrationId, Map<String, dynamic> answers) =>
       apiCall(
@@ -34,7 +29,6 @@ class RegistrationApiService {
         WorkshopWithRegistration.fromJson,
       );
 
-  /// PATCH /registrations/:id/cancel — membatalkan pendaftaran
   Future<WorkshopWithRegistration> cancelRegistration(int registrationId) =>
       apiCall(
         () => _dio.patch(ApiEndpoints.cancelRegistration(registrationId)),

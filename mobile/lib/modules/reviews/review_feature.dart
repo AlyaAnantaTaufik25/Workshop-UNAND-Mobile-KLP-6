@@ -7,7 +7,6 @@ import '../../core/network/network_providers.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/workshop_widgets.dart';
 
-/// Ulasan kegiatan oleh peserta — opsional, TIDAK menjadi syarat unduh sertifikat.
 class WorkshopReview {
   const WorkshopReview(
       {required this.workshopId, required this.rating, this.ratingPemateri, this.komentar = ''});
@@ -56,11 +55,9 @@ class ReviewApiService {
 final reviewApiProvider =
     Provider<ReviewApiService>((ref) => ReviewApiService(ref.watch(dioClientProvider).dio));
 
-/// Ulasan saya & kegiatan yang boleh diulas (dimuat ulang setelah menyimpan)
 final myReviewsProvider = FutureProvider.autoDispose<MyReviews>(
     (ref) => ref.watch(reviewApiProvider).myReviews());
 
-/// Tombol ulasan di kartu "Kegiatan Saya" (hanya muncul bila kegiatan boleh diulas)
 class ReviewButton extends ConsumerWidget {
   const ReviewButton({super.key, required this.workshopId, required this.title, this.speaker = ''});
   final String workshopId, title, speaker;

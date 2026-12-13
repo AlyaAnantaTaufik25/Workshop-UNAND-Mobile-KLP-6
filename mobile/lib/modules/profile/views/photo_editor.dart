@@ -7,20 +7,16 @@ import '../../../core/widgets/responsive.dart';
 import '../../../core/widgets/workshop_widgets.dart';
 import '../providers/profile_photo_provider.dart';
 
-/// Hasil editor: gambar sumber + posisi akhir (dipotong oleh pemanggil)
 class HasilEditorFoto {
   const HasilEditorFoto(this.image, this.posisi);
   final ui.Image image;
   final PosisiFoto posisi;
 }
 
-/// Atur foto profil seperti di web: seret untuk menggeser, cubit/slider untuk
-/// memperbesar, putar, cerminkan, atur ulang, dengan pratinjau langsung.
 class PhotoEditorScreen extends StatefulWidget {
   const PhotoEditorScreen({super.key, required this.image, this.baru = true, this.pilihLain});
   final ui.Image image;
 
-  /// Foto baru dari berkas (boleh langsung disimpan); false = mengatur ulang foto lama
   final bool baru;
   final Future<ui.Image?> Function()? pilihLain;
   @override
@@ -282,8 +278,6 @@ class _Alat extends StatelessWidget {
   }
 }
 
-/// Foto pada posisi editor, diskalakan ke ukuran kotak; [sorot] menambahkan
-/// lingkaran panduan + kisi sepertiga seperti di web
 class _FotoPainter extends CustomPainter {
   _FotoPainter(this.image, this.pos, {this.sorot = false});
   final ui.Image image;
@@ -299,7 +293,6 @@ class _FotoPainter extends CustomPainter {
     if (!sorot) return;
     final r = size.width / 2;
     final c = Offset(r, r);
-    // Luar lingkaran diredupkan: bagian ini tidak tampil di avatar
     canvas.drawPath(
         Path.combine(PathOperation.difference, Path()..addRect(Offset.zero & size),
             Path()..addOval(Rect.fromCircle(center: c, radius: r))),

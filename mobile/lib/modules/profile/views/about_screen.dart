@@ -8,7 +8,6 @@ import '../../../core/widgets/responsive.dart';
 import '../../../core/widgets/tur_aplikasi.dart';
 import '../../../core/widgets/workshop_widgets.dart';
 
-/// Tentang Aplikasi — selaras dengan panel "Tentang SERTA" di portal web
 class AboutScreen extends ConsumerWidget {
   const AboutScreen({super.key});
 

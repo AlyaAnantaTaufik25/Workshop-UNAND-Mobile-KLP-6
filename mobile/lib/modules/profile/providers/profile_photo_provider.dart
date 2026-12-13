@@ -12,14 +12,10 @@ import 'package:image/image.dart' as img;
 import '../../../core/network/network_providers.dart';
 import '../views/photo_editor.dart';
 
-/// Batas berkas sumber sebelum diolah (sama dengan web)
 const maxProfilePhotoSourceBytes = 10 * 1024 * 1024;
 
-/// Sisi foto profil hasil olahan (persegi), sama dengan versi web
 const profilePhotoSide = 512;
 
-/// Pilih berkas foto dari perangkat → isi berkas (null bila batal).
-/// Provider agar bisa diganti saat pengujian.
 final profilePhotoPickerProvider = Provider<Future<Uint8List?> Function()>((ref) {
   return () async {
     final file = await openFile(acceptedTypeGroups: const [
@@ -37,7 +33,6 @@ final profilePhotoPickerProvider = Provider<Future<Uint8List?> Function()>((ref)
   };
 });
 
-/// Unduh foto profil yang sudah tersimpan (untuk "Atur posisi foto")
 final profilePhotoDownloaderProvider = Provider<Future<Uint8List> Function(String url)>((ref) {
   return (url) async {
     try {
@@ -50,8 +45,6 @@ final profilePhotoDownloaderProvider = Provider<Future<Uint8List> Function(Strin
   };
 });
 
-/// Buka editor foto (geser, perbesar, putar, cerminkan) → data URL JPEG 512×512,
-/// null bila dibatalkan. Diganti saat pengujian widget.
 final profilePhotoEditorProvider = Provider<
     Future<String?> Function(BuildContext context, Uint8List bytes, {bool baru})>((ref) {
   return (context, bytes, {bool baru = true}) async {
@@ -73,8 +66,6 @@ final profilePhotoEditorProvider = Provider<
   };
 });
 
-/// Posisi foto di editor: [zoom], geseran [x]/[y] (px pada area [view]),
-/// putaran kelipatan 90° dan cermin horizontal.
 @immutable
 class PosisiFoto {
   const PosisiFoto({this.zoom = 1, this.x = 0, this.y = 0, this.putar = 0, this.cermin = false});
@@ -105,16 +96,13 @@ class PosisiFoto {
   int get hashCode => Object.hash(zoom, x, y, putar, cermin);
 }
 
-/// Ukuran gambar setelah diputar
 Size ukuranTerputar(ui.Image image, int putar) => putar % 180 == 0
     ? Size(image.width.toDouble(), image.height.toDouble())
     : Size(image.height.toDouble(), image.width.toDouble());
 
-/// Skala tampilan: foto menutupi area (cover) lalu dikali zoom — sama dengan web
 double skalaTampil(Size ukuran, double view, double zoom) =>
     view / math.min(ukuran.width, ukuran.height) * zoom;
 
-/// Batasi geseran: bebas minimal seperempat area; area kosong diisi putih (sama dengan web)
 PosisiFoto batasiGeser(ui.Image image, double view, PosisiFoto p) {
   final u = ukuranTerputar(image, p.putar);
   final s = skalaTampil(u, view, p.zoom);
@@ -124,7 +112,6 @@ PosisiFoto batasiGeser(ui.Image image, double view, PosisiFoto p) {
   return p.copyWith(x: p.x.clamp(-mx, mx), y: p.y.clamp(-my, my));
 }
 
-/// Gambar foto dengan posisi editor ke area persegi berukuran [view]
 void lukisFoto(Canvas canvas, ui.Image image, PosisiFoto p, double view) {
   final s = skalaTampil(ukuranTerputar(image, p.putar), view, p.zoom);
   canvas
@@ -139,10 +126,8 @@ void lukisFoto(Canvas canvas, ui.Image image, PosisiFoto p, double view) {
     ..restore();
 }
 
-/// Area kerja editor (px logis) — posisi x/y relatif terhadap ukuran ini
 const editorView = 260.0;
 
-/// Validasi & dekode berkas foto
 Future<ui.Image> decodeProfilePhoto(Uint8List bytes) async {
   if (bytes.isEmpty) throw const FormatException('Berkas foto kosong.');
   if (bytes.length > maxProfilePhotoSourceBytes) {
@@ -163,7 +148,6 @@ Future<ui.Image> decodeProfilePhoto(Uint8List bytes) async {
   return image;
 }
 
-/// Potong sesuai posisi editor → data URL JPEG persegi 512×512 (latar putih)
 Future<String> cropProfilePhoto(ui.Image image, PosisiFoto posisi) async {
   const sisi = profilePhotoSide;
   final recorder = ui.PictureRecorder();
@@ -190,7 +174,6 @@ Uint8List _encodeJpeg(Uint8List rgba) => img.encodeJpg(
         order: img.ChannelOrder.rgba),
     quality: 88);
 
-/// Tanpa editor: potong persegi di tengah (dipakai pengujian & cadangan)
 Future<String> prepareProfilePhoto(Uint8List bytes) async {
   final image = await decodeProfilePhoto(bytes);
   try {

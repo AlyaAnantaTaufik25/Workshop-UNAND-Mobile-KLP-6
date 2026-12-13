@@ -5,9 +5,6 @@ import 'package:pdfx/pdfx.dart';
 
 import '../../../core/theme/app_theme.dart';
 
-/// Pratinjau halaman pertama PDF resmi sertifikat (dibuat server dari template
-/// Humas/Mitra), sehingga tampilan di aplikasi sama persis dengan berkas yang diunduh.
-/// Bila PDF gagal dimuat/dirender, [fallback] yang ditampilkan.
 class CertificatePdfPreview extends StatefulWidget {
   const CertificatePdfPreview(
       {super.key,
@@ -15,10 +12,8 @@ class CertificatePdfPreview extends StatefulWidget {
       required this.load,
       required this.fallback});
 
-  /// Dimatikan di uji widget (plugin render PDF native tidak tersedia).
   static bool aktif = true;
 
-  /// Kunci unik (kode sertifikat) — pratinjau dimuat ulang bila berubah.
   final String cacheKey;
   final Future<Uint8List> Function() load;
   final Widget fallback;
@@ -52,7 +47,6 @@ class _CertificatePdfPreviewState extends State<CertificatePdfPreview> {
     try {
       final page = await doc.getPage(1);
       try {
-        // Resolusi 2x agar teks tajam di layar HP
         final img = await page.render(
             width: page.width * 2,
             height: page.height * 2,

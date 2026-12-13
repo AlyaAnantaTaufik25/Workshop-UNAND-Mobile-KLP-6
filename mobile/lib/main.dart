@@ -13,12 +13,9 @@ import 'package:workshop_peserta/core/widgets/responsive.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  // Cache offline (Hive) & push notification (FCM, bila dikonfigurasi)
   await OfflineCache.init();
-  // Alamat server yang diatur di aplikasi (bila ada)
   await ServerConfig.muat();
   await PushService.init();
-  // Push diketuk → buka layar terkait (sertifikat, Workshop Saya, presensi, detail kegiatan)
   WidgetsBinding.instance.addPostFrameCallback((_) {
     PushService.dengarkanKetukan((link) {
       final route = AppNotification.routeFor(link);
@@ -29,7 +26,6 @@ Future<void> main() async {
       }
     });
   });
-  // Monitoring error (Sentry) bila SENTRY_DSN diisi; tanpa DSN langsung runApp
   await Monitoring.jalankan(() async => runApp(
         const ProviderScope(
           child: WorkshopPesertaApp(),
@@ -47,7 +43,6 @@ class WorkshopPesertaApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       theme: AppTheme.lightTheme,
       routerConfig: appRouter,
-      // Splash animasi menumpuk di atas aplikasi saat dibuka, lalu memudar
       builder: (context, child) => SplashGate(
         child: GlassBackground(
           child: Center(

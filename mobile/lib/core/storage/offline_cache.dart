@@ -5,11 +5,6 @@ import 'package:flutter/foundation.dart';
 import 'package:hive_ce/hive_ce.dart';
 import 'package:path_provider/path_provider.dart';
 
-/// Cache lokal agar aplikasi tetap bisa dipakai saat sinyal buruk (mis. di dalam gedung saat presensi):
-///  - respons GET penting (profil, katalog & "Workshop Saya", sertifikat, notifikasi, rekomendasi)
-///    disimpan di Hive; bila server tak terjangkau, respons terakhir dipakai,
-///  - PDF sertifikat disimpan utuh di perangkat sehingga tetap bisa dibuka tanpa internet.
-/// Semua cache dihapus saat logout (data pribadi tidak tertinggal di perangkat).
 class OfflineCache {
   OfflineCache._();
 
@@ -18,10 +13,8 @@ class OfflineCache {
   static Box<String>? _api;
   static Box<Uint8List>? _pdf;
 
-  /// Waktu data cache yang sedang ditampilkan (null = data langsung dari server)
   static final ValueNotifier<DateTime?> offlineSejak = ValueNotifier<DateTime?>(null);
 
-  /// Kode sertifikat yang PDF-nya tersimpan di perangkat
   static final ValueNotifier<Set<String>> pdfTersimpan = ValueNotifier<Set<String>>(const {});
 
   static bool get siap => _api != null;
@@ -29,7 +22,6 @@ class OfflineCache {
   static Future<void> init() async {
     if (_api != null) return;
     try {
-      // Web: Hive memakai IndexedDB (tanpa folder). Perangkat: folder data aplikasi.
       if (!kIsWeb) {
         final dir = await getApplicationSupportDirectory();
         Hive.init('${dir.path}/workshop_unand');
@@ -42,7 +34,6 @@ class OfflineCache {
     }
   }
 
-  /// Hanya GET yang aman & berguna untuk dibaca ulang saat offline
   static bool bolehDicache(RequestOptions o) {
     if (o.method.toUpperCase() != 'GET') return false;
     if (o.responseType == ResponseType.stream || o.responseType == ResponseType.bytes) return false;
@@ -66,10 +57,9 @@ class OfflineCache {
     if (box == null || body is! Map) return;
     try {
       await box.put(_kunci(o), jsonEncode({'t': DateTime.now().millisecondsSinceEpoch, 'b': body}));
-    } catch (_) {/* cache bersifat pelengkap */}
+    } catch (_) {}
   }
 
-  /// (body, waktu simpan) atau null bila belum ada cache
   static (dynamic, DateTime)? ambil(RequestOptions o) {
     final raw = _api?.get(_kunci(o));
     if (raw == null) return null;
@@ -80,8 +70,6 @@ class OfflineCache {
       return null;
     }
   }
-
-  // ───────────────────────── PDF sertifikat ─────────────────────────
 
   static Uint8List? pdf(String kode) => _pdf?.get(kode);
 
@@ -94,7 +82,6 @@ class OfflineCache {
     } catch (_) {}
   }
 
-  /// Logout: hapus seluruh data pribadi di perangkat
   static Future<void> bersihkan() async {
     try {
       await _api?.clear();
@@ -105,7 +92,6 @@ class OfflineCache {
   }
 }
 
-/// Interceptor Dio: simpan respons GET yang berhasil; saat jaringan gagal, layani dari cache.
 class OfflineCacheInterceptor extends Interceptor {
   static bool _gangguanJaringan(DioException e) =>
       e.response == null &&

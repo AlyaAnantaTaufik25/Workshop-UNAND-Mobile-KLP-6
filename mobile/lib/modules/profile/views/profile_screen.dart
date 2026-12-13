@@ -93,7 +93,6 @@ class ProfileScreen extends ConsumerWidget {
                         judul: 'Tur Aplikasi',
                         keterangan: 'Kenali lagi bagian-bagian penting aplikasi',
                         onTap: () {
-                          // Tur dimulai dari Beranda agar lonceng notifikasi ikut tersorot
                           context.go('/workshops');
                           ref.read(turProvider.notifier).mulai(userId: p.id);
                         }),
@@ -140,7 +139,6 @@ class ProfileScreen extends ConsumerWidget {
   }
 }
 
-/// Kelompok menu: judul kecil + kartu kaca berisi item
 class _Bagian extends StatelessWidget {
   const _Bagian({required this.judul, required this.child, this.aksi});
   final String judul;
@@ -172,7 +170,6 @@ class _Garis extends StatelessWidget {
       const Divider(height: 1, thickness: 1, indent: 62, color: Color(0x14000000));
 }
 
-/// Baris menu: ikon bertint, judul, keterangan, dan panah / kontrol di kanan
 class _Item extends StatelessWidget {
   const _Item(
       {required this.ikon, required this.judul, this.keterangan, this.onTap, this.trailing});
@@ -209,7 +206,6 @@ class _Item extends StatelessWidget {
           ])));
 }
 
-/// Kepala profil: foto (ketuk untuk ganti/hapus), nama, dan jenis peserta
 class _PhotoHeader extends ConsumerStatefulWidget {
   const _PhotoHeader({required this.profile});
   final ParticipantProfile profile;
@@ -232,10 +228,8 @@ class _PhotoHeaderState extends ConsumerState<_PhotoHeader> {
     }
   }
 
-  /// Pilih berkas → editor (geser/zoom/putar/cermin) → unggah
   Future<void> _change() => _edit(() => ref.read(profilePhotoPickerProvider)(), baru: true);
 
-  /// Atur ulang posisi foto yang sudah tersimpan
   Future<void> _adjust() => _edit(
       () => ref.read(profilePhotoDownloaderProvider)(widget.profile.photoUrl!),
       baru: false);
@@ -356,7 +350,6 @@ class _PhotoHeaderState extends ConsumerState<_PhotoHeader> {
   }
 }
 
-/// Pengaturan bunyi & getar saat notifikasi baru masuk
 class _NotificationSoundTile extends ConsumerWidget {
   const _NotificationSoundTile();
   @override

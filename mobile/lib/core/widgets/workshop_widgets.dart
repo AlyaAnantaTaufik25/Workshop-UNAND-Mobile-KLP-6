@@ -6,9 +6,6 @@ import '../theme/glass.dart';
 import '../data/participant_models.dart';
 import '../network/api_exceptions.dart';
 
-/// Komponen UI peserta yang disamakan dengan portal web
-/// (kelas `.peserta-*` dan `.dash-*` pada frontend web).
-
 class UnandLogo extends StatelessWidget {
   const UnandLogo({super.key, this.size = 56});
   final double size;
@@ -31,7 +28,6 @@ class UnandLogo extends StatelessWidget {
       );
 }
 
-/// Logo sistem SERTA (Sistem E-Registrasi & Tanda tangan Andalas): atap gonjong + centang emas
 class SertaLogo extends StatelessWidget {
   const SertaLogo({super.key, this.size = 48, this.onDark = false});
   final double size;
@@ -43,7 +39,6 @@ class SertaLogo extends StatelessWidget {
         height: size,
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(size * 0.23),
-          // Logo berlatar hijau: cincin tipis agar terpisah dari latar gelap
           border: onDark ? Border.all(color: const Color(0x47FFFFFF), width: 1.5) : null,
           boxShadow: const [BoxShadow(color: Color(0x33000000), blurRadius: 12, offset: Offset(0, 5))],
         ),
@@ -55,7 +50,6 @@ class SertaLogo extends StatelessWidget {
       );
 }
 
-/// Merek seperti sidebar web: logo SERTA + "SERTA" + "Portal Peserta · Universitas Andalas"
 class UnandBrand extends StatelessWidget {
   const UnandBrand({super.key, this.compact = false, this.onDark = false});
   final bool compact, onDark;
@@ -86,7 +80,6 @@ class UnandBrand extends StatelessWidget {
       ]);
 }
 
-/// Judul halaman (sekali saja, tanpa teks merek berulang seperti di web)
 class PageTitle extends StatelessWidget {
   const PageTitle(this.title, {super.key});
   final String title;
@@ -101,8 +94,6 @@ class PageTitle extends StatelessWidget {
 
 enum BadgeTone { green, amber, red, gray, blue, orange }
 
-/// Warna status pendaftaran kegiatan — tiap status punya warna sendiri
-/// (selaras dengan lencana status di portal web).
 BadgeTone workshopStatusTone(Workshop w) {
   if (w.cancelled) return BadgeTone.orange;
   return switch (w.status) {
@@ -113,7 +104,6 @@ BadgeTone workshopStatusTone(Workshop w) {
   };
 }
 
-/// `.peserta-status`: pil dengan titik warna
 class StatusBadge extends StatelessWidget {
   const StatusBadge(this.text,
       {super.key, this.tone = BadgeTone.green, this.onDark = false});
@@ -153,7 +143,6 @@ class StatusBadge extends StatelessWidget {
   }
 }
 
-/// `.peserta-card-theme`: label tema kegiatan, huruf kapital hijau
 class ThemeTag extends StatelessWidget {
   const ThemeTag(this.text, {super.key});
   final String text;
@@ -168,7 +157,6 @@ class ThemeTag extends StatelessWidget {
           fontWeight: FontWeight.w700));
 }
 
-/// `.peserta-button` (utama, dengan bayangan) dan `--secondary` (garis)
 class AppButton extends StatelessWidget {
   const AppButton(this.label,
       {super.key,
@@ -277,7 +265,6 @@ class LabeledField extends StatelessWidget {
       ]);
 }
 
-/// Kartu kaca (liquid glass) — sama dengan `.dash-card` di web
 class SurfaceCard extends StatelessWidget {
   const SurfaceCard(
       {super.key,
@@ -289,7 +276,6 @@ class SurfaceCard extends StatelessWidget {
   Widget build(BuildContext context) => Glass(padding: padding, child: child);
 }
 
-/// `.peserta-section-line`: judul bagian + keterangan redup
 class SectionHeading extends StatelessWidget {
   const SectionHeading(this.title, {super.key, this.caption});
   final String title;
@@ -350,7 +336,6 @@ class DetailRow extends StatelessWidget {
       ]);
 }
 
-/// Kotak keterangan: biru seperti `.peserta-info`, amber bila [warning]
 class InfoNote extends StatelessWidget {
   const InfoNote(this.text,
       {super.key, this.icon = Icons.info_outline, this.warning = false});
@@ -376,7 +361,6 @@ class InfoNote extends StatelessWidget {
   }
 }
 
-/// `.peserta-empty`: ikon bulat tint, judul, keterangan, aksi
 class AppEmptyState extends StatelessWidget {
   const AppEmptyState(
       {super.key,
@@ -418,7 +402,6 @@ class AppEmptyState extends StatelessWidget {
       ]));
 }
 
-/// `.dash-stat`: kartu statistik ringkas (ikon tint + label + angka)
 class StatTile extends StatelessWidget {
   const StatTile(
       {super.key,
@@ -465,7 +448,6 @@ class StatTile extends StatelessWidget {
           ])));
 }
 
-/// `.peserta-datebox`: kotak tanggal (angka tanggal + bulan singkat)
 class DateBox extends StatelessWidget {
   const DateBox(
       {super.key, required this.day, required this.month, this.muted = false});
@@ -501,12 +483,6 @@ String? validateEmail(String? value) =>
         ? null
         : 'Masukkan alamat email yang valid.';
 
-/// NIM UNAND 10 digit (Peraturan Rektor UNAND No. 14/2020 Pasal 10),
-/// mis. 2311522008 — dipakai peserta (mahasiswa) untuk masuk
-/// NIM UNAND (Peraturan Rektor No. 14/2020 Pasal 10), 10 digit:
-/// TT (tahun masuk) + jenjang (1–9, 1 = Sarjana) + fakultas (01–15)
-/// + prodi (1–9) + jalur masuk (1–9) + nomor urut (001–999).
-/// Aturan yang sama dipakai backend & web.
 String? validateNim(String? value) {
   final v = value?.trim() ?? '';
   if (!RegExp(r'^\d{10}$').hasMatch(v)) return 'NIM harus 10 digit angka.';
@@ -521,11 +497,9 @@ String? validateNim(String? value) {
   return null;
 }
 
-/// Sama dengan aturan backend (auth.validation.js): minimal 8 karakter
 String? validatePassword(String? value) =>
     (value?.length ?? 0) < 8 ? 'Kata sandi minimal 8 karakter.' : null;
 
-/// Pesan galat yang ramah untuk ditampilkan ke peserta
 String errorMessage(Object error) {
   if (error is ApiException) return error.message;
   if (error is UnsupportedError) {
@@ -534,9 +508,6 @@ String errorMessage(Object error) {
   return 'Terjadi kesalahan. Silakan coba lagi.';
 }
 
-/// Menampilkan pesan singkat di bagian bawah layar
-/// Pesan singkat. Galat/peringatan tampil sebagai popup di tengah layar
-/// dengan latar diburamkan (selaras dengan portal web); info biasa tetap snackbar.
 void showMessage(BuildContext context, String message,
     {bool error = false, bool warning = false}) {
   if (error || warning) {
@@ -553,7 +524,6 @@ void showMessage(BuildContext context, String message,
         content: Text(message)));
 }
 
-/// Popup pemberitahuan di tengah layar: ikon, judul, pesan, tombol "Mengerti"
 Future<void> showNotice(BuildContext context, String message,
     {bool warning = false, String? title}) {
   final warna = warning ? AppColors.amber : AppColors.red;
@@ -636,7 +606,6 @@ Future<void> showNotice(BuildContext context, String message,
       });
 }
 
-/// Banner galat dengan tombol coba lagi (mis. gagal memuat data)
 class LoadErrorBanner extends StatelessWidget {
   const LoadErrorBanner(this.message, {super.key, required this.onRetry});
   final String message;
@@ -652,7 +621,6 @@ class LoadErrorBanner extends StatelessWidget {
       ]));
 }
 
-/// Progres kehadiran x/y sesi menuju syarat sertifikat (kegiatan multi-sesi)
 class AttendanceProgressCard extends StatelessWidget {
   const AttendanceProgressCard(this.progress, {super.key});
   final AttendanceProgress progress;

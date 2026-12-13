@@ -301,7 +301,6 @@ class WorkshopDetailScreen extends ConsumerWidget {
                                         .toList())),
                           _section(
                               'Informasi Pendaftaran',
-                              // .peserta-registration-box: panel tint + sisa kursi
                               Container(
                                   width: double.infinity,
                                   padding: const EdgeInsets.all(16),
@@ -368,7 +367,6 @@ class WorkshopDetailScreen extends ConsumerWidget {
     );
   }
 
-  /// Kartu konten seperti `.peserta-detail-copy` di portal web
   Widget _section(String title, Widget child) => Padding(
       padding: const EdgeInsets.only(top: 14),
       child: SurfaceCard(
@@ -410,7 +408,6 @@ class WorkshopDetailScreen extends ConsumerWidget {
 
   Future<void> _register(
       BuildContext context, WidgetRef ref, Workshop w) async {
-    // Kegiatan dengan form pendaftaran kustom: isian + persetujuan di satu lembar
     Map<String, dynamic>? answers;
     if (w.registrationForm.isNotEmpty) {
       answers = await showRegistrationFormSheet(context, w,
@@ -511,7 +508,6 @@ class WorkshopDetailScreen extends ConsumerWidget {
   }
 }
 
-/// Status form pendaftaran kustom: belum lengkap (aksi utama) atau ubah jawaban
 class _FormStatusCard extends StatelessWidget {
   const _FormStatusCard({required this.incomplete, required this.onTap});
   final bool incomplete;

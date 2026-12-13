@@ -24,7 +24,6 @@ Workshop _w(
     });
 
 void main() {
-  // Jumat, 4 Desember 2026
   final today = DateTime(2026, 12, 4);
 
   test('tanpa filter: semua kegiatan cocok', () {
@@ -55,7 +54,6 @@ void main() {
     const minggu = CatalogFilter(date: CatalogDate.thisWeek);
     expect(minggu.matches(_w(mulai: '2026-12-06'), today), isTrue, reason: 'Minggu');
     expect(minggu.matches(_w(mulai: '2026-12-07'), today), isFalse, reason: 'Senin depan');
-    // Kegiatan 30 Nov – 1 Des beririsan dengan pekan 30 Nov – 6 Des
     expect(minggu.matches(_w(mulai: '2026-11-30', selesai: '2026-12-01'), today), isTrue);
 
     const bulan = CatalogFilter(date: CatalogDate.thisMonth);
