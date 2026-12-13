@@ -8,6 +8,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/glass.dart';
 import '../../../core/widgets/workshop_widgets.dart';
 import '../../../core/storage/notification_sound.dart';
+import 'package:workshop_peserta/core/widgets/responsive.dart';
 
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
@@ -23,7 +24,7 @@ class ProfileScreen extends ConsumerWidget {
     return Scaffold(
         appBar: AppBar(title: const PageTitle('Profil')),
         body: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(20, 24, 20, 28),
+            padding: padTengah(context, const EdgeInsets.fromLTRB(20, 24, 20, 28)),
             child: Column(children: [
               _PhotoHeader(profile: p),
               const SizedBox(height: 22),

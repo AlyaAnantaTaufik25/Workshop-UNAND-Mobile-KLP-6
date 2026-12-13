@@ -10,6 +10,7 @@ import '../../../core/widgets/workshop_widgets.dart';
 import '../widgets/catalog_filter.dart';
 import '../widgets/workshop_card.dart';
 import '../../../core/theme/motion.dart';
+import 'package:workshop_peserta/core/widgets/responsive.dart';
 
 /// Beranda peserta — mengikuti halaman Beranda & Cari Workshop di portal web:
 /// sapaan, kartu statistik, kotak filter, lalu daftar kartu kegiatan.
@@ -160,7 +161,7 @@ class _WorkshopListScreenState extends ConsumerState<WorkshopListScreen> {
               onRefresh: store.refresh,
               child: SingleChildScrollView(
                   physics: const AlwaysScrollableScrollPhysics(),
-                  padding: const EdgeInsets.fromLTRB(18, 22, 18, 28),
+                  padding: padTengah(context, const EdgeInsets.fromLTRB(18, 22, 18, 28), maks: lebarDaftar),
                   child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
@@ -290,22 +291,22 @@ class _WorkshopListScreenState extends ConsumerState<WorkshopListScreen> {
                         if (!filtered && recommended.isNotEmpty) ...[
                           const SectionHeading('Rekomendasi untuk Anda',
                               caption: 'Sesuai minat'),
-                          for (final (w, reason) in recommended)
-                            Padding(
-                                padding: const EdgeInsets.only(bottom: 12),
-                                child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      _ReasonChip(reason),
-                                      const SizedBox(height: 6),
-                                      WorkshopCard(
-                                          workshop: w,
-                                          compact: true,
-                                          registered: false,
-                                          onOpen: () =>
-                                              context.push('/workshops/${w.id}')),
-                                    ])),
-                          const SizedBox(height: 14),
+                          GridResponsif(children: [
+                            for (final (w, reason) in recommended)
+                              Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    _ReasonChip(reason),
+                                    const SizedBox(height: 6),
+                                    WorkshopCard(
+                                        workshop: w,
+                                        compact: true,
+                                        registered: false,
+                                        onOpen: () =>
+                                            context.push('/workshops/${w.id}')),
+                                  ]),
+                          ]),
+                          const SizedBox(height: 26),
                         ],
                         SectionHeading(
                             filtered ? 'Hasil Pencarian' : 'Semua Kegiatan',
@@ -323,17 +324,18 @@ class _WorkshopListScreenState extends ConsumerState<WorkshopListScreen> {
                                         _category = 'Semua';
                                         _filter = CatalogFilter.none;
                                       }))),
-                        ...results.indexed.map((e) => FadeSlideIn(
-                            key: ValueKey('w-${e.$2.id}'),
-                            index: e.$1,
-                            child: Padding(
-                                padding: const EdgeInsets.only(bottom: 12),
+                        GridResponsif(children: [
+                          for (final e in results.indexed)
+                            FadeSlideIn(
+                                key: ValueKey('w-${e.$2.id}'),
+                                index: e.$1,
                                 child: WorkshopCard(
                                     workshop: e.$2,
                                     compact: true,
                                     registered: state.registrationFor(e.$2.id) != null,
                                     onOpen: () =>
-                                        context.push('/workshops/${e.$2.id}'))))),
+                                        context.push('/workshops/${e.$2.id}'))),
+                        ]),
                       ])))),
     ]));
   }

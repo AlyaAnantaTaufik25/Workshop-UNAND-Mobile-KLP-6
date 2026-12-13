@@ -60,7 +60,12 @@ class ScaffoldWithNavBar extends ConsumerWidget {
         bottomNavigationBar: SafeArea(
           top: false,
           minimum: const EdgeInsets.fromLTRB(12, 0, 12, 10),
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
+          // Tablet/lanskap: bilah tetap ringkas di tengah, tidak melebar penuh
+          child: Center(
+            heightFactor: 1,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 520),
+              child: Column(mainAxisSize: MainAxisSize.min, children: [
           // Sinyal buruk: data yang tampil berasal dari cache perangkat
           ValueListenableBuilder<DateTime?>(
               valueListenable: OfflineCache.offlineSejak,
@@ -84,6 +89,8 @@ class ScaffoldWithNavBar extends ConsumerWidget {
                   ]))),
         ),
         ]),
+            ),
+          ),
         ),
       );
 

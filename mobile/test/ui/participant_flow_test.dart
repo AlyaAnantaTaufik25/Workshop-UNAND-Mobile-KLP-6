@@ -5,6 +5,7 @@ import 'dart:typed_data';
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:image/image.dart' as img;
 import 'package:workshop_peserta/core/data/participant_store.dart';
 import 'package:workshop_peserta/core/network/network_providers.dart';
 import 'package:workshop_peserta/modules/attendance/providers/screenshot_provider.dart';
@@ -367,7 +368,7 @@ void main() {
           readScreenshot(XFile.fromData(imageBytes, path: 'document.pdf')),
           throwsFormatException);
       await expectLater(
-          readScreenshot(XFile.fromData(Uint8List(maxScreenshotBytes + 1),
+          readScreenshot(XFile.fromData(Uint8List(maxScreenshotSourceBytes + 1),
               path: 'large.png')),
           throwsFormatException);
       await expectLater(
@@ -378,5 +379,26 @@ void main() {
               XFile.fromData(Uint8List.fromList([1, 2, 3]), path: 'fake.png')),
           throwsFormatException);
     });
+  });
+
+  test('screenshot besar diperkecil menjadi JPEG <= 1600 px', () {
+    // Gambar 1080x2400 bermotif acak agar tidak mudah dikompres (mirip foto)
+    final src = img.Image(width: 1080, height: 2400);
+    var seed = 7;
+    for (final p in src) {
+      seed = (seed * 1103515245 + 12345) & 0x7fffffff;
+      p
+        ..r = seed & 255
+        ..g = (seed >> 8) & 255
+        ..b = (seed >> 16) & 255;
+    }
+    final png = img.encodePng(src);
+    expect(png.length, greaterThan(screenshotKeepBytes));
+    final out = kompresScreenshot(png)!;
+    final hasil = img.decodeJpg(out)!;
+    expect(hasil.height, screenshotMaxSide);
+    expect(hasil.width, 720);
+    expect(out.length, lessThan(maxScreenshotBytes));
+    expect(out.length, lessThan(png.length));
   });
 }

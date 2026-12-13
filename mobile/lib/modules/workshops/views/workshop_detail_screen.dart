@@ -8,6 +8,7 @@ import '../../../core/theme/glass.dart';
 import '../../../core/widgets/workshop_widgets.dart';
 import '../widgets/workshop_card.dart';
 import '../../registrations/views/registration_form_sheet.dart';
+import 'package:workshop_peserta/core/widgets/responsive.dart';
 
 class WorkshopDetailScreen extends ConsumerWidget {
   const WorkshopDetailScreen({super.key, required this.workshopId});
@@ -36,7 +37,7 @@ class WorkshopDetailScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(title: const Text('Detail Kegiatan')),
       bottomNavigationBar: Container(
-          padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
+          padding: padTengah(context, const EdgeInsets.fromLTRB(20, 12, 20, 12)),
           decoration: const BoxDecoration(
               color: Color(0xB8FFFFFF),
               border: Border(top: BorderSide(color: Color(0xB3FFFFFF)))),
@@ -71,7 +72,7 @@ class WorkshopDetailScreen extends ConsumerWidget {
                       ]))
                 ]),
                 Padding(
-                    padding: const EdgeInsets.all(20),
+                    padding: padTengah(context, const EdgeInsets.all(20)),
                     child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [

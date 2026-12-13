@@ -11,6 +11,7 @@ import '../data/presensi_qr.dart';
 import '../providers/attendance_provider.dart';
 import 'online_attendance_screen.dart';
 import '../../../core/theme/motion.dart';
+import 'package:workshop_peserta/core/widgets/responsive.dart';
 
 /// Judul & penjelasan hasil presensi. Kunci = `state` dari backend
 /// (attendance.service.js) ditambah `success`, `other-workshop`, `error`.
@@ -136,7 +137,7 @@ class _AttendanceScreenState extends ConsumerState<AttendanceScreen> {
                 fontSize: 16,
                 fontWeight: FontWeight.w700)),
         body: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(20, 22, 20, 30),
+            padding: padTengah(context, const EdgeInsets.fromLTRB(20, 22, 20, 30)),
             child: Column(children: [
               StatusBadge(alreadyRecorded
                   ? 'Sudah Hadir'
@@ -347,7 +348,7 @@ class _AttendanceScreenState extends ConsumerState<AttendanceScreen> {
         backgroundColor: Colors.transparent,
         appBar: AppBar(title: const Text('Hasil Presensi')),
         body: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(24, 55, 24, 30),
+            padding: padTengah(context, const EdgeInsets.fromLTRB(24, 55, 24, 30)),
             child: Column(children: [
               CircleAvatar(
                   radius: 38,
@@ -422,7 +423,7 @@ class AttendanceStatusScreen extends ConsumerWidget {
             onRefresh: ref.read(participantStoreProvider.notifier).refresh,
             child: ListView(
                 physics: const AlwaysScrollableScrollPhysics(),
-                padding: const EdgeInsets.all(20),
+                padding: padTengah(context, const EdgeInsets.all(20)),
                 children: [
                   SurfaceCard(
                       child: SizedBox(

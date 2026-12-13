@@ -6,6 +6,7 @@ import '../../../core/data/participant_store.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/workshop_widgets.dart';
 import '../providers/screenshot_provider.dart';
+import 'package:workshop_peserta/core/widgets/responsive.dart';
 
 class OnlineAttendanceScreen extends ConsumerStatefulWidget {
   const OnlineAttendanceScreen(
@@ -45,7 +46,7 @@ class _OnlineAttendanceScreenState
       appBar:
           AppBar(title: const Text('Isi Absensi')),
       body: SingleChildScrollView(
-          padding: const EdgeInsets.all(20),
+          padding: padTengah(context, const EdgeInsets.all(20)),
           child:
               Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             const StatusBadge('Online • Form Bukti Kehadiran'),
@@ -148,7 +149,7 @@ class _OnlineAttendanceScreenState
                   SizedBox(height: 12),
                   Text('Belum ada screenshot', style: TextStyle(fontSize: 13)),
                   SizedBox(height: 6),
-                  Text('PNG atau JPG, maksimal 2 MB',
+                  Text('PNG atau JPG, maks. 15 MB (otomatis diperkecil)',
                       style: TextStyle(fontSize: 11, color: AppColors.muted)),
                 ]),
               )),

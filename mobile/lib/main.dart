@@ -8,6 +8,7 @@ import 'core/storage/offline_cache.dart';
 import 'core/theme/app_theme.dart';
 import 'core/theme/glass.dart';
 import 'routing/app_router.dart';
+import 'package:workshop_peserta/core/widgets/responsive.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -48,7 +49,7 @@ class WorkshopPesertaApp extends StatelessWidget {
       builder: (context, child) => GlassBackground(
         child: Center(
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 430),
+            constraints: const BoxConstraints(maxWidth: lebarAplikasiMaks),
             child: child,
           ),
         ),

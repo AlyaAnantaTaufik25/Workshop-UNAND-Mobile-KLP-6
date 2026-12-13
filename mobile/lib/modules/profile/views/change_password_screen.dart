@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/data/participant_store.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/workshop_widgets.dart';
+import 'package:workshop_peserta/core/widgets/responsive.dart';
 
 /// Ubah kata sandi. Mode [forced]: akun baru direset Humas ke kata sandi
 /// bawaan, sehingga peserta wajib membuat kata sandi baru sebelum lanjut.
@@ -76,7 +77,7 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
                   child: const Text('Keluar')),
           ]),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(20),
+        padding: padTengah(context, const EdgeInsets.all(20)),
         child: Form(
           key: _form,
           child:

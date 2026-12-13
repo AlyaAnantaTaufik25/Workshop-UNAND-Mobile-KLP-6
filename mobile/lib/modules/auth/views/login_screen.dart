@@ -7,6 +7,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/workshop_widgets.dart';
 import '../../../routing/app_router.dart';
 import '../providers/auth_provider.dart';
+import 'package:workshop_peserta/core/widgets/responsive.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
@@ -80,7 +81,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             Stack(clipBehavior: Clip.none, children: [
               Container(
                 width: double.infinity,
-                padding: EdgeInsets.fromLTRB(24, atas + 28, 24, 72),
+                padding: padTengah(context, EdgeInsets.fromLTRB(24, atas + 28, 24, 72), maks: 560),
                 // Sama dengan panel kiri login web: foto + gradasi hijau
                 decoration: const BoxDecoration(
                   color: Color(0xFF14532D),
@@ -109,7 +110,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             Transform.translate(
               offset: const Offset(0, -44),
               child: Container(
-                margin: const EdgeInsets.symmetric(horizontal: 16),
+                margin: padTengah(context, const EdgeInsets.symmetric(horizontal: 16), maks: 520),
                 padding: const EdgeInsets.fromLTRB(20, 24, 20, 24),
                 decoration: BoxDecoration(
                   color: Colors.white,

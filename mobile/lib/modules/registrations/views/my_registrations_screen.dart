@@ -10,6 +10,7 @@ import '../../../core/widgets/workshop_widgets.dart';
 import '../../workshops/widgets/workshop_card.dart';
 import '../../../core/theme/motion.dart';
 import '../../../core/widgets/filter_kartu.dart';
+import 'package:workshop_peserta/core/widgets/responsive.dart';
 
 /// Kategori status di halaman Kegiatan Saya (selaras dengan web)
 enum _Kategori { terdaftar, selesai, batal }
@@ -89,7 +90,7 @@ class _MyRegistrationsScreenState extends ConsumerState<MyRegistrationsScreen> {
             onRefresh: store.refresh,
             child: ListView(
                 physics: const AlwaysScrollableScrollPhysics(),
-                padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
+                padding: padTengah(context, const EdgeInsets.fromLTRB(20, 12, 20, 28), maks: lebarDaftar),
                 children: [
                   if (state.error != null)
                     LoadErrorBanner(state.error!, onRetry: store.refresh),
@@ -149,11 +150,11 @@ class _MyRegistrationsScreenState extends ConsumerState<MyRegistrationsScreen> {
                   else
                     for (final (judul, ket, items) in grup) ...[
                       _GrupHead(judul: judul, ket: ket, jumlah: items.length),
-                      for (final r in items) ...[
-                        FadeSlideIn(index: urutan++, child: _kartu(context, r)),
-                        const SizedBox(height: 12),
-                      ],
-                      const SizedBox(height: 10),
+                      GridResponsif(children: [
+                        for (final r in items)
+                          FadeSlideIn(index: urutan++, child: _kartu(context, r)),
+                      ]),
+                      const SizedBox(height: 22),
                     ],
                 ])));
   }

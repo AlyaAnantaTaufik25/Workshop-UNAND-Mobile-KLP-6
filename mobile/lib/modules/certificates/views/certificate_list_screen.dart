@@ -10,6 +10,7 @@ import '../../../core/theme/motion.dart';
 import '../../../core/storage/offline_cache.dart';
 import '../../../core/widgets/konfeti.dart';
 import '../widgets/certificate_pdf_preview.dart';
+import 'package:workshop_peserta/core/widgets/responsive.dart';
 
 class CertificateListScreen extends ConsumerStatefulWidget {
   const CertificateListScreen({super.key});
@@ -103,7 +104,7 @@ class _CertificateListScreenState extends ConsumerState<CertificateListScreen> {
                 onRefresh: store.refresh,
                 child: ListView(
                     physics: const AlwaysScrollableScrollPhysics(),
-                    padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
+                    padding: padTengah(context, const EdgeInsets.fromLTRB(20, 12, 20, 28), maks: lebarDaftar),
                     children: [
                       if (state.error != null)
                         LoadErrorBanner(state.error!, onRetry: store.refresh),
@@ -204,13 +205,13 @@ class _CertificateListScreenState extends ConsumerState<CertificateListScreen> {
                             style: TextStyle(
                                 fontSize: 11.5, color: AppColors.muted)),
                         const SizedBox(height: 12),
-                        for (final r in waiting) ...[
-                          _MapProses(
-                              workshop: r.workshop,
-                              onTap: () => context
-                                  .push('/certificates/${r.workshopId}')),
-                          const SizedBox(height: 10),
-                        ],
+                        GridResponsif(jarak: 10, children: [
+                          for (final r in waiting)
+                            _MapProses(
+                                workshop: r.workshop,
+                                onTap: () => context
+                                    .push('/certificates/${r.workshopId}')),
+                        ]),
                       ],
                     ]))));
   }
@@ -667,7 +668,7 @@ class _CertificateDetailScreenState
     return Scaffold(
         appBar: AppBar(title: const Text('Detail Sertifikat')),
         body: SingleChildScrollView(
-            padding: const EdgeInsets.all(20),
+            padding: padTengah(context, const EdgeInsets.all(20)),
             child:
                 Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               StatusBadge(available ? 'Tersedia' : 'Belum Tersedia',

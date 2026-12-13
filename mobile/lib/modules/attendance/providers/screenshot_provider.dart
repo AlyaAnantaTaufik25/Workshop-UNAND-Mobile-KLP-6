@@ -1,12 +1,22 @@
-import 'dart:ui' as ui;
 
 import 'package:file_selector/file_selector.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:image/image.dart' as img;
 
 import '../../../core/data/participant_models.dart';
 
-/// Sama dengan batas backend (attendance.service.js: MAX_UPLOAD 2 MB)
+/// Batas yang dikirim ke server (attendance.service.js: MAX_UPLOAD 2 MB)
 const maxScreenshotBytes = 2 * 1024 * 1024;
+
+/// Batas berkas asli yang boleh dipilih; akan diperkecil sebelum diunggah
+const maxScreenshotSourceBytes = 15 * 1024 * 1024;
+
+/// Sisi terpanjang hasil kompresi (teks screenshot tetap terbaca)
+const screenshotMaxSide = 1600;
+
+/// Berkas asli yang sudah kecil dikirim apa adanya (tidak dikompres ulang)
+const screenshotKeepBytes = 400 * 1024;
 
 final screenshotPickerProvider =
     Provider<Future<ScreenshotEvidence?> Function()>((ref) {
@@ -27,12 +37,12 @@ Future<ScreenshotEvidence> readScreenshot(XFile file) async {
   if (!['png', 'jpg', 'jpeg'].contains(extension)) {
     throw const FormatException('Pilih screenshot berformat PNG atau JPG.');
   }
-  if (await file.length() > maxScreenshotBytes) {
-    throw const FormatException('Ukuran screenshot maksimal 2 MB.');
+  if (await file.length() > maxScreenshotSourceBytes) {
+    throw const FormatException('Ukuran gambar maksimal 15 MB.');
   }
   final bytes = await file.readAsBytes();
-  if (bytes.isEmpty || bytes.length > maxScreenshotBytes) {
-    throw const FormatException('Screenshot kosong atau melebihi 2 MB.');
+  if (bytes.isEmpty) {
+    throw const FormatException('Berkas screenshot kosong.');
   }
   final png = bytes.length >= 8 &&
       bytes[0] == 0x89 &&
@@ -50,17 +60,50 @@ Future<ScreenshotEvidence> readScreenshot(XFile file) async {
   if ((extension == 'png' && !png) || (extension != 'png' && !jpeg)) {
     throw const FormatException('Isi file harus berupa gambar PNG atau JPG.');
   }
+  final Uint8List? hasil;
   try {
-    final codec = await ui.instantiateImageCodec(bytes, targetWidth: 1200);
-    try {
-      final frame = await codec.getNextFrame();
-      frame.image.dispose();
-    } finally {
-      codec.dispose();
-    }
+    hasil = await compute(kompresScreenshot, bytes);
   } catch (_) {
     throw const FormatException(
         'Gambar tidak dapat dibaca. Pilih screenshot lain.');
   }
-  return ScreenshotEvidence(name: file.name, bytes: bytes);
+  if (hasil == null) return ScreenshotEvidence(name: file.name, bytes: bytes);
+  if (hasil.length > maxScreenshotBytes) {
+    throw const FormatException(
+        'Gambar terlalu besar walau sudah diperkecil. Pilih screenshot lain.');
+  }
+  final dot = file.name.lastIndexOf('.');
+  final base = dot > 0 ? file.name.substring(0, dot) : file.name;
+  return ScreenshotEvidence(name: '$base.jpg', bytes: hasil);
+}
+
+/// Perkecil gambar: sisi terpanjang <= [screenshotMaxSide], simpan sebagai JPEG.
+/// Mengembalikan null bila berkas asli sudah cukup kecil (dikirim apa adanya).
+/// Berjalan di isolate terpisah (lewat `compute`) agar UI tidak tersendat.
+Uint8List? kompresScreenshot(Uint8List bytes) {
+  final decoded = img.decodeImage(bytes);
+  if (decoded == null || decoded.width < 1 || decoded.height < 1) {
+    throw const FormatException('Gambar tidak valid');
+  }
+  final sisi = decoded.width > decoded.height ? decoded.width : decoded.height;
+  if (bytes.length <= screenshotKeepBytes && sisi <= screenshotMaxSide) {
+    return null;
+  }
+  var gambar = decoded;
+  if (sisi > screenshotMaxSide) {
+    gambar = decoded.width >= decoded.height
+        ? img.copyResize(decoded,
+            width: screenshotMaxSide, interpolation: img.Interpolation.average)
+        : img.copyResize(decoded,
+            height: screenshotMaxSide, interpolation: img.Interpolation.average);
+  }
+  // Latar putih untuk PNG transparan (JPEG tidak punya kanal alfa)
+  if (gambar.hasAlpha) {
+    final latar = img.Image(width: gambar.width, height: gambar.height)
+      ..clear(img.ColorRgb8(255, 255, 255));
+    gambar = img.compositeImage(latar, gambar);
+  }
+  var out = img.encodeJpg(gambar, quality: 80);
+  if (out.length > maxScreenshotBytes) out = img.encodeJpg(gambar, quality: 60);
+  return out;
 }

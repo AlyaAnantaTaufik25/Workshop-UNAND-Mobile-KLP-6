@@ -5,6 +5,7 @@ import '../../../core/data/participant_store.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/workshop_widgets.dart';
 import '../../../core/theme/motion.dart';
+import 'package:workshop_peserta/core/widgets/responsive.dart';
 
 class NotificationsScreen extends ConsumerWidget {
   const NotificationsScreen({super.key});
@@ -36,7 +37,7 @@ class NotificationsScreen extends ConsumerWidget {
                       ])
                 : ListView.separated(
             physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.fromLTRB(14, 12, 14, 30),
+            padding: padTengah(context, const EdgeInsets.fromLTRB(14, 12, 14, 30)),
             itemCount: notifications.length,
             separatorBuilder: (_, __) => const SizedBox(height: 9),
             itemBuilder: (context, index) => FadeSlideIn(index: index, child: Builder(builder: (context) {

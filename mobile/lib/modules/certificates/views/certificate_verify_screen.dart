@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/data/participant_store.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/workshop_widgets.dart';
+import 'package:workshop_peserta/core/widgets/responsive.dart';
 
 /// Verifikasi keaslian sertifikat secara publik berdasarkan nomornya
 /// (GET /certificates/verify/:nomor) — sama dengan halaman verifikasi web.
@@ -52,7 +53,7 @@ class _CertificateVerifyScreenState
     final result = _result;
     return Scaffold(
       appBar: AppBar(title: const Text('Verifikasi Sertifikat')),
-      body: ListView(padding: const EdgeInsets.all(20), children: [
+      body: ListView(padding: padTengah(context, const EdgeInsets.all(20)), children: [
         const InfoNote(
             'Masukkan nomor sertifikat yang tertera pada dokumen untuk memeriksa keasliannya.',
             icon: Icons.verified_outlined),
