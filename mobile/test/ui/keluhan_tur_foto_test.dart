@@ -3,6 +3,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:workshop_peserta/core/config/app_info.dart';
 import 'package:workshop_peserta/core/data/participant_models.dart';
 import 'package:workshop_peserta/core/widgets/tur_aplikasi.dart';
 import 'package:workshop_peserta/modules/profile/providers/profile_photo_provider.dart';
@@ -44,6 +45,19 @@ void main() {
     expect(find.text('Nama salah ketik'), findsOneWidget);
     expect(find.text('Baru'), findsOneWidget);
     expect(find.text('Sudah kami perbaiki, silakan unduh ulang.'), findsOneWidget);
+  });
+
+  testWidgets('Tentang Aplikasi menampilkan versi; cek koneksi server sudah dihapus', (tester) async {
+    await startApp(tester, signIn: true);
+    appRouter.go('/profile');
+    await tester.pumpAndSettle();
+    expect(find.text('Cek koneksi server'), findsNothing);
+    await press(tester, 'Tentang Aplikasi · Versi ${AppInfo.versi}');
+    expect(find.text('Sistem E-Registrasi & Tanda tangan Andalas'), findsOneWidget);
+    expect(find.text('Versi ${AppInfo.versi} (build ${AppInfo.build})'), findsOneWidget);
+    appRouter.go('/health');
+    await tester.pumpAndSettle();
+    expect(find.text('Halaman tidak ditemukan'), findsWidgets);
   });
 
   test('notifikasi tanggapan keluhan membuka riwayat laporan', () {

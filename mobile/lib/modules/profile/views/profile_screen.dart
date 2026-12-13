@@ -11,6 +11,7 @@ import '../../../core/theme/glass.dart';
 import '../../../core/widgets/workshop_widgets.dart';
 import '../../../core/storage/notification_sound.dart';
 import '../../../core/widgets/tur_aplikasi.dart';
+import '../../../core/config/app_info.dart';
 import 'package:workshop_peserta/core/widgets/responsive.dart';
 
 class ProfileScreen extends ConsumerWidget {
@@ -152,13 +153,12 @@ class ProfileScreen extends ConsumerWidget {
                       },
                       icon: const Icon(Icons.logout_rounded, size: 18),
                       label: const Text('Keluar'))),
-              const SizedBox(height: 26),
-              const Text('SERTA UNAND · Versi 1.0',
-                  style: TextStyle(fontSize: 11, color: AppColors.muted)),
-              TextButton(
-                  onPressed: () => context.push('/health'),
-                  child: const Text('Cek koneksi server',
-                      style: TextStyle(fontSize: 11))),
+              const SizedBox(height: 22),
+              TextButton.icon(
+                  onPressed: () => context.push('/profile/tentang'),
+                  icon: const Icon(Icons.info_outline_rounded, size: 16),
+                  label: const Text('Tentang Aplikasi · Versi ${AppInfo.versi}',
+                      style: TextStyle(fontSize: 12))),
             ])));
   }
 }

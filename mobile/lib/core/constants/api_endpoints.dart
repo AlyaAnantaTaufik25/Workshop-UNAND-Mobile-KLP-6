@@ -6,9 +6,6 @@
 class ApiEndpoints {
   ApiEndpoints._();
 
-  // Sistem & Health Check
-  static const String health = '/health';
-
   // Autentikasi
   static const String authLogin = '/auth/login';
   static const String authMe = '/auth/me';

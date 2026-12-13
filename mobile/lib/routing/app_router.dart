@@ -4,9 +4,9 @@ import '../modules/attendance/views/attendance_screen.dart';
 import '../modules/auth/views/login_screen.dart';
 import '../modules/certificates/views/certificate_list_screen.dart';
 import '../modules/certificates/views/certificate_verify_screen.dart';
-import '../modules/health/views/health_screen.dart';
 import '../modules/keluhan/keluhan_feature.dart';
 import '../modules/notifications/views/notifications_screen.dart';
+import '../modules/profile/views/about_screen.dart';
 import '../modules/profile/views/change_password_screen.dart';
 import '../modules/profile/views/profile_screen.dart';
 import '../modules/registrations/views/my_registrations_screen.dart';
@@ -26,7 +26,7 @@ String? safeReturnPath(String? from) {
 }
 
 /// Halaman yang boleh dibuka tanpa login
-const _publicPaths = {'/login', '/health', '/certificates/verify'};
+const _publicPaths = {'/login', '/certificates/verify'};
 
 final appRouter = GoRouter(
   navigatorKey: _rootNavigatorKey,
@@ -54,7 +54,6 @@ final appRouter = GoRouter(
               onPressed: () => context.go('/workshops')))),
   routes: [
     GoRoute(path: '/login', builder: (_, __) => const LoginScreen()),
-    GoRoute(path: '/health', builder: (_, __) => const HealthScreen()),
     GoRoute(
         path: '/notifications',
         builder: (_, __) => const NotificationsScreen()),
@@ -113,6 +112,10 @@ final appRouter = GoRouter(
                     path: 'password',
                     parentNavigatorKey: _rootNavigatorKey,
                     builder: (_, __) => const ChangePasswordScreen()),
+                GoRoute(
+                    path: 'tentang',
+                    parentNavigatorKey: _rootNavigatorKey,
+                    builder: (_, __) => const AboutScreen()),
                 GoRoute(
                     path: 'keluhan',
                     parentNavigatorKey: _rootNavigatorKey,
