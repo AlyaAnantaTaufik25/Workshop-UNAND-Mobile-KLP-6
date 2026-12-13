@@ -52,7 +52,8 @@ void main() {
     appRouter.go('/profile');
     await tester.pumpAndSettle();
     expect(find.text('Cek koneksi server'), findsNothing);
-    await press(tester, 'Tentang Aplikasi · Versi ${AppInfo.versi}');
+    expect(find.text('SERTA UNAND · Versi ${AppInfo.versi}'), findsOneWidget);
+    await press(tester, 'Tentang Aplikasi');
     expect(find.text('Sistem E-Registrasi & Tanda tangan Andalas'), findsOneWidget);
     expect(find.text('Versi ${AppInfo.versi} (build ${AppInfo.build})'), findsOneWidget);
     appRouter.go('/health');

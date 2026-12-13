@@ -311,6 +311,9 @@ void main() {
     expect(app.backend.requests, contains('DELETE /auth/me/photo'));
     expect(app.state.profile!.photoUrl, isNull);
 
+    // tunggu snackbar "Foto profil dihapus." hilang agar tidak menutupi tombol Keluar
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
     await press(tester, 'Keluar');
     await press(tester, 'Ya, Keluar');
     expect(find.text('Selamat Datang'), findsOneWidget);

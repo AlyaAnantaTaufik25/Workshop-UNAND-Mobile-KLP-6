@@ -28,139 +28,185 @@ class ProfileScreen extends ConsumerWidget {
     return Scaffold(
         appBar: AppBar(title: const PageTitle('Profil')),
         body: SingleChildScrollView(
-            padding: padTengah(context, const EdgeInsets.fromLTRB(20, 24, 20, 28)),
-            child: Column(children: [
+            padding: padTengah(context, const EdgeInsets.fromLTRB(20, 16, 20, 28)),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               _PhotoHeader(profile: p),
               const SizedBox(height: 22),
-              SurfaceCard(
-                  child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                    Row(children: [
-                      const Expanded(
-                          child: Text('Data Peserta',
-                              style: TextStyle(
-                                  fontSize: 15, fontWeight: FontWeight.w800))),
-                      Container(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 9, vertical: 4),
-                          decoration: BoxDecoration(
-                              color: AppColors.amberBg,
-                              borderRadius: BorderRadius.circular(99)),
-                          child: const Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(Icons.lock_outline,
-                                    size: 12, color: AppColors.amber),
-                                SizedBox(width: 4),
-                                Text('Terkunci',
-                                    style: TextStyle(
-                                        fontSize: 11,
-                                        fontWeight: FontWeight.w700,
-                                        color: AppColors.amber)),
-                              ])),
-                    ]),
-                    const SizedBox(height: 3),
-                    const Text('Data resmi yang tercetak pada sertifikat Anda.',
-                        style: TextStyle(fontSize: 11.5, color: AppColors.muted)),
-                    const SizedBox(height: 16),
-                    DetailRow(
-                        icon: Icons.person_outline,
-                        label: 'Nama Lengkap',
-                        value: p.name),
-                    const SizedBox(height: 16),
-                    if (p.nim != null) ...[
-                      DetailRow(
-                          icon: Icons.badge_outlined,
-                          label: 'Nomor Induk Mahasiswa',
-                          value: p.nim!),
-                      const SizedBox(height: 16)
-                    ],
-                    if (p.email.isNotEmpty) ...[
-                      DetailRow(
-                          icon: Icons.mail_outline,
-                          label: 'Email',
-                          value: p.email),
-                      const SizedBox(height: 16)
-                    ],
-                    DetailRow(
-                        icon: Icons.phone_outlined,
-                        label: 'Nomor Telepon',
-                        value: p.phone),
-                    const SizedBox(height: 16),
-                    const InfoNote(
-                        'Ada data yang keliru? Laporkan ke Humas UNAND untuk memperbaikinya agar sertifikat Anda tetap sah.',
-                        icon: Icons.support_agent_outlined),
-                    const SizedBox(height: 10),
-                    AppButton('Lapor ke Humas',
-                        secondary: true,
-                        compact: true,
-                        icon: Icons.campaign_outlined,
-                        onPressed: () => context.push('/profile/keluhan')),
+              _Bagian(
+                  judul: 'Data Peserta',
+                  aksi: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+                      decoration: BoxDecoration(
+                          color: AppColors.amberBg, borderRadius: BorderRadius.circular(99)),
+                      child: const Row(mainAxisSize: MainAxisSize.min, children: [
+                        Icon(Icons.lock_outline, size: 12, color: AppColors.amber),
+                        SizedBox(width: 4),
+                        Text('Terkunci',
+                            style: TextStyle(
+                                fontSize: 11, fontWeight: FontWeight.w700, color: AppColors.amber)),
+                      ])),
+                  child: Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        const Text('Data resmi yang tercetak pada sertifikat Anda.',
+                            style: TextStyle(fontSize: 11.5, color: AppColors.muted)),
+                        const SizedBox(height: 14),
+                        DetailRow(icon: Icons.person_outline, label: 'Nama Lengkap', value: p.name),
+                        if (p.nim != null) ...[
+                          const SizedBox(height: 14),
+                          DetailRow(
+                              icon: Icons.badge_outlined, label: 'Nomor Induk Mahasiswa', value: p.nim!),
+                        ],
+                        if (p.email.isNotEmpty) ...[
+                          const SizedBox(height: 14),
+                          DetailRow(icon: Icons.mail_outline, label: 'Email', value: p.email),
+                        ],
+                        const SizedBox(height: 14),
+                        DetailRow(icon: Icons.phone_outlined, label: 'Nomor Telepon', value: p.phone),
+                        const SizedBox(height: 14),
+                        const InfoNote(
+                            'Ada data yang keliru? Laporkan lewat menu "Lapor ke Humas" di bawah agar diperbaiki dan sertifikat Anda tetap sah.',
+                            icon: Icons.support_agent_outlined),
+                      ]))),
+              const SizedBox(height: 18),
+              _Bagian(
+                  judul: 'Akun',
+                  child: _Item(
+                      ikon: Icons.lock_reset_outlined,
+                      judul: 'Ubah Kata Sandi',
+                      keterangan: 'Perbarui kata sandi untuk masuk',
+                      onTap: () => context.push('/profile/password'))),
+              const SizedBox(height: 18),
+              const _Bagian(judul: 'Preferensi', child: _NotificationSoundTile()),
+              const SizedBox(height: 18),
+              _Bagian(
+                  judul: 'Bantuan',
+                  child: Column(children: [
+                    _Item(
+                        ikon: Icons.campaign_outlined,
+                        judul: 'Lapor ke Humas',
+                        keterangan: 'Data keliru atau kendala lain & tanggapannya',
+                        onTap: () => context.push('/profile/keluhan')),
+                    const _Garis(),
+                    _Item(
+                        ikon: Icons.tour_outlined,
+                        judul: 'Tur Aplikasi',
+                        keterangan: 'Kenali lagi bagian-bagian penting aplikasi',
+                        onTap: () {
+                          // Tur dimulai dari Beranda agar lonceng notifikasi ikut tersorot
+                          context.go('/workshops');
+                          ref.read(turProvider.notifier).mulai(userId: p.id);
+                        }),
+                    const _Garis(),
+                    _Item(
+                        ikon: Icons.info_outline_rounded,
+                        judul: 'Tentang Aplikasi',
+                        keterangan: 'SERTA UNAND · Versi ${AppInfo.versi}',
+                        onTap: () => context.push('/profile/tentang')),
                   ])),
-              const SizedBox(height: 10),
-              AppButton('Ubah Kata Sandi',
-                  secondary: true,
-                  icon: Icons.lock_reset_outlined,
-                  onPressed: () => context.push('/profile/password')),
-              const SizedBox(height: 10),
-              AppButton('Tur Aplikasi',
-                  secondary: true,
-                  icon: Icons.tour_outlined,
-                  onPressed: () {
-                    // Tur dimulai dari Beranda agar lonceng notifikasi ikut tersorot
-                    context.go('/workshops');
-                    ref.read(turProvider.notifier).mulai(userId: p.id);
-                  }),
-              const SizedBox(height: 10),
-              const _NotificationSoundTile(),
-              const SizedBox(height: 10),
+              const SizedBox(height: 24),
               SizedBox(
                   width: double.infinity,
                   child: OutlinedButton.icon(
                       style: OutlinedButton.styleFrom(
+                          minimumSize: const Size(0, 48),
                           foregroundColor: AppColors.red,
                           backgroundColor: const Color(0x8CFFFFFF),
                           side: const BorderSide(color: Color(0x99F3A5A5))),
-                      onPressed: () async {
-                        final confirmed = await showDialog<bool>(
-                            context: context,
-                            builder: (dialogContext) => AlertDialog(
-                                    title: const Text('Keluar dari akun?',
-                                        style: TextStyle(
-                                            fontSize: 18,
-                                            fontWeight: FontWeight.w800)),
-                                    content: const Text(
-                                        'Anda perlu masuk kembali untuk mengakses kegiatan dan sertifikat.'),
-                                    actions: [
-                                      TextButton(
-                                          onPressed: () => Navigator.pop(
-                                              dialogContext, false),
-                                          child: const Text('Batal')),
-                                      TextButton(
-                                          onPressed: () => Navigator.pop(
-                                              dialogContext, true),
-                                          child: const Text('Ya, Keluar',
-                                              style: TextStyle(
-                                                  color: AppColors.red)))
-                                    ]));
-                        if (confirmed == true && context.mounted) {
-                          await ref
-                              .read(participantStoreProvider.notifier)
-                              .signOut();
-                          if (context.mounted) context.go('/login');
-                        }
-                      },
+                      onPressed: () => _keluar(context, ref),
                       icon: const Icon(Icons.logout_rounded, size: 18),
                       label: const Text('Keluar'))),
-              const SizedBox(height: 22),
-              TextButton.icon(
-                  onPressed: () => context.push('/profile/tentang'),
-                  icon: const Icon(Icons.info_outline_rounded, size: 16),
-                  label: const Text('Tentang Aplikasi · Versi ${AppInfo.versi}',
-                      style: TextStyle(fontSize: 12))),
             ])));
   }
+
+  Future<void> _keluar(BuildContext context, WidgetRef ref) async {
+    final confirmed = await showDialog<bool>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+                title: const Text('Keluar dari akun?',
+                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+                content: const Text('Anda perlu masuk kembali untuk mengakses kegiatan dan sertifikat.'),
+                actions: [
+                  TextButton(
+                      onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Batal')),
+                  TextButton(
+                      onPressed: () => Navigator.pop(dialogContext, true),
+                      child: const Text('Ya, Keluar', style: TextStyle(color: AppColors.red)))
+                ]));
+    if (confirmed == true && context.mounted) {
+      await ref.read(participantStoreProvider.notifier).signOut();
+      if (context.mounted) context.go('/login');
+    }
+  }
+}
+
+/// Kelompok menu: judul kecil + kartu kaca berisi item
+class _Bagian extends StatelessWidget {
+  const _Bagian({required this.judul, required this.child, this.aksi});
+  final String judul;
+  final Widget child;
+  final Widget? aksi;
+  @override
+  Widget build(BuildContext context) =>
+      Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Padding(
+            padding: const EdgeInsets.fromLTRB(4, 0, 4, 8),
+            child: Row(children: [
+              Expanded(
+                  child: Text(judul.toUpperCase(),
+                      style: const TextStyle(
+                          fontSize: 11,
+                          letterSpacing: .6,
+                          fontWeight: FontWeight.w800,
+                          color: AppColors.muted))),
+              if (aksi != null) aksi!,
+            ])),
+        Glass(child: child),
+      ]);
+}
+
+class _Garis extends StatelessWidget {
+  const _Garis();
+  @override
+  Widget build(BuildContext context) =>
+      const Divider(height: 1, thickness: 1, indent: 62, color: Color(0x14000000));
+}
+
+/// Baris menu: ikon bertint, judul, keterangan, dan panah / kontrol di kanan
+class _Item extends StatelessWidget {
+  const _Item(
+      {required this.ikon, required this.judul, this.keterangan, this.onTap, this.trailing});
+  final IconData ikon;
+  final String judul;
+  final String? keterangan;
+  final VoidCallback? onTap;
+  final Widget? trailing;
+  @override
+  Widget build(BuildContext context) => InkWell(
+      onTap: onTap,
+      child: Padding(
+          padding: const EdgeInsets.fromLTRB(14, 12, 10, 12),
+          child: Row(children: [
+            Container(
+                width: 36,
+                height: 36,
+                decoration: BoxDecoration(
+                    color: AppColors.paleGreen, borderRadius: BorderRadius.circular(11)),
+                child: Icon(ikon, size: 19, color: AppColors.primary)),
+            const SizedBox(width: 12),
+            Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(judul,
+                  style: const TextStyle(
+                      fontSize: 13.5, fontWeight: FontWeight.w700, color: AppColors.text)),
+              if (keterangan != null) ...[
+                const SizedBox(height: 2),
+                Text(keterangan!, style: const TextStyle(fontSize: 11.5, color: AppColors.muted)),
+              ],
+            ])),
+            const SizedBox(width: 8),
+            trailing ?? const Icon(Icons.chevron_right_rounded, color: AppColors.muted),
+          ])));
 }
 
 /// Kepala profil: foto (ketuk untuk ganti/hapus), nama, dan jenis peserta
@@ -316,25 +362,17 @@ class _NotificationSoundTile extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final enabled = ref.watch(notificationSoundProvider);
-    return Material(
-      color: const Color(0x9EFFFFFF),
-      shape: RoundedRectangleBorder(
-          side: const BorderSide(color: Color(0xC7FFFFFF)),
-          borderRadius: BorderRadius.circular(AppTheme.radius)),
-      clipBehavior: Clip.antiAlias,
-      child: SwitchListTile(
-        value: enabled,
-        onChanged: (v) => ref.read(notificationSoundProvider.notifier).set(v),
-        activeThumbColor: AppColors.primary,
-        secondary: Icon(
-            enabled
-                ? Icons.notifications_active_outlined
-                : Icons.notifications_off_outlined,
-            color: AppColors.primary),
-        title: const Text('Bunyi notifikasi',
-            style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
-        subtitle: Text(enabled ? 'Bunyi & getar saat notifikasi masuk' : 'Notifikasi masuk tanpa bunyi',
-            style: const TextStyle(fontSize: 11.5, color: AppColors.muted)),
+    void ubah(bool v) => ref.read(notificationSoundProvider.notifier).set(v);
+    return Semantics(
+      toggled: enabled,
+      label: 'Bunyi notifikasi',
+      excludeSemantics: true,
+      child: _Item(
+        ikon: enabled ? Icons.notifications_active_outlined : Icons.notifications_off_outlined,
+        judul: 'Bunyi notifikasi',
+        keterangan: enabled ? 'Bunyi & getar saat notifikasi masuk' : 'Notifikasi masuk tanpa bunyi',
+        onTap: () => ubah(!enabled),
+        trailing: Switch(value: enabled, onChanged: ubah, activeThumbColor: AppColors.primary),
       ),
     );
   }
