@@ -20,7 +20,7 @@ void main() {
   testWidgets('foto profil dipotong persegi & diperkecil ke 512×512', (tester) async {
     await tester.runAsync(() async {
       final dataUrl = await prepareProfilePhoto(await _png(900, 600));
-      expect(dataUrl, startsWith('data:image/png;base64,'));
+      expect(dataUrl, startsWith('data:image/jpeg;base64,'));
       final bytes = base64Decode(dataUrl.split(',').last);
       final codec = await ui.instantiateImageCodec(bytes);
       final frame = await codec.getNextFrame();

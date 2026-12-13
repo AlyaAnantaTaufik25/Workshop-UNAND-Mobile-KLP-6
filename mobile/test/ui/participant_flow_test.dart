@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
 import 'package:workshop_peserta/core/data/participant_store.dart';
 import 'package:workshop_peserta/core/network/network_providers.dart';
+import 'package:workshop_peserta/core/theme/glass.dart';
 import 'package:workshop_peserta/modules/attendance/providers/screenshot_provider.dart';
 import 'package:workshop_peserta/routing/app_router.dart';
 
@@ -140,10 +141,17 @@ void main() {
     await tester.pumpAndSettle();
     appRouter.go('/registrations');
     await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(find.text('Batalkan Pendaftaran'), 200,
+    // Batal ada di menu ⋮ kartu kegiatan yang baru didaftarkan
+    await tester.scrollUntilVisible(
+        find.text('Workshop Data Science dan Artificial Intelligence'), 200,
         scrollable: find.byType(Scrollable).first);
-    // geser sedikit lagi agar tombol tidak tertutup bilah navigasi bawah
-    await tester.drag(find.byType(Scrollable).first, const Offset(0, -300));
+    final kartu = find.ancestor(
+        of: find.text('Workshop Data Science dan Artificial Intelligence'),
+        matching: find.byType(Glass));
+    final menu = find.descendant(of: kartu.first, matching: find.byTooltip('Opsi lainnya'));
+    await tester.ensureVisible(menu);
+    await tester.pumpAndSettle();
+    await tester.tap(menu);
     await tester.pumpAndSettle();
     await press(tester, 'Batalkan Pendaftaran');
     await press(tester, 'Ya, Batalkan');

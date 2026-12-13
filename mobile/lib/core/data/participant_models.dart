@@ -681,6 +681,9 @@ class AppNotification {
   /// Rute aplikasi untuk tautan notifikasi web (dipakai juga saat push notification diketuk)
   static String routeFor(String? link) {
     final value = link ?? '';
+    // Tanggapan Humas atas keluhan (`/peserta/profil?keluhan=<id>`) → riwayat laporan
+    final keluhan = RegExp(r'[?&]keluhan=(\d+)').firstMatch(value)?.group(1);
+    if (keluhan != null) return '/profile/keluhan?id=$keluhan';
     // Sertifikat tertentu (`/peserta/sertifikat/cert-<workshopId>-<userId>`) → detail sertifikat itu
     final sert = RegExp(r'/peserta/sertifikat/cert-(\d+)-').firstMatch(value);
     if (sert != null) return '/certificates/${sert.group(1)}';

@@ -5,6 +5,7 @@ import '../modules/auth/views/login_screen.dart';
 import '../modules/certificates/views/certificate_list_screen.dart';
 import '../modules/certificates/views/certificate_verify_screen.dart';
 import '../modules/health/views/health_screen.dart';
+import '../modules/keluhan/keluhan_feature.dart';
 import '../modules/notifications/views/notifications_screen.dart';
 import '../modules/profile/views/change_password_screen.dart';
 import '../modules/profile/views/profile_screen.dart';
@@ -112,6 +113,11 @@ final appRouter = GoRouter(
                     path: 'password',
                     parentNavigatorKey: _rootNavigatorKey,
                     builder: (_, __) => const ChangePasswordScreen()),
+                GoRoute(
+                    path: 'keluhan',
+                    parentNavigatorKey: _rootNavigatorKey,
+                    builder: (_, state) => KeluhanScreen(
+                        fokusId: int.tryParse(state.uri.queryParameters['id'] ?? ''))),
               ])
         ]),
       ],

@@ -29,6 +29,7 @@ class FakeBackend implements HttpClientAdapter {
   late List<Map<String, dynamic>> notifications;
   late List<Map<String, dynamic>> certificates;
   late Map<String, Map<String, dynamic>> reviews;
+  late List<Map<String, dynamic>> keluhan;
   int _nextId = 100;
 
   void reset() {
@@ -123,6 +124,20 @@ class FakeBackend implements HttpClientAdapter {
         ],
     };
     reviews = {};
+    keluhan = [
+      {
+        'id': 3,
+        'kategori': 'sertifikat',
+        'kategoriLabel': 'Sertifikat',
+        'judul': 'Gelar belum tercantum',
+        'isi': 'Gelar S.Kom belum tercantum di sertifikat saya.',
+        'status': 'selesai',
+        'statusLabel': 'Selesai',
+        'tanggapan': 'Sudah kami perbaiki, silakan unduh ulang.',
+        'dibuat': '2026-12-10T03:00:00.000Z',
+        'ditanggapiAt': '2026-12-11T02:30:00.000Z',
+      }
+    ];
     notifications = [
       {
         'id': 1,
@@ -333,6 +348,26 @@ class FakeBackend implements HttpClientAdapter {
                 {...w, 'alasanRekomendasi': 'Sesuai untuk ${user['jenis']}'}
           ].take(3).toList(),
         });
+      case ('GET', '/keluhan/saya'):
+        return ok(keluhan);
+      case ('POST', '/keluhan'):
+        final judul = '${body['judul'] ?? ''}'.trim();
+        final isi = '${body['isi'] ?? ''}'.trim();
+        if (judul.length < 5) return fail(400, 'Judul keluhan minimal 5 karakter');
+        if (isi.length < 10) return fail(400, 'Jelaskan keluhan Anda minimal 10 karakter');
+        final baru = {
+          'id': _nextId++,
+          'kategori': body['kategori'],
+          'kategoriLabel': body['kategori'] == 'data-peserta' ? 'Data peserta keliru' : 'Lainnya',
+          'judul': judul,
+          'isi': isi,
+          'status': 'baru',
+          'statusLabel': 'Baru',
+          'tanggapan': '',
+          'dibuat': '2026-12-13T05:00:00.000Z',
+        };
+        keluhan.insert(0, baru);
+        return ok(baru, 201);
       case ('POST', '/notifications/devices'):
         return ok({'pushAktif': false});
       case ('DELETE', '/notifications/devices'):

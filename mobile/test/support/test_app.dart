@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:workshop_peserta/core/data/participant_store.dart';
 import 'package:workshop_peserta/core/network/dio_client.dart';
 import 'package:workshop_peserta/core/network/network_providers.dart';
+import 'package:workshop_peserta/core/widgets/tur_aplikasi.dart';
 import 'package:workshop_peserta/main.dart';
 import 'package:workshop_peserta/modules/attendance/providers/attendance_provider.dart';
 import 'package:workshop_peserta/modules/attendance/providers/screenshot_provider.dart';
@@ -32,6 +33,7 @@ class TestApp {
 Future<TestApp> startApp(WidgetTester tester,
     {Size size = const Size(430, 932),
     bool signIn = false,
+    bool turOtomatis = false,
     Future<ScreenshotEvidence?> Function()? picker}) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -58,9 +60,13 @@ Future<TestApp> startApp(WidgetTester tester,
       return '/dokumen/$name';
     }),
     if (picker != null) screenshotPickerProvider.overrideWithValue(picker),
-    // Pemilih foto profil palsu: langsung mengembalikan gambar siap unggah
-    profilePhotoPickerProvider
-        .overrideWithValue(() async => 'data:image/png;base64,iVBORw0KGgo='),
+    // Pemilih & editor foto profil palsu: langsung mengembalikan gambar siap unggah
+    profilePhotoPickerProvider.overrideWithValue(() async => Uint8List(8)),
+    profilePhotoDownloaderProvider.overrideWithValue((_) async => Uint8List(8)),
+    profilePhotoEditorProvider.overrideWithValue((_, __, {bool baru = true}) async =>
+        'data:image/jpeg;base64,/9j/4AAQ'),
+    // Tur otomatis dimatikan agar tidak menutupi layar yang diuji
+    turOtomatisProvider.overrideWithValue(turOtomatis),
   ]);
   addTearDown(container.dispose);
   appRouter.go('/login');

@@ -7,7 +7,6 @@ import '../../reviews/review_feature.dart';
 import '../../../core/theme/glass.dart';
 import '../../../core/utils/id_date.dart';
 import '../../../core/widgets/workshop_widgets.dart';
-import '../../workshops/widgets/workshop_card.dart';
 import '../../../core/theme/motion.dart';
 import '../../../core/widgets/filter_kartu.dart';
 import 'package:workshop_peserta/core/widgets/responsive.dart';
@@ -75,58 +74,68 @@ class _MyRegistrationsScreenState extends ConsumerState<MyRegistrationsScreen> {
         tampil.where((r) => _kategori(r) == _Kategori.batal),
         terbaru: true);
 
-    final kartu = [
-      (null, 'Semua Kegiatan', semua.length, Icons.view_list_rounded, KartuTone.biru),
-      (_Kategori.terdaftar, 'Terdaftar', jumlah(_Kategori.terdaftar), Icons.schedule_rounded, KartuTone.kuning),
-      (_Kategori.selesai, 'Selesai', jumlah(_Kategori.selesai), Icons.check_circle_outline_rounded, KartuTone.hijau),
-      (_Kategori.batal, 'Dibatalkan', jumlah(_Kategori.batal), Icons.highlight_off_rounded, KartuTone.merah),
+    final filterStatus = [
+      (null, 'Semua', semua.length, KartuTone.biru),
+      (_Kategori.terdaftar, 'Terdaftar', jumlah(_Kategori.terdaftar), KartuTone.kuning),
+      (_Kategori.selesai, 'Selesai', jumlah(_Kategori.selesai), KartuTone.hijau),
+      (_Kategori.batal, 'Dibatalkan', jumlah(_Kategori.batal), KartuTone.merah),
     ];
-    final labelFilter = kartu.firstWhere((k) => k.$1 == _filter).$2;
+    final perluAksi = semua.where(_perluTindakan).length;
 
     var urutan = 0;
     return Scaffold(
-        appBar: AppBar(title: const PageTitle('Kegiatan Saya')),
+        appBar: AppBar(title: const PageTitle('Kegiatan Saya'), actions: [
+          PopupMenuButton<WorkshopDelivery?>(
+              tooltip: 'Filter mode kegiatan',
+              initialValue: _mode,
+              onSelected: (v) => setState(() => _mode = v),
+              itemBuilder: (_) => [
+                    for (final (v, label) in const [
+                      (null, 'Semua mode'),
+                      (WorkshopDelivery.online, 'Online'),
+                      (WorkshopDelivery.offline, 'Offline'),
+                    ])
+                      CheckedPopupMenuItem(value: v, checked: _mode == v, child: Text(label)),
+                  ],
+              icon: Badge(
+                  isLabelVisible: _mode != null,
+                  smallSize: 8,
+                  backgroundColor: AppColors.green,
+                  child: const Icon(Icons.tune_rounded))),
+          const SizedBox(width: 6),
+        ]),
         body: RefreshIndicator(
             onRefresh: store.refresh,
             child: ListView(
                 physics: const AlwaysScrollableScrollPhysics(),
-                padding: padTengah(context, const EdgeInsets.fromLTRB(20, 12, 20, 28), maks: lebarDaftar),
+                padding: padTengah(context, const EdgeInsets.fromLTRB(20, 6, 20, 28), maks: lebarDaftar),
                 children: [
                   if (state.error != null)
                     LoadErrorBanner(state.error!, onRetry: store.refresh),
-                  GridKartuFilter(children: [
-                    for (final (k, label, n, ikon, tone) in kartu)
-                      KartuFilter(
+                  if (semua.isNotEmpty) ...[
+                    _Ringkasan(total: semua.length, aktif: jumlah(_Kategori.terdaftar), perluAksi: perluAksi),
+                    const SizedBox(height: 12),
+                  ],
+                  Wrap(spacing: 8, runSpacing: 8, children: [
+                    for (final (k, label, n, tone) in filterStatus)
+                      _ChipFilter(
                           label: label,
-                          nilai: n,
-                          ikon: ikon,
+                          jumlah: n,
                           tone: tone,
                           aktif: _filter == k,
-                          onTap: () => setState(
-                              () => _filter = k != null && _filter == k ? null : k)),
+                          onTap: () => setState(() => _filter = k)),
                   ]),
-                  const SizedBox(height: 14),
-                  SegmenPilihan<WorkshopDelivery?>(
-                      pilihan: const [
-                        (null, 'Semua mode'),
-                        (WorkshopDelivery.online, 'Online'),
-                        (WorkshopDelivery.offline, 'Offline'),
-                      ],
-                      nilai: _mode,
-                      onChanged: (v) => setState(() => _mode = v)),
-                  const SizedBox(height: 10),
-                  Text.rich(
-                      TextSpan(text: 'Menampilkan ', children: [
-                        TextSpan(
-                            text: '${tampil.length}',
-                            style: const TextStyle(
-                                fontWeight: FontWeight.w800,
-                                color: AppColors.heading)),
-                        TextSpan(
-                            text: ' kegiatan${_filter != null ? ' · $labelFilter' : ''}'),
-                      ]),
-                      style: const TextStyle(fontSize: 12, color: AppColors.muted)),
-                  const SizedBox(height: 16),
+                  if (_mode != null) ...[
+                    const SizedBox(height: 10),
+                    Align(
+                        alignment: Alignment.centerLeft,
+                        child: InputChip(
+                            label: Text(_mode == WorkshopDelivery.online ? 'Mode: Online' : 'Mode: Offline',
+                                style: const TextStyle(fontSize: 12)),
+                            onDeleted: () => setState(() => _mode = null),
+                            deleteButtonTooltipMessage: 'Hapus filter mode')),
+                  ],
+                  const SizedBox(height: 18),
                   if (state.loading && !state.loaded)
                     const GlassSkeleton(count: 3)
                   else if (tampil.isEmpty)
@@ -161,158 +170,120 @@ class _MyRegistrationsScreenState extends ConsumerState<MyRegistrationsScreen> {
 
   Widget _kartu(BuildContext context, Registration r) {
     final w = r.workshop;
-    return SurfaceCard(
-          padding: const EdgeInsets.all(14),
-          child: Column(children: [
-            Row(
-                crossAxisAlignment:
-                    CrossAxisAlignment.start,
-                children: [
-                  _dateBox(w),
-                  const SizedBox(width: 12),
-                  Expanded(
-                      child: Column(
-                          crossAxisAlignment:
-                              CrossAxisAlignment.start,
-                          children: [
-                        Wrap(
-                            spacing: 8,
-                            runSpacing: 5,
-                            children: [
-                              StatusBadge(w.kind),
-                              WorkshopVenueBadge(w),
-                            ]),
-                        const SizedBox(height: 7),
-                        Text(w.title,
-                            style: const TextStyle(
-                                fontSize: 13,
-                                height: 1.4,
-                                fontWeight:
-                                    FontWeight.w700)),
-                        const SizedBox(height: 7),
-                        Text(w.shortDate,
-                            style: const TextStyle(
-                                fontSize: 11,
-                                color: AppColors.muted)),
-                        if (w.delivery ==
-                            WorkshopDelivery.online) ...[
-                          const SizedBox(height: 4),
-                          const Text('Tautan tersedia H-1',
-                              style: TextStyle(
-                                  fontSize: 11,
-                                  color: AppColors.muted)),
-                        ],
-                      ]))
-                ]),
-            const SizedBox(height: 13),
-            const Divider(),
-            const SizedBox(height: 11),
-            Row(
-                mainAxisAlignment:
-                    MainAxisAlignment.spaceBetween,
-                children: [
-                  const Expanded(
-                      child: Text('Status Pendaftaran',
-                          style: TextStyle(
-                              fontSize: 11,
-                              color: AppColors.muted))),
-                  const SizedBox(width: 8),
-                  StatusBadge(r.statusLabel,
-                      tone: r.isWaiting
-                          ? BadgeTone.amber
-                          : BadgeTone.green)
-                ]),
-            const SizedBox(height: 8),
-            Row(
-                mainAxisAlignment:
-                    MainAxisAlignment.spaceBetween,
-                children: [
-                  const Expanded(
-                      child: Text('Status Kehadiran',
-                          style: TextStyle(
-                              fontSize: 11,
-                              color: AppColors.muted))),
-                  const SizedBox(width: 8),
-                  StatusBadge(r.attendanceLabel,
-                      tone: r.isWaiting ||
-                              r.attendance ==
-                                  AttendanceStatus
-                                      .pending ||
-                              r.attendance ==
-                                  AttendanceStatus.submitted
-                          ? BadgeTone.amber
-                          : r.attendance ==
-                                      AttendanceStatus
-                                          .absent ||
-                                  r.attendance ==
-                                      AttendanceStatus
-                                          .rejected
-                              ? BadgeTone.red
-                              : BadgeTone.green)
-                ]),
-            if (r.formIncomplete) ...[
-              const SizedBox(height: 8),
-              const Row(
-                  mainAxisAlignment:
-                      MainAxisAlignment.spaceBetween,
-                  children: [
-                    Expanded(
-                        child: Text('Formulir Pendaftaran',
-                            style: TextStyle(
-                                fontSize: 11,
-                                color: AppColors.muted))),
-                    SizedBox(width: 8),
-                    StatusBadge('Belum lengkap',
-                        tone: BadgeTone.amber),
-                  ]),
-            ],
-            const SizedBox(height: 11),
-            const Divider(),
-            const SizedBox(height: 12),
-            Row(children: [
-              Expanded(
-                  child: AppButton('Lihat Detail',
-                      secondary: true,
-                      compact: true,
-                      onPressed: () => context
-                          .push('/workshops/${w.id}'))),
-              if (r.canCheckIn) ...[
-                const SizedBox(width: 8),
+    final online = w.delivery == WorkshopDelivery.online;
+    final harian = w.days.length > 1;
+    final kehadiranTone = r.isWaiting ||
+            r.attendance == AttendanceStatus.pending ||
+            r.attendance == AttendanceStatus.submitted
+        ? BadgeTone.amber
+        : r.attendance == AttendanceStatus.absent || r.attendance == AttendanceStatus.rejected
+            ? BadgeTone.red
+            : BadgeTone.green;
+    final waktu = w.time.trim().isEmpty || w.time.trim() == '-' ? '' : ' · ${w.time}';
+    final tempat = online ? 'Online' : [w.location, w.room].where((t) => t.trim().isNotEmpty).join(' · ');
+    return Glass(
+        onTap: () => context.push('/workshops/${w.id}'),
+        child: Padding(
+            padding: const EdgeInsets.fromLTRB(14, 14, 6, 10),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                _dateBox(w),
+                const SizedBox(width: 12),
                 Expanded(
-                    child: AppButton(
-                        w.delivery == WorkshopDelivery.online
-                            ? 'Isi Absensi'
-                            : 'Presensi Sekarang',
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text('${w.kind.toUpperCase()} · ${online ? 'ONLINE' : 'OFFLINE'}',
+                      style: const TextStyle(
+                          fontSize: 10, letterSpacing: .3, fontWeight: FontWeight.w700, color: AppColors.green)),
+                  const SizedBox(height: 4),
+                  Text(w.title,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                          fontSize: 14, height: 1.35, fontWeight: FontWeight.w800, color: AppColors.heading)),
+                  const SizedBox(height: 6),
+                  _Meta(Icons.event_outlined, '${w.shortDate}$waktu'),
+                  if (tempat.isNotEmpty) ...[
+                    const SizedBox(height: 3),
+                    _Meta(online ? Icons.videocam_outlined : Icons.place_outlined, tempat),
+                  ],
+                ])),
+                _menu(context, r, harian),
+              ]),
+              const SizedBox(height: 12),
+              Padding(
+                  padding: const EdgeInsets.only(right: 8),
+                  child: Wrap(spacing: 6, runSpacing: 6, children: [
+                    _Pil(r.isWaiting ? Icons.hourglass_top_rounded : Icons.how_to_reg_outlined, r.statusLabel,
+                        r.isWaiting ? BadgeTone.amber : BadgeTone.green),
+                    _Pil(Icons.fact_check_outlined, r.attendanceLabel, kehadiranTone),
+                    if (r.formIncomplete)
+                      const _Pil(Icons.assignment_late_outlined, 'Formulir belum lengkap', BadgeTone.amber),
+                  ])),
+              if (r.canCheckIn) ...[
+                const SizedBox(height: 12),
+                Padding(
+                    padding: const EdgeInsets.only(right: 8),
+                    child: AppButton(online ? 'Isi Absensi' : 'Presensi Sekarang',
                         compact: true,
-                        icon: w.delivery ==
-                                WorkshopDelivery.online
-                            ? Icons.upload_file_outlined
-                            : Icons.qr_code_scanner,
-                        onPressed: () => context.push(
-                            '/attendance?workshop=${w.id}')))
-              ]
-            ]),
-            TextButton(
-                onPressed: () => context
-                    .push('/attendance/status/${w.id}'),
-                child: Text(
-                    w.days.length > 1
-                        ? 'Lihat Presensi Harian'
-                        : 'Lihat Status Kehadiran',
-                    style: const TextStyle(fontSize: 11))),
-            ReviewButton(
-                workshopId: w.id,
-                title: w.title,
-                speaker: w.speaker),
-            if (r.canCancel)
-              TextButton(
-                  onPressed: () => _cancel(context, r),
-                  style: TextButton.styleFrom(
-                      foregroundColor: AppColors.red),
-                  child: const Text('Batalkan Pendaftaran',
-                      style: TextStyle(fontSize: 11))),
-          ]));
+                        icon: online ? Icons.upload_file_outlined : Icons.qr_code_scanner,
+                        onPressed: () => context.push('/attendance?workshop=${w.id}'))),
+              ],
+              Padding(
+                  padding: const EdgeInsets.only(right: 8),
+                  child: ReviewButton(workshopId: w.id, title: w.title, speaker: w.speaker)),
+              const SizedBox(height: 2),
+              Wrap(alignment: WrapAlignment.spaceBetween, crossAxisAlignment: WrapCrossAlignment.center, children: [
+                TextButton.icon(
+                    onPressed: () => context.push('/attendance/status/${w.id}'),
+                    style: TextButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 6)),
+                    icon: const Icon(Icons.history_rounded, size: 16),
+                    label: Text(harian ? 'Presensi Harian' : 'Status Kehadiran',
+                        style: const TextStyle(fontSize: 11.5))),
+                TextButton(
+                    onPressed: () => context.push('/workshops/${w.id}'),
+                    style: TextButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 6)),
+                    child: const Row(mainAxisSize: MainAxisSize.min, children: [
+                      Text('Lihat Detail', style: TextStyle(fontSize: 11.5)),
+                      Icon(Icons.chevron_right_rounded, size: 16),
+                    ])),
+              ]),
+            ])));
   }
+
+  /// Menu ⋮: aksi tambahan agar kartu tetap ringkas
+  Widget _menu(BuildContext context, Registration r, bool harian) => PopupMenuButton<String>(
+      tooltip: 'Opsi lainnya',
+      icon: const Icon(Icons.more_vert_rounded, size: 20, color: AppColors.muted),
+      onSelected: (v) => switch (v) {
+            'detail' => context.push('/workshops/${r.workshop.id}'),
+            'status' => context.push('/attendance/status/${r.workshop.id}'),
+            'batal' => _cancel(context, r),
+            _ => null,
+          },
+      itemBuilder: (_) => [
+            const PopupMenuItem(
+                value: 'detail',
+                child: ListTile(
+                    dense: true,
+                    contentPadding: EdgeInsets.zero,
+                    leading: Icon(Icons.info_outline_rounded),
+                    title: Text('Lihat Detail'))),
+            PopupMenuItem(
+                value: 'status',
+                child: ListTile(
+                    dense: true,
+                    contentPadding: EdgeInsets.zero,
+                    leading: const Icon(Icons.history_rounded),
+                    title: Text(harian ? 'Presensi Harian' : 'Status Kehadiran'))),
+            if (r.canCancel)
+              const PopupMenuItem(
+                  value: 'batal',
+                  child: ListTile(
+                      dense: true,
+                      contentPadding: EdgeInsets.zero,
+                      leading: Icon(Icons.event_busy_outlined, color: AppColors.red),
+                      title: Text('Batalkan Pendaftaran', style: TextStyle(color: AppColors.red)))),
+          ]);
 
   /// `.peserta-datebox`: tanggal mulai kegiatan
   Widget _dateBox(Workshop w) {
@@ -386,4 +357,122 @@ class _GrupHead extends StatelessWidget {
         const SizedBox(height: 3),
         Text(ket, style: const TextStyle(fontSize: 11.5, color: AppColors.muted)),
       ]));
+}
+
+
+/// Ringkasan singkat di atas daftar
+class _Ringkasan extends StatelessWidget {
+  const _Ringkasan({required this.total, required this.aktif, required this.perluAksi});
+  final int total, aktif, perluAksi;
+  @override
+  Widget build(BuildContext context) => Glass(
+      radius: 16,
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 12),
+      child: Row(children: [
+        _Angka('$total', 'Total diikuti', AppColors.heading),
+        _garis(),
+        _Angka('$aktif', 'Masih berjalan', AppColors.primary),
+        _garis(),
+        _Angka('$perluAksi', 'Perlu tindakan', perluAksi > 0 ? AppColors.amber : AppColors.muted),
+      ]));
+
+  static Widget _garis() => Container(width: 1, height: 30, color: AppColors.border);
+}
+
+class _Angka extends StatelessWidget {
+  const _Angka(this.nilai, this.label, this.warna);
+  final String nilai, label;
+  final Color warna;
+  @override
+  Widget build(BuildContext context) => Expanded(
+      child: Column(children: [
+        Text(nilai, style: TextStyle(fontSize: 20, height: 1.1, fontWeight: FontWeight.w800, color: warna)),
+        const SizedBox(height: 3),
+        Text(label,
+            textAlign: TextAlign.center,
+            style: const TextStyle(fontSize: 10.5, color: AppColors.muted)),
+      ]));
+}
+
+/// Chip filter status dengan jumlah
+class _ChipFilter extends StatelessWidget {
+  const _ChipFilter(
+      {required this.label, required this.jumlah, required this.tone, required this.aktif, required this.onTap});
+  final String label;
+  final int jumlah;
+  final KartuTone tone;
+  final bool aktif;
+  final VoidCallback onTap;
+  @override
+  Widget build(BuildContext context) => Semantics(
+      selected: aktif,
+      button: true,
+      child: Material(
+          color: aktif ? AppColors.primary : const Color(0xB3FFFFFF),
+          shape: StadiumBorder(side: BorderSide(color: aktif ? AppColors.primary : AppColors.border)),
+          child: InkWell(
+              customBorder: const StadiumBorder(),
+              onTap: onTap,
+              child: Padding(
+                  padding: const EdgeInsets.fromLTRB(12, 7, 7, 7),
+                  child: Row(mainAxisSize: MainAxisSize.min, children: [
+                    Text(label,
+                        style: TextStyle(
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w700,
+                            color: aktif ? Colors.white : AppColors.text)),
+                    const SizedBox(width: 7),
+                    Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 1),
+                        decoration: BoxDecoration(
+                            color: aktif ? Colors.white.withAlpha(46) : tone.bg,
+                            borderRadius: BorderRadius.circular(99)),
+                        child: Text('$jumlah',
+                            style: TextStyle(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w800,
+                                color: aktif ? Colors.white : tone.fg))),
+                  ])))));
+}
+
+class _Meta extends StatelessWidget {
+  const _Meta(this.ikon, this.teks);
+  final IconData ikon;
+  final String teks;
+  @override
+  Widget build(BuildContext context) => Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Padding(padding: const EdgeInsets.only(top: 1), child: Icon(ikon, size: 13, color: AppColors.muted)),
+        const SizedBox(width: 5),
+        Expanded(
+            child: Text(teks,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(fontSize: 11.5, color: AppColors.muted))),
+      ]);
+}
+
+/// Pil status berikon (pendaftaran, kehadiran, formulir)
+class _Pil extends StatelessWidget {
+  const _Pil(this.ikon, this.teks, this.tone);
+  final IconData ikon;
+  final String teks;
+  final BadgeTone tone;
+  @override
+  Widget build(BuildContext context) {
+    final (fg, bg) = switch (tone) {
+      BadgeTone.amber => (AppColors.amber, AppColors.amberBg),
+      BadgeTone.red => (AppColors.red, AppColors.redBg),
+      BadgeTone.blue => (AppColors.blue, AppColors.blueBg),
+      BadgeTone.gray => (AppColors.gray, AppColors.grayBg),
+      _ => (AppColors.statusGreen, AppColors.paleGreen),
+    };
+    return Container(
+        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+        decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(99)),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          Icon(ikon, size: 13, color: fg),
+          const SizedBox(width: 5),
+          Flexible(child: Text(teks, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: fg))),
+        ]));
+  }
 }

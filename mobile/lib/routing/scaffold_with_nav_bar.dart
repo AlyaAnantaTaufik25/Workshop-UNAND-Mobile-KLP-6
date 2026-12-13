@@ -7,6 +7,7 @@ import '../core/storage/notification_sound.dart';
 import '../core/storage/offline_cache.dart';
 import '../core/theme/app_theme.dart';
 import '../core/theme/glass.dart';
+import '../core/widgets/tur_aplikasi.dart';
 import '../modules/profile/views/change_password_screen.dart';
 
 class ScaffoldWithNavBar extends ConsumerWidget {
@@ -54,7 +55,7 @@ class ScaffoldWithNavBar extends ConsumerWidget {
     return _shell();
   }
 
-  Widget _shell() => Scaffold(
+  Widget _shell() => TurAplikasi(child: Scaffold(
         body: navigationShell,
         // Bilah navigasi kaca mengambang (liquid glass)
         bottomNavigationBar: SafeArea(
@@ -92,11 +93,12 @@ class ScaffoldWithNavBar extends ConsumerWidget {
             ),
           ),
         ),
-      );
+      ));
 
   Widget _destination(int index, String label, IconData icon) {
     final selected = navigationShell.currentIndex == index;
     return Expanded(
+        key: turKunciNav[index],
         child: Semantics(
             selected: selected,
             button: true,

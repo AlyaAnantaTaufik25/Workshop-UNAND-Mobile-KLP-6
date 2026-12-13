@@ -51,4 +51,8 @@ class ApiEndpoints {
 
   /// Token perangkat untuk push notification (POST daftar, DELETE saat logout)
   static const String notificationDevices = '/notifications/devices';
+
+  // Keluhan ke Humas UNAND
+  static const String keluhan = '/keluhan';
+  static const String keluhanSaya = '/keluhan/saya';
 }

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:workshop_peserta/core/widgets/tur_aplikasi.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/data/participant_store.dart';
@@ -136,6 +137,7 @@ class _WorkshopListScreenState extends ConsumerState<WorkshopListScreen> {
                     alignment: Alignment.centerLeft,
                     child: UnandBrand(compact: true))),
             IconButton(
+                key: turKunciLonceng,
                 tooltip: 'Buka notifikasi',
                 color: AppColors.text,
                 onPressed: () => context.push('/notifications'),

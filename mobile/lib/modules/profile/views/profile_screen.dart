@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -8,6 +10,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/glass.dart';
 import '../../../core/widgets/workshop_widgets.dart';
 import '../../../core/storage/notification_sound.dart';
+import '../../../core/widgets/tur_aplikasi.dart';
 import 'package:workshop_peserta/core/widgets/responsive.dart';
 
 class ProfileScreen extends ConsumerWidget {
@@ -85,14 +88,29 @@ class ProfileScreen extends ConsumerWidget {
                         value: p.phone),
                     const SizedBox(height: 16),
                     const InfoNote(
-                        'Ada data yang keliru? Hubungi Humas UNAND untuk memperbaikinya agar sertifikat Anda tetap sah.',
+                        'Ada data yang keliru? Laporkan ke Humas UNAND untuk memperbaikinya agar sertifikat Anda tetap sah.',
                         icon: Icons.support_agent_outlined),
+                    const SizedBox(height: 10),
+                    AppButton('Lapor ke Humas',
+                        secondary: true,
+                        compact: true,
+                        icon: Icons.campaign_outlined,
+                        onPressed: () => context.push('/profile/keluhan')),
                   ])),
               const SizedBox(height: 10),
               AppButton('Ubah Kata Sandi',
                   secondary: true,
                   icon: Icons.lock_reset_outlined,
                   onPressed: () => context.push('/profile/password')),
+              const SizedBox(height: 10),
+              AppButton('Tur Aplikasi',
+                  secondary: true,
+                  icon: Icons.tour_outlined,
+                  onPressed: () {
+                    // Tur dimulai dari Beranda agar lonceng notifikasi ikut tersorot
+                    context.go('/workshops');
+                    ref.read(turProvider.notifier).mulai(userId: p.id);
+                  }),
               const SizedBox(height: 10),
               const _NotificationSoundTile(),
               const SizedBox(height: 10),
@@ -168,10 +186,20 @@ class _PhotoHeaderState extends ConsumerState<_PhotoHeader> {
     }
   }
 
-  Future<void> _change() async {
+  /// Pilih berkas → editor (geser/zoom/putar/cermin) → unggah
+  Future<void> _change() => _edit(() => ref.read(profilePhotoPickerProvider)(), baru: true);
+
+  /// Atur ulang posisi foto yang sudah tersimpan
+  Future<void> _adjust() => _edit(
+      () => ref.read(profilePhotoDownloaderProvider)(widget.profile.photoUrl!),
+      baru: false);
+
+  Future<void> _edit(Future<Uint8List?> Function() source, {required bool baru}) async {
     String? dataUrl;
     try {
-      dataUrl = await ref.read(profilePhotoPickerProvider)();
+      final bytes = await source();
+      if (bytes == null || !mounted) return;
+      dataUrl = await ref.read(profilePhotoEditorProvider)(context, bytes, baru: baru);
     } on FormatException catch (e) {
       if (mounted) showMessage(context, e.message, error: true);
       return;
@@ -202,8 +230,14 @@ class _PhotoHeaderState extends ConsumerState<_PhotoHeader> {
                   ListTile(
                       leading: const Icon(Icons.photo_library_outlined,
                           color: AppColors.primary),
-                      title: const Text('Ganti foto'),
+                      title: const Text('Pilih foto baru'),
                       onTap: () => Navigator.pop(sheet, 'ganti')),
+                  ListTile(
+                      leading: const Icon(Icons.open_with_rounded,
+                          color: AppColors.primary),
+                      title: const Text('Atur posisi foto'),
+                      subtitle: const Text('Geser, perbesar, putar, atau cerminkan'),
+                      onTap: () => Navigator.pop(sheet, 'atur')),
                   ListTile(
                       leading: const Icon(Icons.delete_outline, color: AppColors.red),
                       title: const Text('Hapus foto',
@@ -212,6 +246,7 @@ class _PhotoHeaderState extends ConsumerState<_PhotoHeader> {
                 ]))));
     if (!mounted) return;
     if (choice == 'ganti') await _change();
+    if (choice == 'atur') await _adjust();
     if (choice == 'hapus') {
       await _run(() => ref.read(participantStoreProvider.notifier).removePhoto(),
           'Foto profil dihapus.');
